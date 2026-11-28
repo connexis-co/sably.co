@@ -17,6 +17,11 @@
  * de ventas de Hotmart (`sales/history?transaction=`) con HOTMART_CLIENT_ID/SECRET. Se guarda la forma del payload
  * (solo las rutas de las claves, sin valores) en `hotmart_atribucion.payload_claves` para poder revisarlo.
  *
+ * v6 — `hotmart_atribucion` guarda también el canal (`src` = `tracking.source`: `sably`, `sbl|wa|co`, `ab|dir|us|…`)
+ * y el resultado de cada envío (`envios`: GA4, Meta, OpenAI y la consulta a Hotmart, sin detalle de errores), para
+ * saber sin adivinar qué plataforma recibió cada compra. GA4 recibe la hora real de la compra (`timestamp_micros`,
+ * si tiene menos de 72 h, el límite del Measurement Protocol).
+ *
  * Panel: /admin/ventas?key=<SNAPSHOT_TOKEN> · API: /api/v1/ventas?key=…
  * Vars en Pages: META_CAPI_TOKEN, GA4_API_SECRET (+ META_CAPI_PIXEL_ID,
  * GA4_MEASUREMENT_ID y HOTMART_HOTTOK; META_TEST_EVENT_CODE opcional).
@@ -55,6 +60,30 @@ export const findSck = (payload) => {
     return '';
   };
   return walk(payload, 0);
+};
+
+/**
+ * GA4 Measurement Protocol: la compra con su hora real. Solo si tiene menos de 72 h (más vieja, GA4 la descarta) y no
+ * está en el futuro. Sin hora conocida, GA4 usa la de llegada.
+ */
+export const ga4Timestamp = (approvedMs, now = Date.now()) => {
+  const ms = Number(approvedMs) || 0;
+  return ms > 0 && ms <= now && now - ms < 72 * 3600 * 1000 ? { timestamp_micros: ms * 1000 } : {};
+};
+
+/**
+ * Resumen de los envíos para la base: el estado de cada destino sin el detalle de los errores, que puede llevar
+ * respuestas de terceros. `ok:1:oppref` se conserva; `error:403:{...}` queda en `error:403`.
+ */
+export const sendSummary = (results) => {
+  const out = {};
+  for (const key of ['hotmart', 'ga4', 'capi', 'openai']) {
+    const v = results?.[key];
+    if (v == null) continue;
+    const text = String(v);
+    out[key] = text.startsWith('error') ? text.split(':').slice(0, 2).join(':').slice(0, 40) : text.slice(0, 60);
+  }
+  return Object.keys(out).length ? JSON.stringify(out) : null;
 };
 
 /** Rutas de las claves del payload, sin valores (para diagnosticar qué manda Hotmart sin guardar datos personales). */
@@ -150,6 +179,7 @@ export async function onRequestPost({ request, env }) {
   const status = purchase.status ?? '';
   const transaction = purchase.transaction ?? `hm-${Date.now()}`;
   let sckRaw = findSck(payload);
+  let srcRaw = String(purchase?.tracking?.source ?? purchase?.origin?.src ?? '');
   const mid = env.GA4_MEASUREMENT_ID;
 
   const buyerEmail = String(data?.buyer?.email ?? '').trim().toLowerCase();
@@ -171,10 +201,10 @@ export async function onRequestPost({ request, env }) {
   // Compras: lo que el webhook de afiliado no trae se completa con la API de ventas de Hotmart.
   const conversion = event === 'PURCHASE_APPROVED' || status === 'APPROVED' || status === 'COMPLETE';
   let enriched = 'not-needed';
-  if (conversion && (!(value > 0) || !currency || !sckRaw) && !(env.HOTMART_CLIENT_ID && env.HOTMART_CLIENT_SECRET)) {
+  if (conversion && (!(value > 0) || !currency || !sckRaw || !srcRaw) && !(env.HOTMART_CLIENT_ID && env.HOTMART_CLIENT_SECRET)) {
     // Sin credenciales se comporta como v4: envía lo que trae el webhook (aunque sea sin valor).
     enriched = 'no-credentials';
-  } else if (conversion && (!(value > 0) || !currency || !sckRaw)) {
+  } else if (conversion && (!(value > 0) || !currency || !sckRaw || !srcRaw)) {
     try {
       const sale = await hotmartSale(env, transaction);
       enriched = sale ? 'ok' : 'unavailable';
@@ -182,6 +212,7 @@ export async function onRequestPost({ request, env }) {
         if (!(value > 0) && sale.value > 0) value = sale.value;
         if (!currency && sale.currency) currency = sale.currency;
         if (!sckRaw && sale.sck) sckRaw = sale.sck;
+        if (!srcRaw && sale.source) srcRaw = sale.source;
         if (!approvedDate && sale.approvedDate) approvedDate = sale.approvedDate;
       }
     } catch {
@@ -342,7 +373,7 @@ export async function onRequestPost({ request, env }) {
       const r = await fetch(`https://www.google-analytics.com/mp/collect?measurement_id=${mid}&api_secret=${env.GA4_API_SECRET}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ client_id: clientId, non_personalized_ads: false, events: [{ name: 'purchase', params }] }),
+        body: JSON.stringify({ client_id: clientId, non_personalized_ads: false, ...ga4Timestamp(approvedDate), events: [{ name: 'purchase', params }] }),
       });
       results.ga4 = r.status < 300 ? 'ok' : `error:${r.status}`;
     } catch (e) {
@@ -360,15 +391,19 @@ export async function onRequestPost({ request, env }) {
       ).run();
       // Columna añadida en v5; en bases ya creadas se añade una vez (el error «duplicate column» se ignora).
       await env.DB.prepare('ALTER TABLE hotmart_atribucion ADD COLUMN payload_claves TEXT').run().catch(() => {});
+      // v6: canal (`src`) y resultado de cada envío.
+      await env.DB.prepare('ALTER TABLE hotmart_atribucion ADD COLUMN src TEXT').run().catch(() => {});
+      await env.DB.prepare('ALTER TABLE hotmart_atribucion ADD COLUMN envios TEXT').run().catch(() => {});
       await env.DB.prepare(
-        `INSERT INTO hotmart_atribucion (transaction_code, sck, oppref, obref, openai, payload_claves, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        `INSERT INTO hotmart_atribucion (transaction_code, sck, oppref, obref, openai, payload_claves, src, envios, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
          ON CONFLICT(transaction_code) DO UPDATE SET sck = COALESCE(excluded.sck, sck), oppref = COALESCE(excluded.oppref, oppref),
            obref = COALESCE(excluded.obref, obref), openai = CASE WHEN openai LIKE 'ok%' THEN openai ELSE excluded.openai END,
            payload_claves = COALESCE(excluded.payload_claves, payload_claves),
+           src = COALESCE(excluded.src, src), envios = COALESCE(excluded.envios, envios),
            updated_at = CURRENT_TIMESTAMP`,
       ).bind(transaction, sckRaw || null, sck.opp ?? null, sck.obr ?? null, String(results.openai ?? '').slice(0, 200) || null,
-        payloadShape(payload).join(',').slice(0, 4000) || null).run();
+        payloadShape(payload).join(',').slice(0, 4000) || null, srcRaw.slice(0, 200) || null, sendSummary(results)).run();
     } catch (e) {
       results.attributionDb = `error:${String(e.message).slice(0, 120)}`;
     }
