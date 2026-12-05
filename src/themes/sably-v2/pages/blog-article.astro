@@ -103,9 +103,12 @@ const barraIndice = conIndice && a.blogIndiceMovil === 'plegable-barra';
 /* ---------- Curso relacionado: el primero que el texto enlaza (relación editorial, no una adivinanza) ---------- */
 const cursos = await cms.getCourses();
 const porId = new Map(cursos.map(c => [c.id, c]));
-const enlazados = [...new Set(cursosEnlazados(post, SITE.url))].map(s => porId.get(s)).filter((c): c is Course => Boolean(c));
+/* Los «Próximamente» (sin producto en Hotmart) llevan `noindex`: ni tarjeta ni llamada hacia ellos. */
+const recomendable = (c: Course) => !/PENDIENTE/i.test(c.data.hotmartUrl);
+const enlazados = [...new Set(cursosEnlazados(post, SITE.url))].map(s => porId.get(s)).filter((c): c is Course => Boolean(c) && recomendable(c!));
 /* El del campo «Curso relacionado» del editor si existe; si no, el primero que el texto enlaza. */
-const elegido = post.presentacion?.cursoRelacionado ? porId.get(post.presentacion.cursoRelacionado) : undefined;
+const pedido = post.presentacion?.cursoRelacionado ? porId.get(post.presentacion.cursoRelacionado) : undefined;
+const elegido = pedido && recomendable(pedido) ? pedido : undefined;
 const curso: Course | null = elegido ?? enlazados[0] ?? null;
 /* «Siguiente paso»: el curso relacionado y los que el artículo enlaza (hasta 8), en su orden; con varios, carrusel. */
 const enLlamada = a.blogLlamadaFinal
@@ -115,7 +118,7 @@ const categoriaCurso = curso ? await getCategory(curso.data.category) : null;
 const nSugeridos = Number(a.blogCursosSugeridos);
 const sugeridos = curso && nSugeridos > 0
   ? [...new Set([...clusterDeCurso(curso, cursos), ...cursos.filter(c => c.id !== curso.id && c.data.category === curso.data.category).map(c => c.id)])]
-      .map(id => porId.get(id)!).filter(Boolean).filter(c => !enLlamada.includes(c)).slice(0, nSugeridos)
+      .map(id => porId.get(id)!).filter(Boolean).filter(c => recomendable(c) && !enLlamada.includes(c)).slice(0, nSugeridos)
   : [];
 const { precios, freshUntil } = await preciosDeTarjetas([...new Set([...enLlamada, ...(curso ? [curso] : []), ...sugeridos])], country, { url: Astro.url, locals: Astro.locals });
 const promo = enLlamada.length ? await promoDeLaPagina(Astro, { pais: country.code }) : null;
@@ -278,7 +281,7 @@ const conCierre = a.blogValoracion || posiciones.includes('final');
       {sugeridos.length > 0 && (
         <section aria-labelledby="cursos-sugeridos">
           <div class="v2-ba-seccion-titulo"><h2 id="cursos-sugeridos">{categoriaCurso ? `Cursos de ${categoriaCurso.name.toLowerCase()}` : 'Cursos relacionados'}</h2>
-            {categoriaCurso && <a href={`/${country.code}/${categoriaCurso.slug}/`} class="v2-enlace text-t15 font-semibold text-coral-700">Ver los cursos de {categoriaCurso.name.toLowerCase()} <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>}</div>
+            {categoriaCurso && <a href={`/${country.code}/cursos/${categoriaCurso.slug}/`} class="v2-enlace text-t15 font-semibold text-coral-700">Ver los cursos de {categoriaCurso.name.toLowerCase()} <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>}</div>
           <ul class="v2-ba-cursos-carril" role="list" style={`--n:${sugeridos.length}`}>{sugeridos.map(c => <li><TarjetaCurso course={c} {country} precio={precios.get(c.id) ?? null} /></li>)}</ul>
         </section>
       )}
