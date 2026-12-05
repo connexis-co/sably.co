@@ -16,7 +16,13 @@ if (country.cities.some(c => c.slug === slugDeCiudad(country.code, Astro.params.
 
 const content = await cms.resolveCourseContent(Astro.params.item ?? '', country.code);
 
-if (!content) return new Response('Not found', {status:404});
+if (!content) {
+  /* `/{país}/{categoría}/` no existe: la categoría vive en `/{país}/cursos/{categoría}/`. El blog
+     enlazó la forma corta hasta el 5-dic-2026 y Google la tiene rastreada (404): 301 a la buena. */
+  const category = await cms.getCategory(Astro.params.item ?? '');
+  if (category && !category.externalUrl) return cityRedirect(Astro, `/${country.code}/cursos/${category.slug}/`);
+  return new Response('Not found', {status:404});
+}
 
 Astro.locals.sablyContent = content.course.contentRef;
 

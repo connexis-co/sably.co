@@ -110,7 +110,11 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
   const pillar = course.data.pillar
     ? (allCourses.find((c) => c.id === course.data.pillar) ?? null)
     : null;
-  const satellites = allCourses.filter((c) => c.data.pillar === course.id);
+  /* Los cursos sin producto en Hotmart (`PENDIENTE`) son «Próximamente» y llevan
+     `noindex`: no se recomiendan desde otra ficha, para no repartir enlaces
+     internos hacia páginas que Google no indexa (auditoría SEO 5-dic). */
+  const recomendable = (c: (typeof allCourses)[number]) => !/PENDIENTE/i.test(c.data.hotmartUrl);
+  const satellites = allCourses.filter((c) => c.data.pillar === course.id && recomendable(c));
 
   /* Guías del blog: primero las que enlazan a este curso; si no llegan a tres,
      las que enlazan a su clúster (pilar y especializaciones), que el editor
@@ -123,6 +127,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
         c.data.category === course.data.category &&
         c.id !== course.id &&
         c.id !== pillar?.id &&
+        recomendable(c) &&
         !satellites.some((s) => s.id === c.id),
     )
     .slice(0, 4);
