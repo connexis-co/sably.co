@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { normalizarTema, resolverTema, temaPorDefecto } from '../src/lib/tema';
-import { leerAjustesV2, rellenarPlantilla } from '../src/lib/ajustes-tema';
+import { leerAjustesV2, rellenarPlantilla, temaDeLaFicha } from '../src/lib/ajustes-tema';
 import { canCachePublicPage, invalidatedTags, sharedPublicRequest } from '../src/lib/public-delivery';
 
 test('V2 nace apagado: sin ajuste ni variable, el tema es el clásico', () => {
@@ -78,4 +78,20 @@ test('plantillas de título y subtítulo', () => {
   assert.equal(rellenarPlantilla('Empieza {curso}', { curso: 'el Curso de masajes' }), 'Empieza el Curso de masajes');
   assert.equal(rellenarPlantilla('{lecciones} lecciones, {horas} horas.', { lecciones: 28, horas: 20 }), '28 lecciones, 20 horas.');
   assert.equal(rellenarPlantilla('Curso {desconocida}.', {}), 'Curso.');
+});
+
+test('la ficha de curso puede llevar un diseño distinto del sitio', () => {
+  const fila = (valor: string) => [{ name: 'plugin:sably-operations:settings:fichaTema', value: JSON.stringify(valor) }];
+  const peticion = (ruta: string, filas: { name: string; value: string }[], sitio: 'clasico' | 'v2' = 'v2') => {
+    const ajustes = leerAjustesV2([{ name: 'plugin:sably-operations:settings:temaPorDefecto', value: JSON.stringify(sitio) }, ...filas]);
+    return { ...resolverTema(new URL(`https://sably.co${ruta}`), ajustes.temaPorDefecto), ajustes };
+  };
+  assert.equal(leerAjustesV2([]).fichaTema, 'sitio', 'de fábrica la ficha sigue al sitio');
+  assert.equal(leerAjustesV2(fila('oscuro')).fichaTema, 'sitio', 'un valor fuera de la lista vuelve a «sitio»');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', [])), 'v2');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', fila('sitio'), 'clasico')), 'clasico');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', fila('clasico'))), 'clasico', 'ficha clásica con el sitio en V2');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', fila('v2'), 'clasico')), 'v2', 'ficha V2 con el sitio en clásico');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/?tema=v2', fila('clasico'))), 'v2', 'la vista de revisión manda');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/?tema=clasico', fila('v2'))), 'clasico', 'la vista de revisión manda');
 });
