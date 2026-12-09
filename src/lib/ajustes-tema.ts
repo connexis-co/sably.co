@@ -4,7 +4,7 @@
  * caché, así que es una consulta por render, no por visita), y guardarlos
  * invalida las páginas (ver `invalidatedTags` en public-delivery.ts).
  */
-import { resolverTema, temaPorDefecto, type Tema, type TemaResuelto } from './tema';
+import { DISENOS_FICHA, resolverTema, temaPorDefecto, type DisenoFicha, type Tema, type TemaResuelto } from './tema';
 import { SUBTITULO_SABLY, TITULO_SABLY } from './caja/sably';
 import { bloquesVisibles, listaDeTexto, type BloquePortada } from './portada-bloques';
 import { leerAjustesBlog, type AjustesBlog } from './blog-ajustes';
@@ -23,8 +23,8 @@ import { VARIANTES_HEROE, leerPruebaHeroe, type PruebaHeroe, type VarianteHeroe 
 
 export interface AjustesV2 {
   temaPorDefecto: Tema;
-  /** Diseño de la ficha de curso: el del sitio o uno fijo, para comparar la clásica con la V2 (`temaDeLaFicha`). */
-  fichaTema: 'sitio' | Tema;
+  /** Diseño de la ficha de curso: el del sitio o uno fijo, para comparar la clásica, la V2 y la V2 mejorada (`temaDeLaFicha`). */
+  fichaTema: 'sitio' | DisenoFicha;
   caja: {
     variante: VarianteCaja;
     contador: EstiloContador;
@@ -171,7 +171,7 @@ export function leerAjustesV2(filas: { name: string; value: string }[], entornoT
   const texto = (clave: string, defecto: string) => (typeof v[clave] === 'string' ? (v[clave] as string).trim() : defecto);
   return {
     temaPorDefecto: temaPorDefecto(v.temaPorDefecto, entornoTema),
-    fichaTema: uno(v.fichaTema, ['sitio', 'clasico', 'v2'] as const, 'sitio'),
+    fichaTema: uno(v.fichaTema, ['sitio', ...DISENOS_FICHA] as const, 'sitio'),
     caja: {
       variante: uno(v.cajaVariante, ['cuenta-clara', 'cabecera-oscura'] as const, 'cuenta-clara'),
       contador: uno(v.cajaContador, ['barra', 'casillas', 'linea', 'tique'] as const, 'barra'),
@@ -290,13 +290,14 @@ async function leerFilas(): Promise<{ name: string; value: string }[]> {
 }
 
 /**
- * Tema con el que se pinta la ficha de curso. Una vista de revisión (`?tema=`) manda siempre; si no, el ajuste
+ * Diseño con el que se pinta la ficha de curso. Una vista de revisión (`?tema=`) manda siempre; si no, el ajuste
  * «Diseño de la ficha de curso» y, con «Igual que el sitio», el tema del sitio. La URL no cambia, así que la
- * ficha conserva su copia en caché, su canónica y su indexación con cualquiera de los dos diseños.
+ * ficha conserva su copia en caché, su canónica y su indexación con cualquiera de los diseños. `v2b` es la V2
+ * mejorada: la misma ficha V2 con otra cabeza y otra barra en el celular.
  */
-export function temaDeLaFicha(peticion: Pick<TemaDeLaPeticion, 'tema' | 'forzado' | 'ajustes'>): Tema {
-  if (peticion.forzado || peticion.ajustes.fichaTema === 'sitio') return peticion.tema;
-  return peticion.ajustes.fichaTema;
+export function temaDeLaFicha(peticion: Pick<TemaDeLaPeticion, 'tema' | 'forzado' | 'ficha' | 'ajustes'>): DisenoFicha {
+  if (peticion.forzado) return peticion.ficha ?? peticion.tema;
+  return peticion.ajustes.fichaTema === 'sitio' ? peticion.tema : peticion.ajustes.fichaTema;
 }
 
 /** Tema y ajustes de esta petición, resueltos una vez y guardados en `locals`. */

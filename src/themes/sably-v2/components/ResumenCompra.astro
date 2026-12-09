@@ -1,0 +1,51 @@
+---
+/**
+ * Resumen de compra de la ficha «V2 mejorada» (`v2b`, 9-dic-2026): solo en celular y tableta, junto al título.
+ *
+ * La ficha clásica enseña el precio a 193 px del borde superior y la V2 a 666 px, fuera de la primera pantalla de
+ * un celular corriente; con la clásica, 10,5 % de las visitas en celular pulsaba «Inscribirme» y con la V2, 6,2 %
+ * (docs/equipo/2026-12-09/ficha-v2-mejorada/INFORME.md, carpeta sably.co). Este bloque devuelve a la primera pantalla lo que la
+ * clásica ponía ahí (el precio) y añade lo que explicaba después: el precio normal tachado, el ahorro y el botón.
+ *
+ * No trae guion: el importe, el enlace y el texto del botón los cambia la caja al quitar o reaplicar el cupón, con
+ * los mismos ganchos que la barra fija y el cierre (`data-pago`, `data-precio-fijo`, `data-cierre-promo`). El
+ * enlace es el mismo de la caja, sin tocar; el clic sale como `click_cta_hotmart` con `cta_position: 'cabeza'`.
+ * En escritorio no se pinta (cabeza.css): allí la caja ya está a la derecha del título.
+ */
+import Boton from '@/components/v2/Boton.astro';
+import Precio from '@/components/v2/Precio.astro';
+
+interface Props {
+  /** Precio que se paga hoy; `null` si Hotmart no dio precio (la ficha no inventa una cifra). */
+  precioHoy: number | null;
+  /** Precio normal, solo con campaña y si es distinto del de hoy. */
+  precioNormal: number | null;
+  moneda: string;
+  locale: string;
+  href: string;
+  oferta: { pct: number; cupon: string; campana: string | null; fin: number | null } | null;
+  boton: string;
+  botonSin?: string;
+  botonSinHablado?: string;
+}
+const { precioHoy, precioNormal, moneda, locale, href, oferta, boton, botonSin, botonSinHablado } = Astro.props;
+/* «31 dic.»: el día en que termina, en hora de Colombia (la hora exacta la da el contador de la caja). */
+const termina = oferta?.fin
+  ? new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'short' }).format(oferta.fin).replace(/ de /g, ' ').replace(/\.$/, '')
+  : null;
+---
+<div class="v2-area-resumen" data-resumen-compra>
+  {precioHoy !== null ? (
+    <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <Precio valor={precioHoy} {moneda} {locale} marca="precio-fijo" class="font-display text-d28 font-semibold text-navy-950" codigoClass="text-t15 font-medium" />
+      {precioNormal !== null && <span class="text-t15 text-navy-500" data-cierre-promo><span class="sr-only">antes </span><Precio valor={precioNormal} {moneda} {locale} class="v2-resumen-tachado" codigoClass="text-t13" /></span>}
+      {oferta && <span class="rounded-c-sm bg-coral-50 px-2 py-0.5 text-t13 font-semibold whitespace-nowrap text-coral-700" data-cierre-promo>Ahorras {oferta.pct} %</span>}
+    </p>
+  ) : (
+    <p class="text-t15 text-navy-700">El precio en {moneda} lo ves en Hotmart antes de pagar.</p>
+  )}
+  {oferta && <p class="mt-1 text-t13 text-navy-700" data-cierre-promo>{oferta.campana ?? 'Promoción'} · cupón {oferta.cupon} aplicado{termina && ` · hasta el ${termina}.`}</p>}
+  <Boton variante="principal" alto={52} completo href={href} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="cabeza" data-pago
+    data-btn-con={oferta ? boton : undefined} data-btn-sin={oferta ? botonSin : undefined} data-btn-sin-hablado={oferta ? botonSinHablado : undefined} class="mt-3">{boton}</Boton>
+  <p class="mt-2 text-center text-t13 text-navy-700">Pago seguro en Hotmart · <a href="#compra" class="font-medium text-navy-950 underline underline-offset-4">Ver qué incluye el precio</a></p>
+</div>

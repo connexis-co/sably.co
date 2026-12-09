@@ -33,7 +33,8 @@ const ANTES = {
     // Clave nueva (26-nov, ciudad en «País y moneda»): se añade, no sustituye a ninguna.
     selectorCiudad: ['boolean', null, true],
     // Clave nueva (9-dic, diseño solo de la ficha de curso): se añade, no sustituye a ninguna.
-    fichaTema: ['select', ['sitio', 'clasico', 'v2'], 'sitio'],
+    // Valor nuevo (9-dic, V2 mejorada): `v2b` se añade al final; los tres anteriores no cambian.
+    fichaTema: ['select', ['sitio', 'clasico', 'v2', 'v2b'], 'sitio'],
     // Claves nuevas (cuenta, 25-nov): se añaden, no sustituyen a ninguna.
     cuentaActiva: ['boolean', null, true],
     cuentaGoogle: ['boolean', null, true],

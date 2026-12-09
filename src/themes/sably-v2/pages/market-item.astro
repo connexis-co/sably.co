@@ -1,7 +1,8 @@
 ---
 import CourseLanding from '../components/CourseLanding.astro';
 import type { load } from '@/lib/page-loaders/market-item';
-type Props = Exclude<Awaited<ReturnType<typeof load>>, Response>;
-const { country, content } = Astro.props;
+/** `mejorada`: la «V2 mejorada» (`v2b`), el mismo componente con otra cabeza y otra barra en el celular. */
+type Props = Exclude<Awaited<ReturnType<typeof load>>, Response> & { mejorada?: boolean };
+const { country, content, mejorada = false } = Astro.props;
 ---
-<CourseLanding {country} {content} />
+<CourseLanding {country} {content} {mejorada} />
