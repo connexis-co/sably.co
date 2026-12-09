@@ -19,12 +19,13 @@ export const settingsSchema = {
     default: 'clasico',
   },
   // Tema solo de la ficha de curso (9-dic-2026): para comparar la ficha clásica con la V2 sin tocar portada ni blog.
+  // `v2b` (9-dic-2026) es la V2 mejorada: valor nuevo al final, los anteriores no cambian.
   fichaTema: {
     type: 'select',
     label: 'Sitio y tema · Diseño de la ficha de curso',
     description:
-      'Solo cambia la página de cada curso; portada, listados y blog siguen con el tema del sitio. «Igual que el sitio»: la ficha usa el tema de arriba. «Clásica»: la ficha de siempre. «V2»: la ficha del rediseño. Sirve para comparar cuál de las dos lleva más gente al pago. ?tema=v2 y ?tema=clasico siguen mandando en la vista de revisión. Por defecto: Igual que el sitio.',
-    options: [{ value: 'sitio', label: 'Igual que el sitio' }, { value: 'clasico', label: 'Clásica' }, { value: 'v2', label: 'V2 (rediseño)' }],
+      'Solo cambia la página de cada curso; portada, listados y blog siguen con el tema del sitio. «Igual que el sitio»: la ficha usa el tema de arriba. «Clásica»: la ficha de siempre. «V2»: la ficha del rediseño. «V2 mejorada»: la ficha V2 con lo que la clásica hace mejor en el celular (precio y botón de pago junto al título, el ahorro explicado antes del botón, «Creado por» a la vista y una sola barra fija). Sirve para comparar cuál lleva más gente al pago. ?tema=clasico, ?tema=v2 y ?tema=v2b siguen mandando en la vista de revisión. Por defecto: Igual que el sitio.',
+    options: [{ value: 'sitio', label: 'Igual que el sitio' }, { value: 'clasico', label: 'Clásica' }, { value: 'v2', label: 'V2 (rediseño)' }, { value: 'v2b', label: 'V2 mejorada (precio arriba)' }],
     default: 'sitio',
   },
   estiloCampo: {
