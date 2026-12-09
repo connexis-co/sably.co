@@ -132,6 +132,7 @@ export function AjustesPage() {
         {cambiaTema && <label className="so-row"><input type="checkbox" checked={confirmado} onChange={e => setConfirmado(e.target.checked)} /> Entiendo que pasar a «{textoDeValor(tema, borrador[tema])}» cambia lo que ven todos los visitantes.</label>}
         <p><button className="so-primary" disabled={ocupado || !cambiaTema || !confirmado} onClick={() => void guardar([tema])}>Cambiar el tema del sitio</button></p>
       </section>
+      {seccion(['fichaTema'], 'Diseño de la ficha de curso', <p>Cambia solo la página de cada curso, para comparar la ficha clásica con la V2. Portada, listados y blog siguen con el tema del sitio.</p>)}
       {seccion(['estiloCampo'], 'Formularios')}
       {seccion(['tarjetasColumnasMedio'], 'Tarjetas de cursos')}
       {seccion(['pieBorde'], 'Pie')}

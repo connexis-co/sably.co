@@ -18,6 +18,15 @@ export const settingsSchema = {
     options: [{ value: 'clasico', label: 'Clásico' }, { value: 'v2', label: 'V2 (rediseño)' }],
     default: 'clasico',
   },
+  // Tema solo de la ficha de curso (9-dic-2026): para comparar la ficha clásica con la V2 sin tocar portada ni blog.
+  fichaTema: {
+    type: 'select',
+    label: 'Sitio y tema · Diseño de la ficha de curso',
+    description:
+      'Solo cambia la página de cada curso; portada, listados y blog siguen con el tema del sitio. «Igual que el sitio»: la ficha usa el tema de arriba. «Clásica»: la ficha de siempre. «V2»: la ficha del rediseño. Sirve para comparar cuál de las dos lleva más gente al pago. ?tema=v2 y ?tema=clasico siguen mandando en la vista de revisión. Por defecto: Igual que el sitio.',
+    options: [{ value: 'sitio', label: 'Igual que el sitio' }, { value: 'clasico', label: 'Clásica' }, { value: 'v2', label: 'V2 (rediseño)' }],
+    default: 'sitio',
+  },
   estiloCampo: {
     type: 'select',
     label: 'Sitio y tema · Estilo de los campos de formulario',
@@ -585,7 +594,7 @@ export const NOSOTROS_CLAVES: ClaveAjuste[] = ['nosotrosDiseno', 'nosotrosCifras
 
 /** Pestañas de «Ajustes del sitio», en orden, con los ajustes guardados que muestra cada una. */
 export const PESTANAS: { id: IdPestana; titulo: string; resumen: string; claves: ClaveAjuste[] }[] = [
-  { id: 'sitio', titulo: 'Sitio y tema', resumen: 'El diseño que ven todos y el estilo de los formularios.', claves: ['temaPorDefecto', 'estiloCampo', 'tarjetasColumnasMedio', 'pieBorde', 'selectorCiudad'] },
+  { id: 'sitio', titulo: 'Sitio y tema', resumen: 'El diseño que ven todos y el estilo de los formularios.', claves: ['temaPorDefecto', 'fichaTema', 'estiloCampo', 'tarjetasColumnasMedio', 'pieBorde', 'selectorCiudad'] },
   { id: 'campanas', titulo: 'Campañas y cupones', resumen: 'Calendario de campañas, cupón, países y cursos incluidos, la barra de arriba y qué enseña cada aviso (contador o cupón).', claves: ['barraCampanaCierre', 'barraCampanaFicha', 'barraCampanaFija', 'barraCampanaBoton', 'barraCampanaBotonTexto', 'barraCampanaBotonDestino', 'barraCampanaBotonFicha', ...CAMPANA_CLAVES] },
   { id: 'caja', titulo: 'Caja de compra', resumen: 'Cómo se ve la caja de la ficha y el aviso de prueba social.', claves: ['cajaVariante', 'cajaContador', 'cajaTitulo', 'cajaSubtitulo', 'cajaTituloCentrado', 'cajaResaltada', 'cajaPrecioNormal', 'cajaPais', 'cajaMovimiento', 'barraCompraEscritorio', 'menuInternoAlineacion', 'mostrarCreador', 'mostrarDocente', 'mostrarCiudades', 'sobreFotosPestanas', 'fichaMovimiento', 'certificadoAnimacion', 'temarioEnfoque', 'fichaQueIncluye', 'relacionadosTarjeta', 'opinionesEstilo', 'opinionesExtractosMinimo', 'opinionesExtractosMaximo', 'opinionesPerfilNombre', 'opinionesPerfilUrl', 'fichaCabezaMovil', 'fichaDescripcionLineas', 'fichaLeerMas'] },
   { id: 'portada', titulo: 'Portada', resumen: 'Orden y visibilidad de los bloques de la portada de cada país, y el movimiento del héroe. Los textos nuevos se editan en «Secciones».', claves: PORTADA_CLAVES },

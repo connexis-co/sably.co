@@ -32,6 +32,8 @@ const ANTES = {
     pieBorde: ['select', ['escalonado', 'inverso', 'anchas', 'finas', 'tenue', 'ninguno'], 'escalonado'],
     // Clave nueva (26-nov, ciudad en «País y moneda»): se añade, no sustituye a ninguna.
     selectorCiudad: ['boolean', null, true],
+    // Clave nueva (9-dic, diseño solo de la ficha de curso): se añade, no sustituye a ninguna.
+    fichaTema: ['select', ['sitio', 'clasico', 'v2'], 'sitio'],
     // Claves nuevas (cuenta, 25-nov): se añaden, no sustituyen a ninguna.
     cuentaActiva: ['boolean', null, true],
     cuentaGoogle: ['boolean', null, true],
@@ -135,6 +137,7 @@ test('los ajustes guardados en la copia de producción se leen igual', async () 
   const { filas } = JSON.parse(readFileSync(new URL('./fixtures/opciones-produccion-2026-11-25.json', import.meta.url), 'utf8')) as { filas: { name: string; value: string }[] };
   assert.deepEqual(leerAjustesV2(filas, 'clasico'), {
     temaPorDefecto: 'v2',
+    fichaTema: 'sitio',
     caja: { variante: 'cuenta-clara', contador: 'barra', titulo: 'Empieza {curso}', subtitulo: 'Lecciones en vídeo, a tu ritmo.', resaltada: true, tituloCentrado: true, precioNormal: 'tachado', pais: false, movimiento: true },
     mostrarCreador: true,
     mostrarDocente: true,

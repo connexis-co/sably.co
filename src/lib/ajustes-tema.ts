@@ -23,6 +23,8 @@ import { VARIANTES_HEROE, leerPruebaHeroe, type PruebaHeroe, type VarianteHeroe 
 
 export interface AjustesV2 {
   temaPorDefecto: Tema;
+  /** Diseño de la ficha de curso: el del sitio o uno fijo, para comparar la clásica con la V2 (`temaDeLaFicha`). */
+  fichaTema: 'sitio' | Tema;
   caja: {
     variante: VarianteCaja;
     contador: EstiloContador;
@@ -169,6 +171,7 @@ export function leerAjustesV2(filas: { name: string; value: string }[], entornoT
   const texto = (clave: string, defecto: string) => (typeof v[clave] === 'string' ? (v[clave] as string).trim() : defecto);
   return {
     temaPorDefecto: temaPorDefecto(v.temaPorDefecto, entornoTema),
+    fichaTema: uno(v.fichaTema, ['sitio', 'clasico', 'v2'] as const, 'sitio'),
     caja: {
       variante: uno(v.cajaVariante, ['cuenta-clara', 'cabecera-oscura'] as const, 'cuenta-clara'),
       contador: uno(v.cajaContador, ['barra', 'casillas', 'linea', 'tique'] as const, 'barra'),
@@ -284,6 +287,16 @@ async function leerFilas(): Promise<{ name: string; value: string }[]> {
     // Sin base (build, pruebas) el sitio sigue con los valores por defecto: el clásico.
     return [];
   }
+}
+
+/**
+ * Tema con el que se pinta la ficha de curso. Una vista de revisión (`?tema=`) manda siempre; si no, el ajuste
+ * «Diseño de la ficha de curso» y, con «Igual que el sitio», el tema del sitio. La URL no cambia, así que la
+ * ficha conserva su copia en caché, su canónica y su indexación con cualquiera de los dos diseños.
+ */
+export function temaDeLaFicha(peticion: Pick<TemaDeLaPeticion, 'tema' | 'forzado' | 'ajustes'>): Tema {
+  if (peticion.forzado || peticion.ajustes.fichaTema === 'sitio') return peticion.tema;
+  return peticion.ajustes.fichaTema;
 }
 
 /** Tema y ajustes de esta petición, resueltos una vez y guardados en `locals`. */
