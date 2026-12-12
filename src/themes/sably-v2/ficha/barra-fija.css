@@ -121,3 +121,13 @@
   body:has(.v2-fija-abajo:not([data-oculta])) :is(#sbc, .v2-seguir) { translate: 0 -80px; }
 }
 @media (prefers-reduced-motion: reduce) { .v2-fija-abajo { transition: none; } }
+
+/* V2 mejorada (`v2b`, 9-dic-2026), celular y tableta: una sola pieza fija además de la cabecera. Sin las pestañas
+   de secciones (con la barra de campaña y la cabecera sumaban 156 px fijos arriba y 72 abajo: un tercio de un
+   celular de 667 px) y sin el botón redondo de WhatsApp de la barra (la burbuja de WhatsApp ya flota encima):
+   en la barra quedan el precio y un botón. */
+@media (width < 1024px) {
+  [data-ficha='v2b'] .v2-fija-nav { display: none; }
+  [data-ficha='v2b'] .v2-fija-compra [data-fija-whatsapp] { display: none; }
+  [data-ficha='v2b'] .v2-fija-compra .v2-btn { margin-left: auto; }
+}

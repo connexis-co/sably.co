@@ -78,3 +78,29 @@
   .v2-desc-mas[open] .v2-desc-cerrar { display: inline; }
   .v2-desc-mas summary:focus-visible { outline: 2px solid var(--color-navy-950); outline-offset: 2px; border-radius: 4px; }
 }
+/* V2 mejorada (`v2b`, 9-dic-2026). En celular y tableta, el orden de la clásica con el diseño V2: título, quién
+   firma y valoración, y enseguida el precio con su botón (ResumenCompra); el vídeo baja un puesto. Solo cambia
+   el orden de la rejilla: el HTML es el mismo. En escritorio el resumen no se pinta (la caja ya está al lado). */
+.v2-area-resumen { grid-area: resumen; }
+.v2-resumen-tachado { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--color-coral-600); }
+@media (width >= 1024px) { .v2-area-resumen { display: none; } }
+@media (width < 1024px) {
+  .v2-cabeza-rejilla:has(> .v2-area-resumen) { grid-template-areas: 'titulo' 'meta' 'resumen' 'media' 'caja' 'promesa' 'ver' 'datos'; row-gap: 12px; }
+  .v2-cabeza-rejilla:has(> .v2-area-resumen):has(> [data-cabeza='descripcion']) { grid-template-areas: 'titulo' 'meta' 'resumen' 'media' 'promesa' 'caja' 'ver' 'datos'; }
+  .v2-cabeza-rejilla:has(> .v2-area-resumen) > .v2-area-titulo { padding-top: 20px; }
+  .v2-cabeza-rejilla:has(> .v2-area-resumen) > .v2-area-meta { gap: 6px; }
+  .v2-cabeza-rejilla:has(> .v2-area-resumen) > .v2-area-media { margin-top: 8px; }
+  .v2-cabeza-rejilla:has(> .v2-area-resumen) > [data-cabeza='descripcion'] { margin-top: 4px; }
+}
+
+/* V2 con vídeo primero. La misma cifra de la caja abre sus condiciones sin salir del sitio. */
+@media (width < 1024px) {
+  .v2-acceso-precio {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:4px 12px; padding:10px 14px; min-height:48px; margin-top:14px;
+    border-radius:12px; background:var(--color-navy-50); color:var(--color-navy-950);
+    border:1px solid var(--color-navy-100); font-variant-numeric:tabular-nums;
+  }
+  .v2-acceso-precio > span:last-child { color:var(--color-coral-700); }
+  .v2-acceso-precio:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+}

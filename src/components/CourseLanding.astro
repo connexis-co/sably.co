@@ -499,23 +499,25 @@ const {
   import { trackEvent } from '@/lib/analytics';
 
   const body = document.body;
-  trackEvent('view_course', { page: location.pathname });
+  const theme = 'clasico';
+  trackEvent('view_course', { page: location.pathname, theme });
   document.querySelectorAll('a[href="#compra"]').forEach(a => a.addEventListener('click', () =>
-    trackEvent('open_purchase_panel', { page: location.pathname, position: a.querySelector('[data-purchase-summary]') ? 'hero' : 'footer' })));
+    trackEvent('open_purchase_panel', { page: location.pathname, theme, position: a.querySelector('[data-purchase-summary]') ? 'hero' : 'footer' })));
   const panel = document.querySelector('[data-purchase-panel]');
   if (panel && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) {
+      if (entries.some(e => e.isIntersecting && e.intersectionRatio >= 0.5)) {
         observer.disconnect();
-        trackEvent('view_purchase_button', { page: location.pathname });
+        trackEvent('view_purchase_button', { page: location.pathname, theme, cta_position: 'panel' });
       }
-    });
+    }, { threshold: 0.5 });
     const button = panel.querySelector('a[data-cta-hotmart]');
     if (button) observer.observe(button);
   }
   document.querySelectorAll<HTMLAnchorElement>('[data-cta-hotmart]').forEach((cta) =>
     cta.addEventListener('click', () => {
       trackEvent('click_cta_hotmart', {
+        theme,
         page: location.pathname,
         cta_position: cta.dataset.ctaPosition ?? 'unknown',
       });

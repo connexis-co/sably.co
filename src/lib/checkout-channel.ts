@@ -13,7 +13,7 @@ export function checkoutChannel(href: string, page: string, referrer: string, co
     let channel = '';
     if (source === 'chatgpt_ads' && medium === 'cpc') channel = 'oaads';
     else if (source === 'meta' && medium === 'paid_social') channel = 'meta';
-    else if (!medium || ['organic','referral'].includes(medium)) {
+    else if (!medium || ['organic','referral','ai-assistant'].includes(medium)) {
       if (source === 'chatgpt.com' || (!source && /^(chatgpt\.com|chat\.openai\.com)$/.test(ref))) channel = 'chatgpt';
     }
     if (!channel) return href;
