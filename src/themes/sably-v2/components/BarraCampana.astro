@@ -19,18 +19,16 @@ interface Props {
   promo: PromoV2 | null;
   /** Ajuste del panel: la × la oculta durante la sesión (de fábrica) o solo en esta vista. */
   cierre?: 'sesion' | 'vista';
-  /** En la ficha la caja de compra ya lleva su propio reloj con segundero: aquí, la fecha en texto (un solo reloj). */
-  sinReloj?: boolean;
   /** Ajuste del panel: pegada encima de la cabecera al desplazarse mientras esté abierta (de fábrica). */
   fija?: boolean;
   /** Botón a los cursos de la campaña; `texto` lleva {pct}. `discreto`: enlace de texto (ficha), sin flecha en móvil. */
   boton?: { texto: string; href: string; discreto: boolean };
 }
-const { promo, cierre = 'sesion', sinReloj = false, fija = true, boton } = Astro.props;
+const { promo, cierre = 'sesion', fija = true, boton } = Astro.props;
 const [antesPct, despuesPct] = boton?.texto.includes('{pct}') ? boton.texto.split('{pct}', 2) as [string, string] : [boton?.texto ?? '', null];
 const muestra = promo?.muestra.barra ?? 'contador';
 const conCupon = !promo || muestra === 'cupon' || muestra === 'ambos';
-const conReloj = !sinReloj && !!promo?.finMs && (muestra === 'contador' || muestra === 'ambos');
+const conReloj = !!promo?.finMs && (muestra === 'contador' || muestra === 'ambos');
 const conFecha = !conReloj && muestra !== 'cupon';
 ---
 <div data-promo-v2="barra" data-promo-ssr={promo?.ssr} data-al-cerrar={cierre} data-fija={fija ? '' : undefined} hidden={!promo} class="v2-barra-campana z-50 bg-navy-950 text-white" role="region" aria-label="Promoción vigente">
@@ -52,7 +50,8 @@ const conFecha = !conReloj && muestra !== 'cupon';
       <a href={boton.href} data-promo-ir class="text-t13 font-semibold text-white/85 underline underline-offset-4 hover:text-white max-sm:hidden">{antesPct}{despuesPct !== null && <span data-promo-pct-v2>{`${promo.pct} %`}</span>}{despuesPct}</a>
     ) : (
       <a href={boton.href} data-promo-ir class="v2-barra-ir">
-        <span>{antesPct}{despuesPct !== null && <span data-promo-pct-v2>{`${promo.pct} %`}</span>}{despuesPct}</span>
+        {boton.texto === 'Ver cursos con {pct}' && <span class="min-[370px]:hidden">Ver cursos</span>}
+        <span class:list={[boton.texto === 'Ver cursos con {pct}' && 'max-[370px]:hidden']}>{antesPct}{despuesPct !== null && <span data-promo-pct-v2>{`${promo.pct} %`}</span>}{despuesPct}</span>
         <Ico nombre="chevron-right" tamano={16} trazo={2.5} class="flex-none" />
       </a>
     ))}

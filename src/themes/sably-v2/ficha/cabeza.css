@@ -104,3 +104,29 @@
   .v2-acceso-precio > span:last-child { color:var(--color-coral-700); }
   .v2-acceso-precio:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
 }
+
+/* Ficha mejorada. En horizontal, el avance comparte la primera pantalla con la inscripción. */
+@media (min-width: 568px) and (width < 1024px) and (max-height: 540px) {
+  .v2-ficha[data-ficha='v2b'] .v2-cabeza-rejilla:has(> .v2-area-resumen) {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-areas: 'titulo media' 'resumen media' 'meta meta' 'promesa promesa' 'caja caja' 'ver ver' 'datos datos';
+    gap: 12px 20px;
+    padding-top: 16px;
+  }
+  .v2-ficha[data-ficha='v2b'] .v2-cabeza-rejilla:has(> .v2-area-resumen) > .v2-area-media {
+    margin: 0;
+    align-self: start;
+    border-radius: 16px;
+    overflow: clip;
+  }
+  .v2-ficha[data-ficha='v2b'] .v2-cabeza-rejilla:has(> .v2-area-resumen) > .v2-area-titulo { padding-top: 0; }
+  .v2-ficha[data-ficha='v2b'] .v2-area-titulo h1 { font-size: 24px; line-height: 1.12; }
+}
+@media (max-width: 567px) and (max-height: 700px) {
+  .v2-ficha[data-ficha='v2b'] .v2-cabeza-rejilla:has(> .v2-area-resumen) {
+    grid-template-areas: 'titulo' 'resumen' 'media' 'meta' 'promesa' 'caja' 'ver' 'datos';
+    row-gap: 10px;
+  }
+  .v2-ficha[data-ficha='v2b'] .v2-cabeza-rejilla:has(> .v2-area-resumen) > .v2-area-titulo { padding-top: 10px; }
+  .v2-ficha[data-ficha='v2b'] .v2-cabeza-rejilla:has(> .v2-area-resumen) > .v2-area-media { margin-top: 0; }
+}
