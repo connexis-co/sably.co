@@ -85,7 +85,7 @@ const {
             Creado por <span class="font-semibold text-white">{nombresCreadores(creadoresVisibles.map((c) => c.nombre))}</span>
           </p>
         )}
-        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/80">
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/20 pt-3 text-sm text-white/90">
           {/* Interactivo en el hero: las estrellas muestran la nota de compradores
               y además se pueden pulsar para dejar la propia. El componente ya
               existía desde el PR #67 pero no estaba montado en ninguna página,
@@ -101,12 +101,12 @@ const {
               count={valoracion.total}
             />
           )}
-          {duracionCurso.larga(course.id) && <span>🕐 {duracionCurso.larga(course.id)}</span>}
-          <span>📚 {course.data.lessonsCount} lecciones</span>
-          <span>📈 {course.data.level}</span>
+          {duracionCurso.larga(course.id) && <span>{duracionCurso.larga(course.id)}</span>}
+          <span>{course.data.lessonsCount} lecciones</span>
+          <span>{course.data.level}</span>
         </div>
         </div>
-        {!sinProducto && <a href="#compra" class="order-2 flex flex-wrap justify-between gap-2 rounded-md bg-white p-3 font-bold text-primary lg:hidden"><span>Opciones de compra ↓</span><span data-purchase-summary>{offer?.price ?? displayMoney(baseAmount)}</span></a>}
+        {!sinProducto && <a href="#compra" class="order-2 flex flex-wrap justify-between gap-2 rounded-md bg-white p-3 font-bold text-primary lg:hidden"><span>Ver cómo pagar ↓</span><span data-purchase-summary>{offer?.price ?? displayMoney(baseAmount)}</span></a>}
       </div>
 
       <!-- Card de compra -->

@@ -251,6 +251,7 @@ const tituloId = 'titulo-compra';
 
 
 <script>
+  import { alVencer, sincronizarCupon } from '@/lib/cupon-enlace';
   import { trackEvent } from '@/lib/analytics';
   const caja = document.querySelector<HTMLElement>('section[data-purchase-panel][data-variante]');
   if (caja && caja.dataset.discountUrl) {
@@ -278,7 +279,7 @@ const tituloId = 'titulo-compra';
       toggles.forEach(b => { b.textContent = activo ? 'Quitar' : 'Volver a aplicar'; b.setAttribute('aria-label', activo ? `Quitar el cupón ${d.codigo}` : `Volver a aplicar el cupón ${d.codigo}`); });
       // El botón de la caja, la barra fija y el cierre cambian precio y enlace a la vez.
       enlaces.forEach(a => {
-        a.href = activo ? d.discountUrl! : d.originalUrl!;
+        sincronizarCupon(a, activo ? d.discountUrl! : d.originalUrl!);
         const texto = a.querySelector('[data-btn-texto]');
         if (texto && a.dataset.btnCon) texto.textContent = activo ? a.dataset.btnCon : a.dataset.btnSin!;
         if (a.dataset.btnSinHablado) { if (activo) a.removeAttribute('aria-label'); else a.setAttribute('aria-label', a.dataset.btnSinHablado); }
@@ -290,6 +291,7 @@ const tituloId = 'titulo-compra';
     toggles.forEach(b => b.addEventListener('click', () => { aplicado = !aplicado; pintar(); trackEvent('coupon_toggle', { page: location.pathname, applied: String(aplicado) }); }));
     // Si la campaña vence con la página abierta, el clic ya lleva al precio normal.
     enlaces.forEach(a => a.addEventListener('click', () => { if (vencida()) pintar(); }));
-    if (fin > 0) { if (vencida()) pintar(); else setTimeout(pintar, Math.min(fin - Date.now() + 500, 2_147_000_000)); }
+    alVencer(fin, pintar);
+    window.addEventListener('pageshow', () => { if (vencida()) pintar(); });
   }
 </script>
