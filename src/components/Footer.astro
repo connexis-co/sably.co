@@ -37,7 +37,7 @@ const SABLY_LINKS = (footer?.items ?? []).flatMap(item=>{
   return href?[{href,label:item.label,target:item.target}]:[];
 });
 const ECOSYSTEM = (ecosystem?.items ?? []).flatMap(item=>{
-  const href=safeEditorialUrl(item.url);
+  const href=marketMenuUrl(item.url, country.code);
   return href?[{href,label:item.label,target:item.target}]:[];
 });
 ---
