@@ -1,3 +1,4 @@
+import { temporadaCatalogo } from '../catalogo-temporada';
 import { getContentRepository } from '@/lib/emdash-content';
 import { countryAlternates, breadcrumbSchema, conMarca, itemListSchema } from '@/lib/seo';
 import { SITE } from '@/lib/site';
@@ -37,7 +38,8 @@ const byCategory = INTERNAL_CATEGORIES.map((cat) => ({
    en los 8 países (≤60, ver conMarca). */
 const title = conMarca(`Todos los cursos online en ${country.name}`);
 
-const description = `Explora todos los cursos online de Sably disponibles en ${country.name}: oficios, gastronomía, moda, emprendimiento y más. Con certificado de finalización.`;
+const temporada = temporadaCatalogo(country.code, country.name);
+const description = temporada?.descripcion ?? `Explora todos los cursos online de Sably disponibles en ${country.name}: oficios, gastronomía, moda, emprendimiento y más. Con certificado de finalización.`;
 
 
 const schemas = [
@@ -51,5 +53,5 @@ const schemas = [
     byCategory.map((g) => ({ name: g.cat.name, url: `${SITE.url}${base}/cursos/${g.cat.slug}/` })),
   ),
 ];
-return {cms,country,CATEGORIES,INTERNAL_CATEGORIES,base,courses,creators,byCategory,title,description,schemas};
+return {temporada,cms,country,CATEGORIES,INTERNAL_CATEGORIES,base,courses,creators,byCategory,title,description,schemas};
 }

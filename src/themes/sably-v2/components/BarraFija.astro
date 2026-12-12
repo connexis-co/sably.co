@@ -53,7 +53,7 @@ const { secciones, precio, moneda, nota, href, boton, whatsapp, curso, precioNor
           <span class="block text-t13 text-navy-500" data-precio-fijo-nota>{nota}</span>
         </p>
       )}
-      <a href={whatsapp} target="_blank" rel="noopener nofollow" class="ml-auto grid size-12 flex-none place-items-center rounded-full bg-white ring-1 ring-navy-100 lg:hidden" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="24" height="24" /></a>
+      <a href={whatsapp} target="_blank" rel="noopener nofollow" class="ml-auto grid size-12 flex-none place-items-center rounded-full bg-white ring-1 ring-navy-100 lg:hidden" aria-label="Escríbenos por WhatsApp" data-fija-whatsapp><img src="/v2/logos/whatsapp.svg" alt="" width="24" height="24" /></a>
       <Boton variante="principal" alto={48} href={href} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="barra" data-pago class="flex-none">{boton}</Boton>
     </div>
   </div>
@@ -77,16 +77,33 @@ const { secciones, precio, moneda, nota, href, boton, whatsapp, curso, precioNor
   const abajo = document.querySelector<HTMLElement>('div[data-barra-abajo]');
   const boton = document.querySelector('#compra a[data-pago]');
   const cierre = document.querySelector('[data-cierre]');
+  // V2 mejorada (`v2b`): el botón de pago que va junto al título en el celular (ResumenCompra).
+  const cabeza = document.querySelector<HTMLElement>('[data-resumen-compra] a[data-pago]');
   if (barra && boton) {
-    let fueraCaja = false, enCierre = false;
+    let fueraCaja = false, enCierre = false, fueraCabeza = false, cajaALaVista = false;
     const actualizar = () => {
-      const visible = fueraCaja && !enCierre;
+      // Con el botón de la cabeza a la vista (solo en celular y tableta), la barra lo releva en cuanto sale por
+      // arriba y se aparta mientras el botón de la caja está en pantalla: nunca hay dos botones de pago a la vez.
+      const conCabeza = Boolean(cabeza?.getClientRects().length);
+      const visible = (conCabeza ? fueraCabeza && !cajaALaVista : fueraCaja) && !enCierre;
       barra.toggleAttribute('data-oculta', !visible);
       barra.inert = !visible;
       if (abajo) { abajo.toggleAttribute('data-oculta', !visible); abajo.inert = !visible; }
       document.body.toggleAttribute('data-con-barra', visible);
     };
     new IntersectionObserver(([e]) => { fueraCaja = !e!.isIntersecting && e!.boundingClientRect.top < 0; actualizar(); }).observe(boton);
+    if (cabeza) {
+      // 100 px de margen arriba: lo que tapan la barra de campaña y la cabecera fijas ya no cuenta como «a la vista».
+      const relevo = new IntersectionObserver(entradas => {
+        for (const e of entradas) {
+          if (e.target === cabeza) fueraCabeza = !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0);
+          else cajaALaVista = e.isIntersecting;
+        }
+        actualizar();
+      }, { rootMargin: '-100px 0px 0px 0px' });
+      relevo.observe(cabeza);
+      relevo.observe(boton);
+    }
     if (cierre) new IntersectionObserver(([e]) => { enCierre = e!.isIntersecting; actualizar(); }).observe(cierre);
     // La pestaña activa sigue a la sección en lectura.
     const reducido = matchMedia('(prefers-reduced-motion: reduce)');

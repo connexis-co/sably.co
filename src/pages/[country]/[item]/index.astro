@@ -8,6 +8,7 @@ export const prerender = false;
 const customPage = await loadCustomPage(Astro);
 const model = customPage ? null : await load(Astro);
 if (model instanceof Response) { if(model.status===404)model.headers.set('X-Robots-Tag','noindex, nofollow'); return model; }
-const v2 = model ? temaDeLaFicha(await temaDeLaPeticion(Astro)) === 'v2' : false;
+/* Diseño de la ficha: clásica, V2 o V2 mejorada (`v2b`: la V2 con el precio y el botón junto al título en el celular). */
+const diseno = model ? temaDeLaFicha(await temaDeLaPeticion(Astro)) : 'clasico';
 ---
-{customPage ? <PageTemplate {...customPage} /> : model && (v2 ? <MarketItemViewV2 {...model} /> : <MarketItemView {...model} />)}
+{customPage ? <PageTemplate {...customPage} /> : model && (diseno === 'clasico' ? <MarketItemView {...model} /> : <MarketItemViewV2 {...model} mejorada={diseno === 'v2b'} />)}

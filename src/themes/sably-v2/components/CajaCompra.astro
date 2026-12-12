@@ -36,8 +36,9 @@ import { docenteReal, verboImparte } from '@/lib/docente';
 import type { Ficha } from '@/lib/ficha';
 import type { Country } from '@/lib/countries';
 
-interface Props { f: Ficha; country: Country; ajustes: AjustesV2 }
-const { f, country, ajustes } = Astro.props;
+/** `mejorada`: la V2 mejorada (`v2b`). Cambia el texto del botón; el orden de la caja en el celular va en caja.css. */
+interface Props { f: Ficha; country: Country; ajustes: AjustesV2; mejorada?: boolean }
+const { f, country, ajustes, mejorada = false } = Astro.props;
 const { offer, quote, real, baseAmount, currency, localCheckout, marketLinks, promoRow, promoSiguiente, creadoresVisibles, course, proveedor, nombreEnFrase, deNombre, valoracion, sinProducto } = f;
 
 /* Qué bloques lleva la caja, en qué variante y con qué textos: el núcleo común con la
@@ -83,6 +84,8 @@ const whatsappBloque = bloque('whatsapp');
 const nota = bloque('calificacion') ? notaHotmart(valoracion) : null;
 const preguntas = hijos('acordeon');
 const tituloId = 'titulo-compra';
+/* V2 mejorada: «Inscribirme ahora», como la clásica; el ahorro ya está escrito encima, en la cuenta. */
+const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.saving} %`;
 ---
 {/* CSS de la caja y su contador, en línea al abrirla (primera pantalla en el celular): ficha-hoja.ts. */}
 <style is:inline set:html={CSS_CAJA}></style>
@@ -166,7 +169,7 @@ const tituloId = 'titulo-compra';
 
     <div class="mt-5" data-bloque="boton">
       {estado === 'campana'
-        ? <Boton variante="principal" completo href={enlaceInicial} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="panel" data-pago data-btn-con={`Inscribirme con ${offer!.saving} %`} data-btn-sin={`Inscribirme · ${conMoneda(baseAmount)}`} data-btn-sin-hablado={`Inscribirme, ${precio(baseAmount).hablado}`}>Inscribirme con {offer!.saving} %</Boton>
+        ? <Boton variante="principal" completo href={enlaceInicial} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="panel" data-pago data-btn-con={botonCon} data-btn-sin={`Inscribirme · ${conMoneda(baseAmount)}`} data-btn-sin-hablado={`Inscribirme, ${precio(baseAmount).hablado}`}>{botonCon}</Boton>
         : estado === 'normal'
           ? <Boton variante="precio" completo href={localCheckout.href} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="panel" data-pago aria-label={`Inscribirme, ${precio(baseAmount).hablado}`} precio={{ cifra: precio(baseAmount).visible, moneda: currency }}>Inscribirme</Boton>
           : <Boton variante="principal" completo href={localCheckout.href} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="panel" data-pago>Ver precio en Hotmart</Boton>}
