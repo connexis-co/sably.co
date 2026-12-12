@@ -63,3 +63,9 @@ test('sincroniza disponibilidad: vigentes in_stock, retirados agotados, 503 se r
   assert.equal(patches.length, 2);
   assert.deepEqual(patches[1].products.map((p) => [p.id, p.variants[0].availability.status]), [['co-a', 'in_stock'], ['co-c', 'in_stock'], ['co-b', 'out_of_stock']]);
 });
+
+test('classic boolean CTA also requires an allowed checkout and a real discount', () => {
+  const classic = ficha().replace('data-cta-hotmart="true"', 'data-cta-hotmart').replace('data-cupon="aplicado"', 'data-discount-url="https://hotm.io/x?offDiscount=031016"');
+  assert.equal(parseFicha(classic, 'x').row.sale_price, '187430 COP');
+  assert.match(parseFicha(classic.replaceAll('hotm.io','evil.example'), 'x').skip, /pago/);
+});

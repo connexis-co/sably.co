@@ -19,7 +19,7 @@ if (offer) discounted.searchParams.set('offDiscount', offer.coupon);
 const endDate = offer?.end ? new Date(offer.end) : null;
 ---
 <section id="compra" tabindex="-1" aria-labelledby="titulo-compra" class="mt-5 scroll-mt-24 rounded-md bg-off-white p-4"
-  data-purchase-panel data-base={price} data-reduced={offer?.price} data-original-url={checkout}
+  data-purchase-panel data-cupon={offer ? 'aplicado' : undefined} data-base={price} data-reduced={offer?.price} data-original-url={checkout}
   data-discount-url={offer ? discounted.href : undefined} data-until={offer?.end} data-precio-hasta={offer ? (offer.hastaPrecio ?? 'nunca') : undefined}
   data-currency={evidence?.currency} data-base-amount={evidence?.base} data-reduced-amount={evidence?.reduced ?? undefined}
   data-quote-source={evidence?.source} data-quote-at={evidence?.at ?? undefined}>
@@ -38,8 +38,8 @@ const endDate = offer?.end ? new Date(offer.end) : null;
     <p data-coupon-status aria-live="polite">Cupón {offer.coupon} aplicado.</p>
     <button hidden type="button" data-toggle data-code={offer.coupon} class="min-h-11 font-semibold text-accent underline">Quitar el cupón</button>
   </div>}
-  <a href={offer ? discounted.href : checkout} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="panel" class="mt-3 block rounded-md bg-accent px-4 py-3 text-center font-bold text-white">Inscribirme ahora</a>
-  <p class="mt-2 text-center text-sm text-muted">El pago se completa en Hotmart. Revisa el importe antes de confirmar.</p>
+  <a href={offer ? discounted.href : checkout} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="panel" class="mt-3 block rounded-md bg-accent px-4 py-3 text-center font-bold text-white">Inscribirme en Hotmart</a>
+  <p class="mt-2 text-center text-sm text-muted">Revisa el importe antes de confirmar. Recibirás el acceso por correo.</p>
   {/* Bajo el botón: enlace secundario de WhatsApp (EnlaceWhatsAppFicha), lo pasa la ficha. */}
   <slot />
 </section>
@@ -56,6 +56,7 @@ const endDate = offer?.end ? new Date(offer.end) : null;
     function render(expired: boolean) {
       if (!panel || !toggle) return;
       const active = applied && !expired;
+      panel.dataset.cupon = active ? 'aplicado' : 'retirado';
       const amount = active ? panel.dataset.reduced! : panel.dataset.base!;
       panel.querySelector('[data-amount]')!.textContent = amount;
       if (summary) summary.textContent = amount;

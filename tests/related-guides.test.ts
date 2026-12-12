@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {test} from 'node:test';
-import {clusterDeCurso,guiasDePortada,relatedGuides} from '../src/lib/related-guides';import type {BlogPost} from '../src/lib/emdash-content';
+import {clusterDeCurso,guiasDePortada,relatedGuides,guiasSugeridas} from '../src/lib/related-guides';import type {BlogPost} from '../src/lib/emdash-content';
 const post=(id:string,href:string,seo={})=>({id,seo,data:{publishedAt:new Date('2026-08-01')},richBody:[{_type:'block',markDefs:[{_type:'link',_key:'a',href}]}]}) as BlogPost;
 test('course guide links reflect explicit CMS links and exclude unrelated/external/noindex articles',()=>{
  const posts=[post('solar','/co/curso-de-energia-solar/'),post('electricidad','/mx/curso-de-energia-solar/?ref=guia'),post('otro','/co/curso-de-peluqueria/'),post('externo','https://evil.invalid/co/curso-de-energia-solar/'),post('oculto','/co/curso-de-energia-solar/',{noIndex:true}),post('duplicado','/co/curso-de-energia-solar/',{canonical:'https://sably.co/blog/solar/'})];
@@ -41,4 +41,11 @@ test('the cluster is the pillar plus its specialisations, never the course itsel
 test('country homes link every indexable guide, newest first',()=>{
  const posts=[fechada('vieja',[],'2026-01-01'),fechada('nueva',[],'2026-10-01'),fechada('oculta',[],'2026-11-01',{noIndex:true}),fechada('media',[],'2026-05-01')];
  assert.deepEqual(guiasDePortada(posts,'https://sably.co').map(p=>p.id),['nueva','media','vieja']);
+});
+
+test('general reading suggestions prefer published practical guides and respect noindex', () => {
+ const source = post('mejores-oficios-para-aprender-online','/');
+ const target = post('que-es-el-microblading-guia-completa','/');
+ const hidden = post('tipos-de-soldadura-mig-tig-smaw','/',{noIndex:true});
+ assert.deepEqual(guiasSugeridas([source,post('otra','/'),hidden,target],source,null,'https://sably.co',2).map(p=>p.id),[target.id,'otra']);
 });
