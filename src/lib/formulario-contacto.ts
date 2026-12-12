@@ -3,7 +3,7 @@
  * /api/v1/leads y avisos. Lo comparten la versión clásica y la V2 del bloque;
  * antes vivía dentro de ContactSection.astro.
  */
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent } from '@/lib/medicion-opcional';
 
 export function iniciarContacto(): void {
   const form = document.querySelector<HTMLFormElement>('[data-contacto]');

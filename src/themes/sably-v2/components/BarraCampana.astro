@@ -77,7 +77,7 @@ const conFecha = !conReloj && muestra !== 'cupon';
   import { iniciarPromos } from '@/lib/promo-cliente';
   iniciarPromos();
   /* Clic en «Ver cursos con N %»: GA4 select_promotion por el mismo trackEvent que los clics de pago. */
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
   document.querySelector<HTMLAnchorElement>('[data-promo-v2="barra"] [data-promo-ir]')?.addEventListener('click', (e) => {
     let c: { id?: string; label?: string } = {};
     try { c = JSON.parse((e.currentTarget as HTMLElement).closest<HTMLElement>('[data-promo-v2]')?.dataset.promoSsr ?? '{}'); } catch { /* sin datos */ }

@@ -45,7 +45,7 @@ const endDate = offer?.end ? new Date(offer.end) : null;
 </section>
 <script>
   import { alVencer, sincronizarCupon } from '@/lib/cupon-enlace';
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
   const panel = document.querySelector<HTMLElement>('[data-purchase-panel]');
   if (panel) {
     const toggle = panel.querySelector<HTMLButtonElement>('[data-toggle]');

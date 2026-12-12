@@ -48,7 +48,7 @@ const { slug, temaV2 = false } = Astro.props;
 </section>
 
 <script>
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
   import { visitanteId, permanencia } from '@/lib/visitante';
 
   const widget = document.querySelector<HTMLElement>('[data-rating-widget]');
