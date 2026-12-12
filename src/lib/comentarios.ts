@@ -9,7 +9,7 @@
  * escapar en cada punto.
  */
 import { visitanteId } from './visitante';
-import { trackEvent } from './analytics';
+import { trackEvent } from './medicion-opcional';
 
 interface Comentario {
   id: string;

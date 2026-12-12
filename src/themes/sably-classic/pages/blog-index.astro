@@ -141,7 +141,7 @@ const {country, posts, facets, featured, rest, title, description, schemas} = As
 </BaseLayout>
 
 <script>
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
 
   const search = document.querySelector<HTMLInputElement>('[data-blog-search]');
   const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-blog-filter]')];

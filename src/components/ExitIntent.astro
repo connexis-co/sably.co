@@ -37,7 +37,7 @@ const { ctaUrl } = Astro.props;
 </dialog>
 
 <script>
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
 
   const dialog = document.getElementById('exit-intent') as HTMLDialogElement | null;
   const KEY = 'sably:exit-shown';

@@ -255,7 +255,7 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
 
 <script>
   import { alVencer, sincronizarCupon } from '@/lib/cupon-enlace';
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
   const caja = document.querySelector<HTMLElement>('section[data-purchase-panel][data-variante]');
   if (caja && caja.dataset.discountUrl) {
     const d = caja.dataset;

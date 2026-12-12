@@ -36,7 +36,7 @@ const { country } = Astro.props;
 </dialog>
 
 <script>
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
 
   const modal = document.getElementById('search-modal') as HTMLDialogElement | null;
   if (modal) {

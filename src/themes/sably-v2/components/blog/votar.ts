@@ -4,7 +4,7 @@
  * clave local (`sably:rating:<slug>`). Al guardar avisa con `sably:voto-articulo` para que la otra pieza se ponga al día.
  */
 import { visitanteId, permanencia } from '@/lib/visitante';
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent } from '@/lib/medicion-opcional';
 
 export const EVENTO_VOTO = 'sably:voto-articulo';
 export const ROTULOS = ['Nada útil', 'Poco útil', 'Útil a medias', 'Útil', 'Muy útil'];

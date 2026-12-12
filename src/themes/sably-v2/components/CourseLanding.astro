@@ -572,7 +572,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
 
 
 <script>
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
   // `theme` dice qué diseño vio la persona: 'v2' o 'v2b' (la V2 mejorada), para separar las dos en la medición.
   const theme = document.querySelector<HTMLElement>('.v2-ficha')?.dataset.ficha ?? 'v2';
   trackEvent('view_course', { page: location.pathname, theme });

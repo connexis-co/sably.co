@@ -88,7 +88,7 @@ const { country, courseTitle = '', courseSlug = '' } = Astro.props;
 
 <script>
   import { buildWhatsAppUrl } from '@/lib/hotmart';
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
 
   const modal = document.getElementById('lead-modal') as HTMLDialogElement | null;
   const form = modal?.querySelector<HTMLFormElement>('[data-lead-form]');
