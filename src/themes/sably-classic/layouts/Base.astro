@@ -247,7 +247,7 @@ const cssBarra = promoV2 ? minificar(cssBarraCampana) : '';
     </a>
     {navV2 ? (
       <>
-        <BarraCampanaV2 promo={promoV2} cierre={temaPeticion.ajustes.barraCampana.cierre} sinReloj={pageType === 'course'} fija={temaPeticion.ajustes.barraCampana.fija} boton={botonBarra} />
+        <BarraCampanaV2 promo={promoV2} cierre={temaPeticion.ajustes.barraCampana.cierre} fija={temaPeticion.ajustes.barraCampana.fija} boton={botonBarra} />
         <CabeceraV2 {country} {pathAfterCountry} nav={navV2} promo={promoV2} />
       </>
     ) : (
