@@ -50,6 +50,14 @@ export function cursosEnlazados(post:BlogPost,siteUrl:string):string[] {
  return [...linkedCourses(post.richBody,siteUrl)];
 }
 
+// En las guías generales, dar prioridad a prácticas concretas. Solo se muestran entradas
+// publicadas que pasen los mismos controles de canónica e indexación que las demás.
+const lecturasPorTema: Record<string, string[]> = {
+ 'mejores-oficios-para-aprender-online': ['que-es-el-microblading-guia-completa','tipos-de-soldadura-mig-tig-smaw','empezar-a-coser-en-casa'],
+ 'cuanto-cuesta-aprender-un-oficio-online': ['materiales-para-decorar-con-globos','como-hacer-velas-aromaticas-en-casa','como-sublimar-tazas-paso-a-paso'],
+ 'como-emprender-con-un-oficio-en-2026': ['como-hacer-velas-aromaticas-en-casa','materiales-para-decorar-con-globos','como-hacer-unas-acrilicas-paso-a-paso'],
+};
+
 /**
  * «Sigue leyendo» of a post: first guides that link to the same course, then the same category, then the newest.
  * Only indexable guides; never the post itself.
@@ -58,7 +66,8 @@ export function guiasSugeridas(posts:BlogPost[],post:BlogPost,courseSlug:string|
  const candidates=posts
   .filter(p=>p.id!==post.id&&indexableAtPath(p.seo,`/blog/${p.id}/`,siteUrl))
   .sort((a,b)=>b.data.publishedAt.getTime()-a.data.publishedAt.getTime());
- const score=(p:BlogPost)=>(courseSlug&&linkedCourses(p.richBody,siteUrl).has(courseSlug)?2:0)+(p.data.category===post.data.category?1:0);
+ const prioridades=lecturasPorTema[post.id]??[];
+ const score=(p:BlogPost)=>prioridades.includes(p.id)?10-prioridades.indexOf(p.id):(courseSlug&&linkedCourses(p.richBody,siteUrl).has(courseSlug)?2:0)+(p.data.category===post.data.category?1:0);
  return candidates.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,max).map(x=>x.p);
 }
 

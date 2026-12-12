@@ -19,6 +19,8 @@ import { cmsImageUrl } from '@/lib/cms-media';
 import { categoryCover } from '@/lib/categories';
 import { countryAlternates } from '@/lib/seo';
 import { notaHotmart } from '@/lib/opiniones';
+import { getBlogPosts } from '@/lib/emdash-content';
+import { guiasDePortada, cursosEnlazados } from '@/lib/related-guides';
 import { SITE } from '@/lib/site';
 import { datosNavegacion, comprable } from '../navegacion';
 import { promoDeLaPagina } from '../promo-v2';
@@ -30,11 +32,15 @@ import type { load } from '@/lib/page-loaders/country-category';
 import '../estilos.css';
 type Props = Exclude<Awaited<ReturnType<typeof load>>, Response>;
 const { country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas } = Astro.props;
-const [nav, promo, valoraciones] = await Promise.all([
+const [nav, promo, valoraciones, posts] = await Promise.all([
   datosNavegacion(country, Astro.locals),
   promoDeLaPagina(Astro, { pais: country.code }),
   readOperationalRatings((env as unknown as { SABLY_DB: D1Database }).SABLY_DB, Astro.locals).catch(() => ({} as Awaited<ReturnType<typeof readOperationalRatings>>)),
+  getBlogPosts().catch(() => []),
 ]);
+const delArea = new Set(courses.map(c => c.id));
+const guiasArea = guiasDePortada(posts, SITE.url).filter(p =>
+  cursosEnlazados(p, SITE.url).some(slug => delArea.has(slug))).slice(0, 6);
 const ordenes = await ordenesDeCursos(courses, country, slug => nav.nombreDeArea.get(slug) ?? slug, { url: Astro.url, locals: Astro.locals });
 const foto = FOTO_DE_AREA[category.slug] ?? null;
 const fotoCms = cmsImageUrl(category.coverImage) ?? categoryCover(category.slug);
@@ -110,6 +116,14 @@ const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name,
     </section>
   ))}
 
+  {guiasArea.length > 0 && (
+    <section class="v2-contenedor pt-14" aria-labelledby="guias-area">
+      <h2 id="guias-area" class="font-display text-d28">Guías para empezar en {catName.toLowerCase()}</h2>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+        {guiasArea.map(p => <li><a class="block rounded-c-md bg-navy-50 p-4 font-semibold text-navy-950 hover:underline" href={`/blog/${p.id}/`}>{p.data.title}</a></li>)}
+      </ul>
+    </section>
+  )}
   <Preguntas titulo={`Preguntas frecuentes sobre ${catName.toLowerCase()}`} {faqs} whatsapp={nav.whatsapp} id="preguntas-area" class="pt-24 lg:pt-32" />
 
   <section class="v2-contenedor pt-20 lg:pt-28" aria-labelledby="otras-titulo">
