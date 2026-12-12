@@ -41,7 +41,7 @@ const {post, country, toc, related, minutes, title, schemas, articleSchema, arti
     <div class="absolute inset-0 bg-primary/80" aria-hidden="true"></div>
     <div class="container-site relative max-w-3xl">
       <nav aria-label="Breadcrumb" class="text-sm text-white/60">
-        <a href="/co/" class="hover:text-white">Inicio</a> <span aria-hidden="true">›</span>
+        <a href={`/${country.code}/`} class="hover:text-white">Inicio</a> <span aria-hidden="true">›</span>
         <a href="/blog/" class="hover:text-white">Blog</a>
       </nav>
       <p class="mt-5 text-xs font-bold tracking-wide text-accent-on-dark uppercase">{post.data.category ?? 'Guía'}</p>

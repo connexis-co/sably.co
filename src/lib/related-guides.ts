@@ -3,6 +3,30 @@ import {indexableAtPath} from './cms-indexability';
 
 const MAX_GUIDES=3;
 
+/** Mantiene el precio y las tarjetas en el mercado que el editor enlazó.
+ * Una guía general o con varios mercados conserva el país predeterminado.
+ * La decisión depende del contenido publicado, sin geolocalizar la caché. */
+export function mercadoDeGuia(
+ post: Pick<BlogPost, 'richBody'>, siteUrl: string,
+ countries: readonly {code: string}[], fallback: string,
+): string {
+ const markets = new Set<string>();
+ const origin = new URL(siteUrl).origin;
+ for (const block of post.richBody ?? []) {
+  if (!Array.isArray(block.markDefs)) continue;
+  for (const mark of block.markDefs) {
+   if (mark?._type !== 'link' || typeof mark.href !== 'string') continue;
+   try {
+    const url = new URL(mark.href, siteUrl);
+    if (url.origin !== origin && url.origin !== 'https://sably.co') continue;
+    const code = /^\/([a-z]{2})\/curso-de-[a-z0-9-]+\/?$/.exec(url.pathname)?.[1];
+    if (code && countries.some(c => c.code === code)) markets.add(code);
+   } catch { /* El enlace inválido no aporta un país. */ }
+  }
+ }
+ return markets.size === 1 ? [...markets][0]! : fallback;
+}
+
 /** Course slugs a post links to through explicit `link` marks on this site. */
 function linkedCourses(blocks:RichBlock[]|null,siteUrl:string):Set<string> {
  const origins=[new URL(siteUrl).origin,'https://sably.co'];
