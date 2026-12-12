@@ -59,3 +59,18 @@ export function trackEvent(event: string, params: EventParams = {}): void {
   const metaEvent = META_MAP[event];
   if (metaEvent && window.fbq) window.fbq('track', metaEvent, params);
 }
+
+// Al final de la propagación, después de que el panel y GTM preparen el destino.
+import { checkoutChannel } from './checkout-channel';
+if (typeof window !== 'undefined') {
+  const attribute = (e: Event) => {
+    const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[data-cta-hotmart]') : null;
+    if (!link) return;
+    const w = window as Window & { sablyConsent?: { get(): { analytics?: boolean; ads?: boolean } | null } };
+    const consent = w.sablyConsent?.get();
+    const target = checkoutChannel(link.href, location.href, document.referrer, !!(consent?.analytics && consent.ads));
+    if (target !== link.href) link.href = target;
+  };
+  window.addEventListener('click', attribute);
+  window.addEventListener('auxclick', attribute);
+}

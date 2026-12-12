@@ -113,6 +113,9 @@ const { country, courseTitle = '', courseSlug = '' } = Astro.props;
     document.querySelectorAll('[data-lead-open]').forEach((btn) =>
       btn.addEventListener('click', () => {
         abiertoEn.t = Date.now();
+        exito?.classList.add('hidden');
+        exito?.replaceChildren();
+        fallo?.classList.add('hidden');
         modal.showModal();
       }),
     );
@@ -142,9 +145,13 @@ const { country, courseTitle = '', courseSlug = '' } = Astro.props;
 
       if (enviar) enviar.disabled = true;
 
-      type Respuesta = { mensaje?: string; correo?: boolean };
+      type Respuesta = { mensaje?: string; guardado?: boolean; duplicado?: boolean; equipo_notificado?: boolean };
       let respuesta: Respuesta | null = null;
       let guardado = false;
+      let duplicado = false;
+      const contexto = { course_interest: curso, country: String(datos.get('country') ?? ''),
+        source: location.pathname, canal: movil ? 'whatsapp' : 'correo' };
+      trackEvent('lead_attempt', contexto);
       try {
         const r = await fetch('/api/v1/leads', {
           method: 'POST',
@@ -162,37 +169,43 @@ const { country, courseTitle = '', courseSlug = '' } = Astro.props;
           signal: AbortSignal.timeout(10000),
         });
         respuesta = (await r.json().catch(() => null)) as Respuesta | null;
-        guardado = r.ok;
+        guardado = r.ok && respuesta?.guardado === true;
+        duplicado = r.ok && respuesta?.duplicado === true;
       } catch {
         /* se resuelve abajo: en móvil la conversación sigue igual */
       } finally {
         if (enviar) enviar.disabled = false;
       }
 
-      trackEvent('submit_lead_form', {
-        course_interest: curso,
-        country: String(datos.get('country') ?? ''),
-        source: location.pathname,
-        canal: movil ? 'whatsapp' : 'correo',
-      });
+      trackEvent(guardado ? 'submit_lead_form' : duplicado ? 'lead_duplicate' : 'lead_error',
+        { ...contexto, team_notified: respuesta?.equipo_notificado === true });
 
       const wa = form.dataset.whatsapp;
       if (movil && wa) {
         // En móvil la conversación es el objetivo, así que se abre aunque el
         // POST haya fallado: mejor un lead solo en WhatsApp que ninguno.
         const msg = `Hola Sably 👋 Soy ${nombre}. Quiero información${curso ? ` sobre "${curso}"` : ' sobre sus cursos'}. Mi correo: ${correo}`;
-        window.open(buildWhatsAppUrl(wa, msg), '_blank', 'noopener');
+        const href = buildWhatsAppUrl(wa, msg);
+        window.open(href, '_blank', 'noopener');
         if (exito) {
-          exito.textContent = 'Te abrimos WhatsApp para seguir por ahí.';
+          exito.textContent = guardado || duplicado ? 'Solicitud registrada. ' : 'No pudimos guardar tus datos. ';
+          const continuar = document.createElement('a');
+          continuar.href = href;
+          continuar.target = '_blank';
+          continuar.rel = 'noopener noreferrer';
+          continuar.className = 'font-bold underline';
+          continuar.textContent = 'Continuar por WhatsApp';
+          continuar.addEventListener('click', () => trackEvent('click_whatsapp', contexto));
+          exito.appendChild(continuar);
           exito.classList.remove('hidden');
         }
-        setTimeout(() => modal.close(), 1800);
+        // El enlace queda disponible si el navegador bloquea la apertura automática.
         return;
       }
 
       // Escritorio: nada de WhatsApp. El texto lo decide el servidor porque es
       // el único que sabe si salió un correo de verdad.
-      if (guardado && exito) {
+      if ((guardado || duplicado) && exito) {
         exito.textContent = respuesta?.mensaje ?? 'Recibimos tus datos. Te contactamos por correo.';
         exito.classList.remove('hidden');
         form.querySelectorAll('input, select').forEach((el) => {

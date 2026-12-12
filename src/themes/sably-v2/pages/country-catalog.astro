@@ -18,7 +18,7 @@ import { countryAlternates } from '@/lib/seo';
 import { monedasCobradas } from '@/lib/moneda-catalogo';
 import { SITE } from '@/lib/site';
 import { ogEstatica } from '@/lib/og';
-import { datosNavegacion, nombreArea } from '../navegacion';
+import { datosNavegacion, nombreArea, comprable } from '../navegacion';
 import { promoDeLaPagina } from '../promo-v2';
 import { cursosDeLaCampana, filtrarCursos, ordenesDeCursos } from '../listado';
 import type { load } from '@/lib/page-loaders/country-catalog';
@@ -37,9 +37,10 @@ const [nav, promo, monedas, posts] = await Promise.all([
   getBlogPosts().then(p => guiasDePortada(p, SITE.url)).catch(() => []),
 ]);
 /* Mismo orden que el clásico (áreas en su orden y, dentro, los cursos del área), con los destacados primero. */
+const disponibles = courses.filter(comprable).length;
 const ordenAreas = new Map(nav.areas.map((a, i) => [a.slug, i]));
 const enOrden = byCategory.flatMap(g => g.courses).sort((a, b) =>
-  (ordenAreas.get(a.data.category) ?? 99) - (ordenAreas.get(b.data.category) ?? 99) || Number(b.data.featured) - Number(a.data.featured));
+  Number(comprable(b)) - Number(comprable(a)) || (ordenAreas.get(a.data.category) ?? 99) - (ordenAreas.get(b.data.category) ?? 99) || Number(b.data.featured) - Number(a.data.featured));
 const ordenes = await ordenesDeCursos(enOrden, country, slug => nav.nombreDeArea.get(slug) ?? slug, { url: Astro.url, locals: Astro.locals });
 /* `?oferta=1`: solo los cursos de la campaña vigente. Sin campaña (venció) se ve el listado entero con un aviso. */
 const oferta = Astro.url.searchParams.get('oferta') === '1';
@@ -59,8 +60,8 @@ const migas = [{ name: 'Inicio', url: `${SITE.url}${base}/` }, { name: 'Cursos',
     <div class="v2-contenedor pt-6 pb-8 lg:pt-8 lg:pb-10">
       <Migas items={migas} oscuro={false} />
       <h1 class="mt-5 font-display text-[34px]/[40px] tracking-[-0.01em] lg:text-d56">Todos los cursos online para {country.name}</h1>
-      <p class="mt-3 max-w-[720px] text-t17 text-navy-700">Aprende un oficio con demanda real. Precios en {monedas}, certificado de finalización y acceso de por vida.</p>
-      <p class="mt-2 text-t15 text-navy-500"><strong class="font-semibold text-navy-950">{courses.length} cursos</strong> · de creadores independientes</p>
+      <p class="mt-3 max-w-[720px] text-t17 text-navy-700">Compara temarios, niveles y precios en {monedas}. Consulta el certificado y las condiciones de acceso en cada curso.</p>
+      <p class="mt-2 text-t15 text-navy-500"><strong class="font-semibold text-navy-950">{disponibles} con inscripción abierta</strong>{courses.length > disponibles && ` · ${courses.length - disponibles} próximamente`}</p>
       <form id="buscar" action={`${base}/cursos/`} method="get" role="search" data-buscar-listado data-sug-max="3" data-extra={JSON.stringify(extraBusqueda)} class="relative mt-6 flex max-w-[640px] scroll-mt-28 items-center gap-2 rounded-c-md bg-white p-1.5 pl-4 ring-1 ring-navy-100 focus-within:ring-2 focus-within:ring-coral-600">
         <Ico nombre="search" class="flex-none text-navy-700" />
         <label for="buscar-cursos" class="sr-only">Buscar entre los {courses.length} cursos</label>
