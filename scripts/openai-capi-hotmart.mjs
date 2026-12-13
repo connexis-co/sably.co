@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { parseSck, minorUnits } from '../functions/api/hotmart-webhook.js';
+import { isSablySource, parseSck, minorUnits } from '../functions/api/hotmart-webhook.js';
 
 const args = process.argv.slice(2);
 const send = args.includes('--enviar');
@@ -58,6 +58,7 @@ const events = sales.flatMap(item => {
   const sck = parseSck(p.tracking?.source_sck);
   const currency = String(p.price?.currency_code ?? '').toUpperCase();
   const value = Number(p.price?.value ?? 0);
+  if (!isSablySource(p.tracking?.source) || !Number.isFinite(value) || value <= 0 || !/^[A-Z]{3}$/.test(currency)) return [];
   const email = String(item.buyer?.email ?? '').trim().toLowerCase();
   const event = {
     id: `hotmart.${p.transaction}`,

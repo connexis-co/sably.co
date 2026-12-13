@@ -390,7 +390,7 @@ const notaCorta = (n: OficioMosaico['nota']) => n && `${n.cifra} · ${n.texto.re
 <script>
   /* Medición de la portada (HEROES-X §11): impresión de la prueba A/B del héroe y clic a una ficha de curso desde
      la portada (métrica principal). El consentimiento lo aplican GTM/gtag (modo de consentimiento). */
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
   const heroe = document.querySelector<HTMLElement>('[data-heroe]');
   const ab = heroe?.dataset.heroeAb;
   if (ab) trackEvent('experiment_impression', { experiment_id: 'heroe_portada', variant_id: ab });

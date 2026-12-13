@@ -106,7 +106,7 @@ export async function datosNavegacion(country: Country, scope: object) {
     principal,
     enlaceCursos: principal.find(e => /\/cursos\/?$/.test(e.href)) ?? { etiqueta: 'Cursos', href: `${base}/cursos/` },
     pie: enlaces(pie, true),
-    ecosistema: enlaces(ecosistema, false),
+    ecosistema: enlaces(ecosistema, true),
     redes: (social?.items ?? []).flatMap(item => {
       const url = safeEditorialUrl(item.url);
       return url ? [{ red: red(url), url, etiqueta: item.label }] : [];

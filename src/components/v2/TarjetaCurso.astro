@@ -66,7 +66,7 @@ const resumenCorto = resumenTarjeta(course.data.shortDescription, 34);
           <Precio valor={precio.hoy} moneda={precio.moneda} locale={country.hreflang} codigoClass="text-t13 font-medium" />
           {precio.normal !== null && <span class="v2-tc-normal text-t13 font-normal text-navy-500"><span class="sr-only">Precio normal: </span><Precio valor={precio.normal} moneda={precio.moneda} locale={country.hreflang} class="line-through decoration-[1.5px]" codigoClass="text-t13" /></span>}
         </span>
-      ) : <span />}
+      ) : /PENDIENTE/i.test(course.data.hotmartUrl) ? <span class="text-t15 font-semibold text-navy-700">Próximamente</span> : <span />}
       <span class="v2-tc-flecha" aria-hidden="true"><Icono nombre="arrow-right" tamano={18} /></span>
     </p>
   </div>

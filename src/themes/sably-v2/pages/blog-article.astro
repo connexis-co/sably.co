@@ -162,7 +162,7 @@ const posiciones = posicionesCompartir(a);
 const oficio = curso ? oficioDeCurso(curso.data.title) : null;
 const guias = Number(a.blogArticulosSugeridos) > 0 ? guiasSugeridas(await cms.getBlogPosts(), post, curso?.id ?? null, SITE.url, Number(a.blogArticulosSugeridos)) : [];
 // Las mismas que el BreadcrumbList del JSON-LD (el último eslabón, recortado a una línea en CSS).
-const migas = [{ name: 'Inicio', url: '/co/' }, { name: 'Blog', url: '/blog/' }, { name: post.data.title, url: `/blog/${post.id}/` }];
+const migas = [{ name: 'Inicio', url: `/${country.code}/` }, { name: 'Blog', url: '/blog/' }, { name: post.data.title, url: `/blog/${post.id}/` }];
 const carrilCurso = curso && (a.blogCarrilDerecho === 'curso' || a.blogCarrilDerecho === 'indice-curso');
 /* Valoración y comentarios (apagados de fábrica): datos reales horneados, nunca en el JSON-LD. */
 const conComentarios = a.blogComentarios !== 'apagados';

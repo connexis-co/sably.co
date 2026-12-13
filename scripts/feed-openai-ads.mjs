@@ -122,7 +122,7 @@ export function slugify(s) {
 function hasCheckout(html) {
   for (const m of html.matchAll(/<a\b[^>]*>/g)) {
     const a = attributesOf(m[0]);
-    if (a['data-cta-hotmart'] === 'true' && allowedHotmartUrl(a.href ?? '')) return true;
+    if (['', 'true'].includes(a['data-cta-hotmart']) && allowedHotmartUrl(a.href ?? '')) return true;
   }
   return false;
 }
@@ -156,7 +156,7 @@ export function parseFicha(html, slug) {
   const crumbs = nodes.find((n) => isType(n, 'BreadcrumbList'))?.itemListElement ?? [];
   const category = (typeof course.about === 'string' ? course.about : course.about?.name) ?? crumbs.at(-2)?.name ?? '';
   const url = withParams(`${SITE}/${COUNTRY}/${slug}/`, `${conCupon ? 'promo=ads50&' : ''}${UTM}`);
-  const enOferta = panel['data-cupon'] === 'aplicado' && Number.isInteger(reduced) && reduced > 0 && reduced < base;
+  const enOferta = (panel['data-cupon'] === 'aplicado' || (!('data-cupon' in panel) && panel['data-discount-url'] && allowedHotmartUrl(panel['data-discount-url']) && new URL(panel['data-discount-url']).searchParams.has('offDiscount'))) && Number.isInteger(reduced) && reduced > 0 && reduced < base;
   if (!title || !description || !image) return { skip: 'falta título, descripción o portada' };
 
   return {

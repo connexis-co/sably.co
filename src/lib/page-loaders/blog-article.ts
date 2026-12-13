@@ -3,6 +3,7 @@ import { getContentRepository } from '@/lib/emdash-content';
 import { richText, prepareRichContent } from '@/lib/rich-content';
 import { renderMarkdown } from '@/lib/markdown';
 import { DEFAULT_COUNTRY } from '@/lib/countries';
+import { mercadoDeGuia } from '@/lib/related-guides';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo';
 import { blogCover, readingTime } from '@/lib/blog';
 import { SITE } from '@/lib/site';
@@ -13,9 +14,11 @@ export async function load(Astro:PublicPageContext) {
 
 const cms = await getContentRepository();
 
-const [post,country] = await Promise.all([cms.getBlogPost(Astro.params.slug ?? ''),cms.getCountry(DEFAULT_COUNTRY)]);
-
-if (!post || !country) return new Response('Not found',{status:404});
+const [post, countries] = await Promise.all([cms.getBlogPost(Astro.params.slug ?? ''), cms.getCountries()]);
+if (!post) return new Response('Not found',{status:404});
+const market = mercadoDeGuia(post, SITE.url, countries, DEFAULT_COUNTRY);
+const country = countries.find(c => c.code === market);
+if (!country) return new Response('Not found',{status:404});
 
 Astro.locals.sablyContent = post.contentRef;
 
@@ -47,7 +50,7 @@ const pageUrl = `${SITE.url}/blog/${post.id}/`;
 
 const schemas = [
   breadcrumbSchema([
-    { name: 'Inicio', url: `${SITE.url}/co/` },
+    { name: 'Inicio', url: `${SITE.url}/${country.code}/` },
     { name: 'Blog', url: `${SITE.url}/blog/` },
     { name: post.data.title, url: pageUrl },
   ]),
