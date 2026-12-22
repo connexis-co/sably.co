@@ -14,7 +14,7 @@
  * La fecha es la misma de siempre: la real del panel.
  */
 import Icono from './Icono.astro';
-import { fechaCorta, fechaDia, fraccionRestante, restante, textoRestante } from '@/lib/cuenta-atras';
+import { fechaCorta, fechaDia, fraccionRestante, restante, textoHasta, textoRestante } from '@/lib/cuenta-atras';
 interface Props {
   hasta: number;
   desde?: number | null;
@@ -29,9 +29,11 @@ interface Props {
   oscuro?: boolean;
   /** C11: reloj que late, segundero y brillo en la barra (nunca con menos movimiento). */
   vivo?: boolean;
+  /** «Mostrar reloj» apagado en la campaña (panel): la fecha de fin en texto, sin contador ni segundero. */
+  sinReloj?: boolean;
   class?: string;
 }
-const { hasta, desde = null, estilo = 'barra', campana, despues, sigueOtra = false, cupon = null, oscuro = false, vivo = false, class: clase } = Astro.props;
+const { hasta, desde = null, estilo = 'barra', campana, despues, sigueOtra = false, cupon = null, oscuro = false, vivo = false, sinReloj = false, class: clase } = Astro.props;
 const ahora = Date.now();
 const r = restante(hasta, ahora);
 const fraccion = fraccionRestante(desde, hasta, ahora);
@@ -41,7 +43,17 @@ const dos = (n: number) => String(n).padStart(2, '0');
 const s = Math.max(0, Math.floor((hasta - ahora) / 1000));
 const reloj = { dias: Math.floor(s / 86400), hms: `${dos(Math.floor((s % 86400) / 3600))}:${dos(Math.floor((s % 3600) / 60))}:`, seg: dos(s % 60) };
 ---
-{r && (
+{r && sinReloj && (
+  <div class:list={['rounded-c-md px-4 py-3', oscuro ? 'bg-white/8' : 'bg-navy-50', clase]} data-contador data-sin-reloj data-hasta={hasta}>
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <Icono nombre="calendar" tamano={18} class={oscuro ? 'text-white' : 'text-navy-950'} />
+      <p class:list={['text-t15 font-semibold', oscuro ? 'text-white' : 'text-navy-950']}>{textoHasta(hasta)}</p>
+      {campana && <p class="ml-auto text-t13 font-semibold text-coral-700">{campana}</p>}
+    </div>
+    {((despues && !sigueOtra) || cupon) && <p class:list={['mt-1 text-t13', oscuro ? 'text-white/70' : 'text-navy-500']}>{despues && !sigueOtra && <span data-contador-despues>{despues}</span>}{cupon && <span data-contador-sigue hidden> El cupón {cupon} sigue disponible hasta entonces.</span>}</p>}
+  </div>
+)}
+{r && !sinReloj && (
   <div class:list={['v2-contador', clase]} data-contador data-hasta={hasta} data-desde={desde ?? undefined} data-estilo={estilo} data-vivo={vivo ? '' : undefined}>
     {estilo === 'barra' && (
       <div class:list={['rounded-c-md px-4 py-3', oscuro ? 'bg-white/8' : 'bg-navy-50']}>
@@ -75,7 +87,10 @@ const reloj = { dias: Math.floor(s / 86400), hms: `${dos(Math.floor((s % 86400) 
 )}
 <script>
   import { fraccionRestante, restante, textoRestante } from '@/lib/cuenta-atras';
-  const contadores = [...document.querySelectorAll<HTMLElement>('[data-contador]')];
+  import { alVencer } from '@/lib/cupon-enlace';
+  const contadores = [...document.querySelectorAll<HTMLElement>('[data-contador]:not([data-sin-reloj])')];
+  /* Sin reloj no corre nada: solo se retira el texto cuando llega la fecha. */
+  document.querySelectorAll<HTMLElement>('[data-contador][data-sin-reloj]').forEach(c => alVencer(Number(c.dataset.hasta), () => { c.hidden = true; }));
   function pintar() {
     const ahora = Date.now();
     for (const c of contadores) {

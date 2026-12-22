@@ -28,8 +28,11 @@ const { promo, cierre = 'sesion', fija = true, boton } = Astro.props;
 const [antesPct, despuesPct] = boton?.texto.includes('{pct}') ? boton.texto.split('{pct}', 2) as [string, string] : [boton?.texto ?? '', null];
 const muestra = promo?.muestra.barra ?? 'contador';
 const conCupon = !promo || muestra === 'cupon' || muestra === 'ambos';
-const conReloj = !!promo?.finMs && (muestra === 'contador' || muestra === 'ambos');
-const conFecha = !conReloj && muestra !== 'cupon';
+/* «Mostrar reloj» de la campaña apagado (`finMs` nulo): «Hasta el 31 de enero» en el sitio del contador. Con reloj, ese
+   texto va oculto por si la página, en caché o abierta, vive el relevo a una campaña sin reloj (promo-cliente.ts). */
+const quiereReloj = !!promo?.hasta && (muestra === 'contador' || muestra === 'ambos');
+const conReloj = quiereReloj && !!promo?.finMs;
+const conFecha = !quiereReloj && muestra !== 'cupon';
 ---
 <div data-promo-v2="barra" data-promo-ssr={promo?.ssr} data-al-cerrar={cierre} data-fija={fija ? '' : undefined} hidden={!promo} class="v2-barra-campana z-50 bg-navy-950 text-white" role="region" aria-label="Promoción vigente">
   <div class="v2-barra-fila v2-contenedor flex min-h-12 flex-wrap items-center justify-center gap-x-4 gap-y-1.5 py-1.5">
@@ -38,8 +41,9 @@ const conFecha = !conReloj && muestra !== 'cupon';
       <span class="text-white/85"><span data-promo-pct-v2>{promo ? `${promo.pct} %` : ''}</span> {conCupon ? <><span class="max-sm:hidden">en cursos seleccionados </span>con el cupón</> : 'en cursos seleccionados'}</span>
     </p>
     {conReloj && promo?.finMs && (
-      <p class="flex items-center gap-2.5 text-t13 text-white/75"><span class="v2-reloj-rotulo max-lg:sr-only">Termina en</span><ContadorCampana finMs={promo.finMs} fin={promo.fin} /></p>
+      <p data-promo-con-reloj class="flex items-center gap-2.5 text-t13 text-white/75"><span class="v2-reloj-rotulo max-lg:sr-only">Termina en</span><ContadorCampana finMs={promo.finMs} fin={promo.fin} /></p>
     )}
+    {quiereReloj && <p data-promo-hasta hidden={conReloj} class="text-t13 font-semibold text-white/85">{promo?.hasta}</p>}
     {conCupon && (
       <button type="button" data-promo-cupon class="v2-tique-mini group relative z-10 flex-none" aria-label={promo ? `Copiar el cupón ${promo.cupon}` : 'Copiar el cupón'}>
         <span class="v2-num font-semibold tracking-wide" data-promo-codigo>{promo?.cupon}</span>

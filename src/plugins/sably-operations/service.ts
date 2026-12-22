@@ -42,6 +42,8 @@ export interface Promo {
   proveedores: string[]; incluir: string[]; excluir: string[]; paises: string[];
   desde: number | null; hasta: number | null; prioridad: number; url_key: string;
   tema: string; etiqueta: string; actualizado: number | null;
+  /** 1: contador; 0: solo la fecha de fin en texto. `null` al guardar: conserva lo que haya (1 en una campaña nueva). */
+  mostrar_reloj: number | null;
 }
 export function validatePromo(input: unknown): Promo {
   const p = record(input);
@@ -63,6 +65,7 @@ export function validatePromo(input: unknown): Promo {
     paises, desde, hasta, prioridad: integer(p.prioridad, 'Prioridad', 0, 10000), url_key, tema,
     etiqueta: str(p.etiqueta ?? 'Oferta', 'Etiqueta', 60, 1),
     actualizado: p.actualizado === null || p.actualizado === undefined ? null : integer(p.actualizado, 'Versión', 0, 7258118400),
+    mostrar_reloj: p.mostrar_reloj === null || p.mostrar_reloj === undefined ? null : bit(p.mostrar_reloj),
   };
 }
 export function promoState(p: Pick<Promo, 'activa'|'desde'|'hasta'>, now = Math.floor(Date.now()/1000)) {
@@ -71,6 +74,8 @@ export function promoState(p: Pick<Promo, 'activa'|'desde'|'hasta'>, now = Math.
 export function decodePromo(row: Record<string, unknown>): Promo {
   const parsed = { ...row };
   for (const key of ['proveedores', 'incluir', 'excluir', 'paises']) parsed[key] = JSON.parse(String(row[key]));
+  // Sin la columna (migración pendiente) la campaña lleva reloj, como siempre.
+  parsed.mostrar_reloj = row.mostrar_reloj ?? 1;
   return validatePromo(parsed);
 }
 export async function listPromos(db: D1Database, actor: Actor | undefined) {
@@ -81,10 +86,10 @@ export async function listPromos(db: D1Database, actor: Actor | undefined) {
 export async function savePromo(db: D1Database, actor: Actor | undefined, input: unknown) {
   const user = authorize(actor, true), p = validatePromo(input);
   const now = Math.max(Math.floor(Date.now()/1000), (p.actualizado ?? 0) + 1);
-  const vals = [p.nombre, p.activa, p.pct, p.cupon, p.titular, JSON.stringify(p.proveedores), JSON.stringify(p.incluir), JSON.stringify(p.excluir), JSON.stringify(p.paises), p.desde, p.hasta, p.prioridad, p.url_key, p.tema, p.etiqueta, now, `emdash:${user.id}`];
+  const vals = [p.nombre, p.activa, p.pct, p.cupon, p.titular, JSON.stringify(p.proveedores), JSON.stringify(p.incluir), JSON.stringify(p.excluir), JSON.stringify(p.paises), p.desde, p.hasta, p.prioridad, p.url_key, p.tema, p.etiqueta, p.mostrar_reloj, now, `emdash:${user.id}`];
   const statement = p.actualizado === null
-    ? db.prepare('INSERT OR IGNORE INTO promocion (nombre,activa,pct,cupon,titular,proveedores,incluir,excluir,paises,desde,hasta,prioridad,url_key,tema,etiqueta,actualizado,por,id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(...vals, p.id)
-    : db.prepare('UPDATE promocion SET nombre=?,activa=?,pct=?,cupon=?,titular=?,proveedores=?,incluir=?,excluir=?,paises=?,desde=?,hasta=?,prioridad=?,url_key=?,tema=?,etiqueta=?,actualizado=?,por=? WHERE id=? AND actualizado=?').bind(...vals, p.id, p.actualizado);
+    ? db.prepare('INSERT OR IGNORE INTO promocion (nombre,activa,pct,cupon,titular,proveedores,incluir,excluir,paises,desde,hasta,prioridad,url_key,tema,etiqueta,mostrar_reloj,actualizado,por,id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,COALESCE(?,1),?,?,?)').bind(...vals, p.id)
+    : db.prepare('UPDATE promocion SET nombre=?,activa=?,pct=?,cupon=?,titular=?,proveedores=?,incluir=?,excluir=?,paises=?,desde=?,hasta=?,prioridad=?,url_key=?,tema=?,etiqueta=?,mostrar_reloj=COALESCE(?,mostrar_reloj),actualizado=?,por=? WHERE id=? AND actualizado=?').bind(...vals, p.id, p.actualizado);
   const result = await statement.run();
   if (!result.meta.changes) throw new OperationsError('La campaña cambió en otra sesión o el identificador ya existe. Recarga antes de guardar.', 409);
   return { saved: true, actualizado: now };

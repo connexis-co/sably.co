@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { finDelTramo, mejorPromocion, promocionSiguiente, type Promocion } from '../src/lib/promo.ts';
-import { fechaCorta, fechaDia } from '../src/lib/cuenta-atras.ts';
+import { campaignDePromocion, finDelTramo, mejorPromocion, promocionSiguiente, type Promocion } from '../src/lib/promo.ts';
+import { fechaCorta, fechaDia, textoHasta } from '../src/lib/cuenta-atras.ts';
 
 /* Calendario del cupón 031016 que JP confirmó el 25-nov-2026, tal como está en el panel
    (segundos del panel × 1000, como los entrega readActivePromos). Hora de Bogotá, UTC−5. */
@@ -58,4 +58,37 @@ test('textos del cierre en hora de Colombia', () => {
   assert.equal(fechaCorta(promos[0]!.hasta!), '29 nov., 11:59 p. m.');
   assert.equal(fechaDia(promos[0]!.hasta!), '29 nov.');
   assert.equal(fechaDia(promos[1]!.hasta!), '30 nov.');
+});
+
+/* Relevo del 31-dic-2026: navideña → Propósitos de Año Nuevo (50 % hasta el 31-ene, sin reloj). */
+const finDeAno: Promocion[] = [
+  { ...base, id: 'promo-navidena-2026', nombre: 'Promoción navideña', etiqueta: 'Promoción navideña', titular: 'Promoción navideña en Sably', desde: bogota('2026-11-30T23:59:59'), hasta: bogota('2026-12-31T23:59:59'), mostrarReloj: true },
+  { ...base, id: 'ano-nuevo-2027', nombre: 'Propósitos de Año Nuevo', etiqueta: 'Propósitos de Año Nuevo', titular: 'Este año sí aprendes el oficio', desde: bogota('2026-12-31T23:59:59'), hasta: bogota('2027-01-31T23:59:59'), prioridad: 50, mostrarReloj: false },
+  promos[3]!,
+];
+
+test('relevo 31-dic 23:59:59: de la navideña a Año Nuevo sin un instante sin cupón, y fin el 31-ene', () => {
+  const vigente = (ms: number) => mejorPromocion(finDeAno, { ...ctx, now: ms });
+  const relevo = bogota('2026-12-31T23:59:59'), fin = bogota('2027-01-31T23:59:59');
+  assert.equal(vigente(relevo - 1)?.id, 'promo-navidena-2026');
+  assert.equal(vigente(relevo)?.id, 'ano-nuevo-2027');
+  for (let ms = relevo - 60_000; ms <= relevo + 60_000; ms += 250) assert.equal(vigente(ms)?.cupon, '031016');
+  assert.equal(vigente(fin - 1)?.id, 'ano-nuevo-2027');
+  assert.equal(vigente(fin), null);
+  // La ficha pintada en diciembre conserva el precio rebajado hasta el 31-ene y no promete «después vuelve a…».
+  assert.equal(finDelTramo(finDeAno, finDeAno[0]!, ctx), fin);
+  assert.equal(promocionSiguiente(finDeAno, finDeAno[0]!, ctx)?.id, 'ano-nuevo-2027');
+  assert.equal(promocionSiguiente(finDeAno, finDeAno[1]!, ctx), null);
+});
+
+test('la campaña lleva al navegador si enseña el reloj; sin el dato, sí', () => {
+  assert.equal(campaignDePromocion(finDeAno[0]!).mostrarReloj, true);
+  assert.equal(campaignDePromocion(finDeAno[1]!).mostrarReloj, false);
+  assert.equal(campaignDePromocion(promos[0]!).mostrarReloj, true);
+});
+
+test('sin reloj, la fecha de fin va en texto y nombra el último día con descuento', () => {
+  assert.equal(textoHasta(bogota('2027-01-31T23:59:59')), 'Hasta el 31 de enero');
+  assert.equal(textoHasta(bogota('2027-02-01T00:00:00')), 'Hasta el 31 de enero');
+  assert.equal(textoHasta(bogota('2027-01-31T15:00:00')), 'Hasta el 31 de enero, 3:00 p. m.');
 });
