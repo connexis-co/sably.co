@@ -95,3 +95,8 @@ export function resumenTarjeta(descripcion: string | null | undefined, max = 56)
   while (palabras.length > 1 && SUELTAS.has(palabras.at(-1)!.toLowerCase().replace(/[^\p{L}]/gu, ''))) palabras.pop();
   return `${palabras.join(' ').replace(/[\s,;:.·—–-]+$/u, '')}…`;
 }
+
+/** «Con tarjeta se paga en 9 cuotas mensuales de unos $ 134.468 COP»: Hotmart redondea cada cuota por su cuenta. */
+export function fraseCuotas(cuotas: number, total: number, moneda: string, locale: string): string {
+  return `Con tarjeta se paga en ${cuotas} cuotas mensuales de unos ${importe(total / cuotas, moneda, locale).texto}`;
+}

@@ -28,8 +28,11 @@ type Props = FichaProps;
 
 const { country, city, content } = Astro.props;
 const {
-  course, locale, category, base, canonicalUrl, localeHtml, courseHtml, learnings, audience, proveedor, pillar, satellites, guides, related, sinProducto, creadoresVisibles, verifiedReviews, valoracion, quote, freshUntil, currency, displayMoney, baseAmount, offer, marketLinks, localCheckout, videoSrc, watch, faqs, h1, nombreEnFrase, deNombre, title, description, subtitulo, schemas, alternates,
+  course, locale, category, base, canonicalUrl, localeHtml, courseHtml, learnings, audience, proveedor, pillar, satellites, guides, related, sinProducto, ventaPausada, creadoresVisibles, verifiedReviews, valoracion, quote, freshUntil, currency, displayMoney, baseAmount, offer, marketLinks, localCheckout, videoSrc, watch, faqs, h1, nombreEnFrase, deNombre, title, description, subtitulo, schemas, alternates,
 } = await cargarFicha(Astro.props, { url: Astro.url, locals: Astro.locals, headers: Astro.response.headers });
+/* Sin producto (`noindex`) o con la venta en pausa (misma ficha, indexable): formulario en vez de botón de pago. */
+const sinCompra = sinProducto || ventaPausada;
+const avisame = ventaPausada ? 'Avísame cuando vuelva' : 'Avísame cuando abra';
 ---
 
 <BaseLayout
@@ -106,7 +109,7 @@ const {
           <span>{course.data.level}</span>
         </div>
         </div>
-        {!sinProducto && <a href="#compra" class="order-2 flex flex-wrap justify-between gap-2 rounded-md bg-white p-3 font-bold text-primary lg:hidden"><span>Ver inscripción ↓</span><span data-purchase-summary>{offer?.price ?? displayMoney(baseAmount)}</span></a>}
+        {!sinCompra && <a href="#compra" class="order-2 flex flex-wrap justify-between gap-2 rounded-md bg-white p-3 font-bold text-primary lg:hidden"><span>Ver inscripción ↓</span><span data-purchase-summary>{offer?.price ?? displayMoney(baseAmount)}</span></a>}
       </div>
 
       <!-- Card de compra -->
@@ -141,7 +144,7 @@ const {
         }
         </div>
         <div class="order-5 rounded-lg bg-white p-4 lg:p-0">
-        {sinProducto ? <p class="mt-5 font-bold">Próximamente</p> : <PurchasePanel markets={marketLinks} country={country.name} price={displayMoney(baseAmount)} checkout={localCheckout.href} {offer}
+        {sinCompra ? <p class="mt-5 font-bold">{ventaPausada ? 'Inscripciones en pausa' : 'Próximamente'}</p> : <PurchasePanel markets={marketLinks} country={country.name} price={displayMoney(baseAmount)} checkout={localCheckout.href} {offer}
           evidence={{currency, base:baseAmount, reduced:offer && quote?.reduced ? quote.reduced : null, source:quote?.fuente ?? 'respaldo', at:quote?.at ?? null}}>
           <EnlaceWhatsAppFicha {course} {country} {deNombre} tema="clasico" class="mt-1" />
         </PurchasePanel>}
@@ -151,13 +154,13 @@ const {
              página de error de Hotmart (errorMessage=008). Quien pulsaba
              «Inscribirme» se estrellaba. Aquí el botón principal es el de
              dejar los datos, que es lo que la ficha puede cumplir hoy. */
-          sinProducto ? (
+          sinCompra ? (
             <button
               type="button"
               data-lead-open
               class="mt-5 block w-full rounded-md bg-accent px-6 py-4 text-center font-bold text-white transition hover:bg-accent-hover"
             >
-              Avísame cuando abra
+              {avisame}
             </button>
           ) : (
             <>
@@ -182,7 +185,7 @@ const {
         {/* Acceso, certificado, garantía y pago solo existen si hay checkout: en
             «Próximamente» la lista entera prometía algo que todavía no se
             puede comprar (tatuaje anunciaba acceso de por vida y certificado). */}
-        {!sinProducto && (
+        {!sinCompra && (
           <ul class="mt-5 space-y-2 text-sm text-body" role="list">
             <li>✅ Acceso de por vida, 24/7</li>
             <li>✅ Certificado digital de finalización</li>
@@ -447,19 +450,19 @@ const {
       </h2>
       <p class="mx-auto mt-3 max-w-xl text-white/80">
         {
-          sinProducto
+          sinCompra
             ? 'Déjanos tus datos y te avisamos en cuanto abramos las inscripciones.'
             : 'Empieza hoy y aprende a tu ritmo, con acceso de por vida.'
         }
       </p>
       {
-        sinProducto ? (
+        sinCompra ? (
           <button
             type="button"
             data-lead-open
             class="mt-7 inline-block rounded-md bg-accent px-8 py-4 font-bold text-white transition hover:bg-accent-hover"
           >
-            Avísame cuando abra
+            {avisame}
           </button>
         ) : (
           <a
@@ -471,7 +474,7 @@ const {
         )
       }
       {
-        !sinProducto && (
+        !sinCompra && (
           <p class="mt-4 text-sm text-white/60">
             Garantía de 7 días · Acceso de por vida · Certificado de finalización
           </p>
@@ -480,7 +483,7 @@ const {
       {
         /* El mismo aviso de comisión del hero, junto al CTA final. text-white/50
            es el tono atenuado del footer, que pasa el AA sobre bg-primary. */
-        !sinProducto && (
+        !sinCompra && (
           <p class="mt-1.5 text-[11px] leading-snug text-white/50">
             Si te inscribes desde este enlace, Sably recibe una comisión sin costo extra para ti.
           </p>

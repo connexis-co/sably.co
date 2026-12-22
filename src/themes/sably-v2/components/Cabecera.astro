@@ -101,7 +101,7 @@ const cuenta = await estadoCuenta(Astro.locals);
               <a href="/homologaciones/" class="v2-enlace min-h-11"><Ico nombre="badge-check" tamano={18} />Homologaciones <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>
               <a href={`${base}/cursos/`} class="v2-enlace min-h-11"><Ico nombre="layout-grid" tamano={18} />Ver los {nav.totalCursos} cursos <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>
               {externas.map(e => <a href={e.href} target="_blank" rel={relDe(e.href, '_blank')} class="v2-enlace min-h-11">{e.nombre}: academia <Ico nombre="external-link" tamano={16} /></a>)}
-              <p class="ml-auto flex items-center gap-2 text-t15 text-navy-500">¿No sabes cuál elegir? <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" class="v2-enlace min-h-11"><img src="/v2/logos/whatsapp.svg" alt="" width="18" height="18" />Escríbenos</a></p>
+              <p class="ml-auto flex items-center gap-2 text-t15 text-navy-500">¿No sabes cuál elegir? <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="menu_cursos" class="v2-enlace min-h-11"><img src="/v2/logos/whatsapp.svg" alt="" width="18" height="18" />Escríbenos</a></p>
             </div>
           </div></div>
         </div>
@@ -115,7 +115,7 @@ const cuenta = await estadoCuenta(Astro.locals);
       <button type="button" popovertarget="v2-pais" class="v2-icono-boton inline-flex items-center gap-2 px-3 [anchor-name:--v2-pais]" aria-label={`País: ${country.name}. Precios en ${country.currency}. Cambiar país`}>
         <Bandera codigo={country.code} /><span class="text-t15 font-semibold max-lg:hidden">{country.currency}</span><Ico nombre="chevron-down" tamano={16} class="max-lg:hidden" />
       </button>
-      <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" class="v2-icono-boton max-lg:hidden" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="20" height="20" /></a>
+      <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="cabecera" class="v2-icono-boton max-lg:hidden" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="20" height="20" /></a>
       {cuenta.disponible && <CuentaCabecera ruta={ruta} ventana={cuenta.acceso === 'ventana'} />}
       <button type="button" popovertarget="v2-menu-movil" class="v2-icono-boton v2-sin-borde lg:hidden" aria-label="Abrir el menú"><Ico nombre="menu" /></button>
     </div>
@@ -170,7 +170,7 @@ const cuenta = await estadoCuenta(Astro.locals);
   </div>
   <div class="flex flex-none items-center gap-3 bg-navy-50 px-5 py-4">
     <button type="button" popovertarget="v2-pais" class="flex min-h-12 flex-1 items-center gap-3 rounded-c-md bg-white px-4 text-t15 font-medium ring-1 ring-navy-100"><Bandera codigo={country.code} /><span data-pais-texto>{country.name}</span> · {country.currency}<Ico nombre="chevron-down" tamano={18} class="ml-auto" /></button>
-    <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" class="v2-icono-boton size-12" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="22" height="22" /></a>
+    <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="menu_movil" class="v2-icono-boton size-12" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="22" height="22" /></a>
   </div>
 </div>
 

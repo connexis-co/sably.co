@@ -1,0 +1,16 @@
+---
+/**
+ * Caja de un curso con la venta en pausa (panel → Caja de compra → «Cursos con la venta en pausa»): su enlace de pago
+ * no funciona, así que no hay precio ni botón de compra; hay WhatsApp y el formulario. La ficha sigue siendo la misma
+ * página, con su URL, sus textos y su indexación. No es la de «Próximamente» (`sinProducto`), que lleva `noindex`.
+ */
+import Boton from '@/components/v2/Boton.astro';
+interface Props { whatsapp: string }
+const { whatsapp } = Astro.props;
+---
+<section id="compra" tabindex="-1" aria-labelledby="titulo-compra" class="scroll-mt-28 rounded-c-lg bg-white p-6 shadow-s2 outline-none" data-estado="pausada">
+  <h2 id="titulo-compra" class="text-t20 font-semibold">Inscripciones en pausa</h2>
+  <p class="mt-2 text-t15 text-navy-700">Ahora mismo este curso no se puede comprar. Escríbenos o déjanos tus datos y te avisamos cuando vuelva, sin compromiso.</p>
+  <Boton variante="whatsapp" completo href={whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="ficha_pausada" class="mt-5">Escríbenos por WhatsApp</Boton>
+  <Boton variante="secundario" completo data-lead-open class="mt-3">Avísame cuando vuelva</Boton>
+</section>

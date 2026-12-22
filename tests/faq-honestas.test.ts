@@ -8,6 +8,7 @@ const contexto = {
   precioTexto: 'US$49,99',
   faqPago: { q: '¿Cómo se realiza el pago?', a: 'Con tarjetas y métodos de pago locales.' },
 };
+const PREGUNTA_PRECIO = '¿Cuánto cuesta el curso?';
 const certificado: Faq = { q: '¿Recibo certificado?', a: 'Sí, un certificado digital al terminar.' };
 const acceso: Faq = { q: '¿El acceso vence?', a: 'No. Una vez completado el pago, el acceso es de por vida.' };
 
@@ -35,12 +36,50 @@ test('launch discounts and payment methods nobody verified are dropped', () => {
 test('what a student charges their own clients is not the course price', () => {
   const negocio = { q: '¿De verdad la gente paga por tortas para perros?', a: 'Sí. Una torta pet se vende entre 10 y 30 USD.' };
   assert.equal(motivoFaqFalsa(negocio), null);
-  assert.deepEqual(faqsHonestas([negocio, certificado], contexto), [negocio, certificado]);
+  assert.deepEqual(faqsHonestas([negocio, certificado], contexto).filter(f => f.q !== PREGUNTA_PRECIO), [negocio, certificado]);
 });
 
-test('honest FAQ lists come back untouched', () => {
+// 22-dic-2026: 224 fichas no respondían cuánto cuesta el curso, porque la pregunta solo entraba
+// en el sitio de una falsa.
+test('every course answers how much it costs, with the price the page shows', () => {
   const faqs = [certificado, acceso];
-  assert.deepEqual(faqsHonestas(faqs, contexto), faqs);
+  const salida = faqsHonestas(faqs, contexto);
+  assert.deepEqual(salida.filter((f) => f.q !== PREGUNTA_PRECIO), faqs, 'the existing answers stay as they were, in order');
+  assert.deepEqual(salida.filter((f) => f.q === PREGUNTA_PRECIO).map((f) => f.a), [respuestaPrecio('US$49,99')]);
+});
+
+test('the price goes right before the payment question, and never twice', () => {
+  const pagar = { q: '¿Cómo puedo pagar desde Argentina?', a: 'En el checkout de Hotmart.' };
+  assert.deepEqual(faqsHonestas([certificado, pagar, acceso], contexto).map((f) => f.q), [certificado.q, PREGUNTA_PRECIO, pagar.q, acceso.q]);
+  for (const q of [PREGUNTA_PRECIO, '¿Qué precio tiene el curso de uñas?', '¿Cuánto vale el curso online?']) {
+    const propia = { q, a: 'Lo ves en la caja de compra.' };
+    assert.deepEqual(faqsHonestas([propia, certificado], contexto), [propia, certificado], q);
+  }
+  // El precio del oficio no es el del curso: aquí sí falta.
+  const oficio = { q: '¿Cuánto cuesta montar un taller?', a: 'Depende de la ciudad.' };
+  assert.ok(faqsHonestas([oficio], contexto).some((f) => f.q === PREGUNTA_PRECIO));
+});
+
+// Peluquería: la ficha decía «pago único, sin mensualidades» y Hotmart solo ofrece 9 cuotas con tarjeta.
+test('a course Hotmart charges in instalments never promises a single payment', () => {
+  const falsa = { q: '¿El curso de peluquería es gratis o tiene mensualidades?', a: 'Es de pago único en Hotmart, sin mensualidades ni cobros posteriores. Al confirmarse el pago recibes el acceso por correo y el curso queda en tu cuenta sin fecha de vencimiento. Si en los primeros 7 días ves que no es lo que buscabas, pides allí el reembolso completo.' };
+  const [corregida] = faqsHonestas([falsa, certificado], { ...contexto, cuotas: 9 });
+  assert.equal(corregida.q, falsa.q, 'the question stays');
+  assert.match(corregida.a, /9 cuotas mensuales/);
+  assert.doesNotMatch(corregida.a, /pago único|sin mensualidades/);
+  assert.match(corregida.a, /Al confirmarse el pago recibes el acceso por correo.*reembolso completo\.$/, 'what is true stays');
+  // Sin cuotas obligatorias la respuesta es cierta y no se toca.
+  assert.deepEqual(faqsHonestas([falsa], contexto)[0], falsa);
+  assert.match(respuestaPrecio('$ 1.210.214 COP', null, 9), /9 cuotas/);
+});
+
+test('a course on hold gives no price and does not send anyone to a broken checkout', () => {
+  const falsa = { q: '¿El precio de $32 USD ya tiene el descuento?', a: 'Sí, $32 USD es el precio final.' };
+  assert.deepEqual(faqsHonestas([certificado, acceso], { ...contexto, ventaPausada: true }), [certificado, acceso]);
+  const [precio] = faqsHonestas([falsa, certificado], { ...contexto, ventaPausada: true });
+  assert.equal(precio.q, PREGUNTA_PRECIO);
+  assert.match(precio.a, /inscripciones .* en pausa/);
+  assert.doesNotMatch(precio.a, /49,99|32 USD/);
 });
 
 test('several false answers leave a single price question', () => {
