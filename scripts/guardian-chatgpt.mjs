@@ -7,7 +7,7 @@
  *   node scripts/guardian-chatgpt.mjs --foto foto.json.br --completo                      # todo (~10 min en producción)
  *
  *   --esperados <json>  cambios previstos (ver scripts/guardian/comparar.mjs, aplicarEsperados)
- *   --url <ruta>        solo esa ruta; se puede repetir. --filtro <regex> elige rutas de la foto
+ *   --url <ruta>        solo esa ruta; se puede repetir. --filtro <texto> elige las que lo contienen
  *   --muestra <n>       tamaño de la muestra (120)
  *   --pausa <ms>        separación entre peticiones a producción (500; menos no se admite)
  *   --sin-cache         añade un parámetro único: lee el servidor y no la copia de Cloudflare (úsalo tras desplegar)
@@ -71,7 +71,7 @@ async function pedir(base, ruta, turno, sinCache) {
 export function elegir(foto, { completo, muestra = 120, urls = [], filtro }) {
   if (urls.length) return urls.map((u) => (rutaPropia(u) ?? u));
   const todas = [...foto.orden, ...Object.keys(foto.urls).filter((u) => !foto.orden.includes(u))];
-  if (filtro) return todas.filter((u) => new RegExp(filtro).test(u));
+  if (filtro) return todas.filter((u) => u.includes(filtro));
   return completo ? todas : todas.slice(0, muestra);
 }
 

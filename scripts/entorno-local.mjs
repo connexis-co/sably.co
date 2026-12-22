@@ -145,6 +145,9 @@ function compilar(raiz, { forzar, saltar }) {
   return datos;
 }
 
+/** La misma ruta en producción. La barra va fija para que la ruta pedida nunca cambie de dominio. */
+export const enProduccion = (ruta) => `https://sably.co/${ruta.replace(/^\/+/, '')}`;
+
 /**
  * Puerta pública. Pone la identidad de sably.co que el servidor exige (Host y HTTPS), pide a
  * producción las fotos del CMS que no están en la copia y no deja salir a la analítica.
@@ -160,12 +163,12 @@ export function crearPuerta({ puerto, interno }) {
       const imagen = pedido.method === 'GET' && /^\/(_image|_emdash\/api\/media\/file\/)/.test(pedido.url);
       if (imagen && r.statusCode >= 400) {
         r.resume();
-        respuesta.writeHead(302, { location: `https://sably.co${pedido.url}` }).end();
+        respuesta.writeHead(302, { location: enProduccion(pedido.url) }).end();
         return;
       }
       if (!literal && pedido.url.startsWith('/narraciones/')) {
         r.resume();
-        respuesta.writeHead(302, { location: `https://sably.co${pedido.url}` }).end();
+        respuesta.writeHead(302, { location: enProduccion(pedido.url) }).end();
         return;
       }
       const h = { ...r.headers };

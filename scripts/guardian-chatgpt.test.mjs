@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { aNumero, enlaceCompra, extraer, rutaPropia } from './guardian/extraer.mjs';
 import { aplicarEsperados, comparar, estable } from './guardian/comparar.mjs';
 import { agrupar, elegir, registrar, turnos } from './guardian-chatgpt.mjs';
-import { destinoLocal, separarVolcado, TABLAS_VACIAS } from './entorno-local.mjs';
+import { destinoLocal, enProduccion, separarVolcado, TABLAS_VACIAS } from './entorno-local.mjs';
 
 const PAGAR = 'https://go.hotmart.com/W1F?ap=fb9a&amp;src=sably&amp;offDiscount=031016';
 const ficha = (cambios = {}) => {
@@ -117,7 +117,14 @@ test('respeta el ritmo y elige la muestra por orden', async () => {
   const foto = { orden: ['/b/', '/a/'], urls: { '/a/': 1, '/b/': 1, '/c/': 1 } };
   assert.deepEqual(elegir(foto, { muestra: 1 }), ['/b/']);
   assert.deepEqual(elegir(foto, { completo: true }), ['/b/', '/a/', '/c/']);
+  assert.deepEqual(elegir(foto, { filtro: '/c' }), ['/c/']);
+  assert.deepEqual(elegir(foto, { filtro: '.*' }), []); // es texto, no una expresión regular
   assert.equal(agrupar([{ ruta: '/a/', hallazgos: [{ nivel: 'BLOQUEO', campo: 't', detalle: 'x' }] }, { ruta: '/b/', hallazgos: [{ nivel: 'BLOQUEO', campo: 't', detalle: 'x' }] }], 'BLOQUEO')[0].rutas.length, 2);
+});
+
+test('entorno local: lo que falta se pide siempre a sably.co', () => {
+  assert.equal(enProduccion('/narraciones/a.mp3?v=1'), 'https://sably.co/narraciones/a.mp3?v=1');
+  for (const r of ['//otro.com/a', '@otro.com/a', '.otro.com/a']) assert.equal(new URL(enProduccion(r)).host, 'sably.co');
 });
 
 test('entorno local: volcado completo, tablas de personas vacías y redirecciones a local', () => {
