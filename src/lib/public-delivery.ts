@@ -98,8 +98,22 @@ export function nodeEdgePolicy(request: Request, response: Response, environment
   // MP3 de narraciones (plugin sably-narracion): el nombre lleva la huella del contenido, nunca cambia.
   if (NARRACION_FILE.test(new URL(request.url).pathname) && [200, 206, 304].includes(response.status)
     && /^audio\/mpeg/i.test(response.headers.get('content-type') ?? '')) return `public, max-age=${NARRACION_EDGE_TTL}, immutable`;
+  if (isImage(response) && isCacheableMedia(request, response, environment)) {
+    return `public, max-age=${ORIGIN_IMAGE_FRESH}, stale-while-revalidate=${ORIGIN_IMAGE_REVALIDATE}`;
+  }
   return 'no-store';
 }
+
+/**
+ * CMS images behind the Node origin. EmDash's «Replace» overwrites the file
+ * under the same URL and this origin cannot purge Cloudflare, so the copy is
+ * fresh for one hour (the least Cloudflare Images accepts for its variants).
+ * After that the next visitor still gets the copy at once while Cloudflare
+ * fetches the current file: nobody waits, and a replaced image fixes itself.
+ */
+export const ORIGIN_IMAGE_FRESH = 3_600;
+export const ORIGIN_IMAGE_REVALIDATE = 604_800;
+const isImage = (response: Response): boolean => /^image\//i.test(response.headers.get('content-type') ?? '');
 
 const NARRACION_FILE = /^\/narraciones\/[a-z0-9][a-z0-9-]{0,160}\.mp3$/;
 export const NARRACION_EDGE_TTL = 31_536_000;
@@ -276,6 +290,9 @@ export function protectDeliveryResponse(request: Request, response: Response, en
     // overwrite them; the edge keeps them until a media write purges the tag.
     headers.set('Cloudflare-CDN-Cache-Control', `public, max-age=${MEDIA_EDGE_TTL}`);
     headers.set('Cache-Tag', MEDIA_TAG);
+    // Cloudflare Images judges the original by Cache-Control: max-age=0 with must-revalidate and no
+    // ETag is «too restrictive» (less compression). s-maxage speaks to it; the browser keeps revalidating.
+    if (isImage(response)) headers.set('Cache-Control', `public, max-age=0, s-maxage=${ORIGIN_IMAGE_FRESH}`);
   } else if (isSharedPublicData(request, response, environment)) {
     headers.set('Cache-Tag', PUBLIC_PAGE_TAG);
   } else if (policy.redirect && isSharedRedirect(request, response, environment)) {

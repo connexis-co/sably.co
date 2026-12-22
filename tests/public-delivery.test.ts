@@ -115,7 +115,7 @@ test('media originals stay at the edge until a media write purges them', () => {
   const cached = protectDeliveryResponse(request(path, { cookie: '_ga=1' }), file(), 'production');
   assert.equal(cached.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
   assert.equal(cached.headers.get('Cache-Tag'), MEDIA_TAG);
-  assert.equal(cached.headers.get('Cache-Control'), 'public, max-age=0, must-revalidate');
+  assert.equal(cached.headers.get('Cache-Control'), 'public, max-age=0, s-maxage=3600');
   for (const [p, response, env] of [
     [path, file('application/pdf'), 'production'],
     [path, file('image/webp', { 'set-cookie': 'a=b' }), 'production'],
