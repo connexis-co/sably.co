@@ -131,3 +131,14 @@
   [data-ficha='v2b'] .v2-fija-compra [data-fija-whatsapp] { display: none; }
   [data-ficha='v2b'] .v2-fija-compra .v2-btn { margin-left: auto; }
 }
+
+/* V2 mejorada, celular (22-dic-2026): con la barra de compra a la vista, la de campaña deja de ir pegada arriba. Las
+   tres piezas fijas tapaban más de un tercio de un celular de 640 px de alto; el precio con cupón ya va en la barra de
+   compra y el contador, en la caja. La barra de campaña sigue en su sitio al principio de la página (`sticky` ya ocupaba
+   ese hueco, así que soltarla no mueve nada) y el ajuste «fija» del panel manda igual en el resto del sitio. Gana en
+   especificidad a barra-campana.css. */
+@media (width < 1024px) {
+  body[data-con-barra]:has([data-ficha='v2b']) .v2-barra-campana[data-fija]:not([hidden]) { position: relative; top: auto; }
+  body[data-con-barra]:has([data-ficha='v2b']):has(.v2-barra-campana[data-fija]:not([hidden])) .v2-cabecera { top: 0; }
+  :root:has(body[data-con-barra] [data-ficha='v2b']):has(.v2-barra-campana[data-fija]:not([hidden])) { --v2-barra-fija: 0px; --fijo-superior: 56px; }
+}

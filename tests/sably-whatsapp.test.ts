@@ -124,3 +124,17 @@ test('click_whatsapp: the bubble sends flotante and marked links send their own 
  ]);
  assert.equal(flotante.oyentes.click.length,1,'la burbuja no envía el evento dos veces');
 });
+test('the bubble steps aside while it would cover a payment button, and comes back',()=>{
+ const caja=(top:number,left=20,width=320,height=56)=>({top,left,right:left+width,bottom:top+height,width,height});
+ let oculta=true;let rect=caja(700);
+ const oyentes:Record<string,()=>void>={};
+ const w:any={dataset:{rule:'default',umbral:'0',espera:'0'},hasAttribute:(n:string)=>n==='data-oculta'?oculta:false,toggleAttribute:(_:string,v:boolean)=>{oculta=v;},removeAttribute(){},setAttribute(){},
+  querySelector:(q:string)=>q==='a'?{addEventListener(){},focus(){}}:null,getBoundingClientRect:()=>caja(568,288,52,52)};
+ const boton={getBoundingClientRect:()=>rect};
+ const document={getElementById:()=>w,querySelector:()=>null,querySelectorAll:(q:string)=>q==='a[data-cta-hotmart]'?[boton]:[],body:{dataset:{}},documentElement:{scrollHeight:4000}};
+ vm.runInNewContext(SCRIPT,{window:{},document,addEventListener:(t:string,f:()=>void)=>{oyentes[t]=f;},requestAnimationFrame:(f:()=>void)=>{f();return 0;},setTimeout:()=>0,matchMedia:()=>({matches:false}),innerHeight:640,scrollY:500});
+ assert.equal(oculta,false,'visible con el botón fuera de su sitio');
+ for(const [top,esperado] of [[590,true],[520,true],[440,false],[0,false]] as const){rect=caja(top);oyentes.scroll!();assert.equal(oculta,esperado,`botón a ${top} px`);}
+ rect=caja(590,20,200);oyentes.scroll!();assert.equal(oculta,false,'un botón que no llega a la burbuja no la quita');
+ rect=caja(0,0,0,0);oyentes.scroll!();assert.equal(oculta,false,'un botón sin pintar no cuenta');
+});
