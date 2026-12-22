@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { aNumero, enlaceCompra, extraer, rutaPropia } from './guardian/extraer.mjs';
 import { aplicarEsperados, comparar, estable } from './guardian/comparar.mjs';
-import { agrupar, elegir, registrar, turnos } from './guardian-chatgpt.mjs';
+import { agrupar, elegir, registrar, sinMarca, turnos } from './guardian-chatgpt.mjs';
 import { destinoLocal, enProduccion, separarVolcado, TABLAS_VACIAS } from './entorno-local.mjs';
 
 const PAGAR = 'https://go.hotmart.com/W1F?ap=fb9a&amp;src=sably&amp;offDiscount=031016';
@@ -107,6 +107,13 @@ test('registra 301 y archivos literales', () => {
   const cab = (o) => new Headers(o);
   assert.equal(registrar({ codigo: 301, cabeceras: cab({ location: 'https://sably.co/co/' }), cuerpo: '' }).destino, '/co/');
   assert.equal(registrar({ codigo: 200, cabeceras: cab({ 'content-type': 'text/plain' }), cuerpo: 'User-agent: *\n' }).literal, 'User-agent: *');
+});
+
+test('--sin-cache: la marca propia no cuenta como cambio', () => {
+  assert.equal(registrar({ codigo: 301, cabeceras: new Headers({ location: 'https://sably.co/co/curso-de-unas/?guardian=mx1#ciudad=cali' }), cuerpo: '' }).destino, '/co/curso-de-unas/#ciudad=cali');
+  assert.equal(sinMarca('/mx/a/?guardian=mx1#compra'), '/mx/a/#compra');
+  assert.equal(sinMarca('/a/?guardian=mx1&amp;b=2'), '/a/?b=2');
+  assert.equal(sinMarca('/a/?b=2&guardian=mx1'), '/a/?b=2');
 });
 
 test('respeta el ritmo y elige la muestra por orden', async () => {
