@@ -1,7 +1,8 @@
 import { cmsImageUrl } from '@/lib/cms-media';
 import { getContentRepository } from '@/lib/emdash-content';
 import { categoryCover } from '@/lib/categories';
-import { countryAlternates, breadcrumbSchema, faqSchema, courseListSchema, cursoParaListado } from '@/lib/seo';
+import { countryAlternates, breadcrumbSchema, faqSchema, courseListSchema, cursosParaListado } from '@/lib/seo';
+import { respuestaDeCategoria } from '@/lib/respuesta-categoria';
 import { SITE } from '@/lib/site';
 import type { PublicPageContext } from './types';
 import { conciseTitle } from '../seo-title';
@@ -56,6 +57,12 @@ const uncategorized = courses.filter(
 );
 
 
+/* Precio de cada curso, el mismo de su ficha: alimenta el JSON-LD, la respuesta directa y la tabla. */
+const listado = await cursosParaListado(courses, country, { url: Astro.url, locals: Astro.locals });
+
+const respuesta = respuestaDeCategoria({ area: catName, pais: country, cursos: courses.filter((c) => listado.enVenta.has(c.id)), subcategorias: category.subcategories, precios: listado.precios });
+
+
 const faqs = [
   {
     q: `¿Puedo aprender ${catName.toLowerCase()} online desde ${country.name}?`,
@@ -92,8 +99,8 @@ const schemas = [
   faqSchema(faqs),
   // Carrusel de cursos: cada elemento lleva la ficha mínima (precio, duración,
   // proveedor) que Google pide para mostrar el listado como resultado rico.
-  // Precio real (el de la tarjeta) y sin oferta en los cursos sin checkout.
-  courseListSchema(await Promise.all(courses.map((c) => cursoParaListado(c, country)))),
+  // Precio de la ficha y sin oferta en los cursos sin checkout.
+  courseListSchema(listado.entradas),
 ];
-return {cms,country,CATEGORIES,INTERNAL_CATEGORIES,category,base,catName,courses,bySubcategory,uncategorized,faqs,title,description,schemas};
+return {cms,country,CATEGORIES,INTERNAL_CATEGORIES,category,base,catName,courses,bySubcategory,uncategorized,faqs,title,description,schemas,respuesta,freshUntil:listado.freshUntil};
 }
