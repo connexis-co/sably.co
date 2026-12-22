@@ -364,7 +364,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
       priceCurrency: currency,
       /* El precio rebajado tiene fecha: sin ella el Offer anuncia el importe con
          cupón como si fuera el precio permanente del curso. */
-      priceValidUntil: offer?.end ?? null,
+      priceValidUntil: offer?.hastaPrecio ?? null,
       creators: creadoresVisibles.map((c) => ({ slug: c.slug, nombre: c.nombre, bio: c.bio, url: urlCreador(SITE.url, country.code, c.slug) })),
       comprable: !sinProducto,
       category: category.name,
