@@ -1,0 +1,16 @@
+---
+/**
+ * Las dos dudas que más frenan antes de pagar, pegadas al botón: la garantía y con qué se puede pagar. Salen de la
+ * página de pago de ESTE curso en ESTE país (src/lib/medios-de-pago.ts), nunca de una lista general. `cuotas` solo
+ * llega en los cursos que con tarjeta no se pagan de una vez (peluquería).
+ */
+import Icono from '@/components/v2/Icono.astro';
+import { listaDeMedios } from '@/lib/medios-de-pago';
+interface Props { medios: string[]; garantia: number | null; cuotas?: string | null; class?: string }
+const { medios, garantia, cuotas = null, class: clase } = Astro.props;
+---
+<ul class:list={['space-y-1 text-t13 text-navy-700', clase]} data-senales-pago>
+  {garantia && <li class="flex items-start gap-2" data-senal="garantia"><Icono nombre="shield-check" tamano={16} class="mt-0.5 flex-none text-v2-ok" /><span class="font-semibold text-navy-950">Garantía de satisfacción de {garantia} días</span></li>}
+  <li class="flex items-start gap-2" data-senal="medios"><Icono nombre="credit-card" tamano={16} class="mt-0.5 flex-none" /><span>{listaDeMedios(medios, 5)}</span></li>
+  {cuotas && <li class="flex items-start gap-2" data-senal="cuotas"><Icono nombre="calendar" tamano={16} class="mt-0.5 flex-none" /><span>{cuotas}</span></li>}
+</ul>

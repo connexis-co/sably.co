@@ -34,6 +34,7 @@ import Constancia from '@/components/v2/Constancia.astro';
 import TarjetaCurso from '@/components/v2/TarjetaCurso.astro';
 import NotaFuente from '@/components/v2/NotaFuente.astro';
 import CajaCompra from './CajaCompra.astro';
+import CajaPausada from './CajaPausada.astro';
 import BarraFija from './BarraFija.astro';
 import ResumenCompra from './ResumenCompra.astro';
 import VideoPresentacion from './VideoPresentacion.astro';
@@ -51,7 +52,7 @@ import { mostrarPromedio, notaHotmart } from '@/lib/opiniones';
 import { dividirTexto } from '@/lib/texto-largo';
 import { fechaCorta } from '@/lib/cuenta-atras';
 import { nombresCreadores } from '@/lib/creadores';
-import { importe, fotoPropia, iniciales } from '@/lib/presentacion-v2';
+import { fraseCuotas, importe, fotoPropia, iniciales } from '@/lib/presentacion-v2';
 import Precio from '@/components/v2/Precio.astro';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { courseCover } from '@/lib/categories';
@@ -69,7 +70,7 @@ const f = await cargarFicha(Astro.props, { url: Astro.url, locals: Astro.locals,
 const { ajustes } = await temaDeLaPeticion(Astro);
 const {
   course, locale, category, localeHtml, courseHtml, learnings, audience, requisitos, proveedor, pillar, satellites, guides, related,
-  sinProducto, creadoresVisibles, verifiedReviews, valoracion, quote, real, freshUntil, currency, baseAmount,
+  sinProducto, ventaPausada, medios, garantia, cuotas, creadoresVisibles, verifiedReviews, valoracion, quote, real, freshUntil, currency, baseAmount,
   offer, videoSrc, videoHls, videoSubtitulos, videoProveedor, watch, faqs, h1, nombreEnFrase, deNombre, title, description, subtitulo, schemas, alternates, breadcrumb,
 } = f;
 
@@ -77,6 +78,8 @@ const {
 const precio = (valor: number) => importe(valor, currency, country.hreflang);
 const conMoneda = (valor: number) => precio(valor).texto;
 const conPrecio = Boolean(quote || real);
+/* Sin botón de pago: el curso aún no existe en Hotmart (`noindex`) o su venta está en pausa (ficha igual e indexable). */
+const sinCompra = sinProducto || ventaPausada;
 const precioHoy = offer && quote?.reduced ? quote.reduced : baseAmount;
 const portada = cmsImageUrl(course.coverImage) ?? courseCover(course.id, category.slug);
 const creador = ajustes.mostrarCreador && creadoresVisibles.length ? nombresCreadores(creadoresVisibles.map(c => c.nombre)) : null;
@@ -197,7 +200,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
         <div class="v2-area-titulo pt-6 lg:pt-14">
           <Migas items={breadcrumb} oscuro class="v2-migas" />
           <h1 id="titulo-curso" {...(locale?.edit.h1 ?? course.edit.title)} class="mt-3 font-display text-[28px] leading-[32px] font-semibold tracking-[-0.01em] text-balance text-navy-950 lg:mt-5 lg:text-[48px] lg:leading-[54px] lg:tracking-[-0.015em] lg:!text-white">{h1}</h1>
-          {!mejorada && !sinProducto && (
+          {!mejorada && !sinCompra && (
             <a href="#compra" data-acceso-precio class="v2-acceso-precio lg:hidden">
               {conPrecio && <Precio valor={precioHoy} moneda={currency} locale={country.hreflang} marca="precio-fijo" class="font-display text-[21px] font-semibold" />}
               <span class="text-t15 font-semibold">{conPrecio ? 'Ver inscripción' : 'Ver opciones de pago'} <span aria-hidden="true">↓</span></span>
@@ -222,9 +225,10 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
             </p>
           )}
         </div>
-        {mejorada && !sinProducto && (
+        {mejorada && !sinCompra && (
           <ResumenCompra precioHoy={conPrecio ? precioHoy : null} precioNormal={offer && conPrecio && baseAmount !== precioHoy ? baseAmount : null}
             moneda={currency} locale={country.hreflang} href={enlacePago} boton={botonCon} {botonSin} {botonSinHablado}
+            {medios} {garantia} cuotas={cuotas && conPrecio ? fraseCuotas(cuotas, precioHoy, currency, country.hreflang) : null}
             oferta={offer ? { pct: offer.saving, cupon: offer.coupon, campana: f.promoRow?.etiqueta || f.promoRow?.nombre || null, fin: offer.end } : null} />
         )}
         <div class="v2-area-media -mx-5 lg:mx-0 lg:mt-10" data-course-media>
@@ -245,8 +249,10 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
               <p class="mt-2 text-t15 text-navy-700">Estamos habilitando las inscripciones de este curso. Déjanos tus datos y te avisamos apenas esté disponible, sin compromiso.</p>
               <p class="mt-4 font-semibold text-navy-950">Próximamente</p>
               <Boton variante="principal" completo data-lead-open class="mt-5">Avísame cuando abra</Boton>
-              <Boton variante="whatsapp" completo href={whatsapp} target="_blank" rel="noopener nofollow" class="mt-3">Escríbenos por WhatsApp</Boton>
+              <Boton variante="whatsapp" completo href={whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="ficha_sin_venta" class="mt-3">Escríbenos por WhatsApp</Boton>
             </section>
+          ) : ventaPausada ? (
+            <CajaPausada {whatsapp} />
           ) : (
             <CajaCompra {f} {country} {ajustes} {mejorada} />
           )}
@@ -467,7 +473,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
     <section id="preguntas" class="scroll-mt-36" aria-labelledby="titulo-preguntas" data-aparece={aparece} data-cms>
       <div class="mx-auto max-w-[800px] px-5 py-16 lg:py-24">
         <h2 id="titulo-preguntas" class="font-display text-d28 lg:text-d40">{`Preguntas frecuentes sobre ${nombreEnFrase}`}</h2>
-        <p class="mt-3 flex items-center gap-2 text-t15 text-navy-700"><img src="/v2/logos/whatsapp.svg" alt="" width="18" height="18" />¿Otra duda? <a href={whatsapp} target="_blank" rel="noopener nofollow" class="font-semibold text-navy-950 underline underline-offset-4">Escríbenos por WhatsApp</a></p>
+        <p class="mt-3 flex items-center gap-2 text-t15 text-navy-700"><img src="/v2/logos/whatsapp.svg" alt="" width="18" height="18" />¿Otra duda? <a href={whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="ficha_preguntas" class="font-semibold text-navy-950 underline underline-offset-4">Escríbenos por WhatsApp</a></p>
         <div class="mt-8 border-t border-navy-100">
           {faqs.map(faq => (
             <Acordeon titulo={faq.q} grupo="faq" icono="mas" class="border-b border-navy-100" tituloClass="min-h-[72px] py-4 text-t17 font-semibold text-navy-950 lg:text-[18px]">
@@ -529,19 +535,19 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
         {offer && <span class="v2-cierre-cifra" aria-hidden="true">{offer.saving}</span>}
         <div class="relative grid gap-10 lg:grid-cols-[1fr_384px] lg:items-center">
           <div>
-            <h2 id="titulo-cierre" class="font-display text-d28 !text-white lg:text-d40">{sinProducto ? '¿Te avisamos cuando abra?' : '¿Listo para empezar?'}</h2>
-            <p class="mt-3 max-w-[560px] text-t17 text-white/80">{sinProducto ? 'Déjanos tus datos y te avisamos en cuanto abramos las inscripciones.' : 'Empieza hoy y aprende a tu ritmo.'}</p>
-            {!sinProducto && conPrecio && (
+            <h2 id="titulo-cierre" class="font-display text-d28 !text-white lg:text-d40">{sinProducto ? '¿Te avisamos cuando abra?' : ventaPausada ? '¿Te avisamos cuando vuelva?' : '¿Listo para empezar?'}</h2>
+            <p class="mt-3 max-w-[560px] text-t17 text-white/80">{sinCompra ? 'Déjanos tus datos y te avisamos en cuanto abramos las inscripciones.' : 'Empieza hoy y aprende a tu ritmo.'}</p>
+            {!sinCompra && conPrecio && (
               <p class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <Precio valor={precioHoy} moneda={currency} locale={country.hreflang} marca="precio-fijo" class="font-display text-d40 font-semibold" codigoClass="text-t20 font-medium" />
                 {offer && <span class="text-t15 text-white/70" data-cierre-promo>antes <Precio valor={baseAmount} moneda={currency} locale={country.hreflang} class="line-through" codigoClass="text-t13" /></span>}
               </p>
             )}
             <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              {sinProducto
-                ? <Boton variante="principal" data-lead-open>Avísame cuando abra</Boton>
+              {sinCompra
+                ? <Boton variante="principal" data-lead-open>{ventaPausada ? 'Avísame cuando vuelva' : 'Avísame cuando abra'}</Boton>
                 : <Boton variante="principal" href={enlacePago} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="cierre" data-pago data-btn-con={offer ? botonCon : undefined} data-btn-sin={botonSin} data-btn-sin-hablado={botonSinHablado}>{botonCon}</Boton>}
-              {!sinProducto && <p class="text-t13 text-white/70">Pagas en <img src="/v2/logos/hotmart.svg" alt="Hotmart" width="56" height="16" loading="lazy" class="inline-block align-[-3px] brightness-0 invert" /> en {currency} · sin crear cuenta en Sably</p>}
+              {!sinCompra && <p class="text-t13 text-white/70">Pagas en <img src="/v2/logos/hotmart.svg" alt="Hotmart" width="56" height="16" loading="lazy" class="inline-block align-[-3px] brightness-0 invert" /> en {currency} · sin crear cuenta en Sably</p>}
             </div>
           </div>
           {offer && (
@@ -557,7 +563,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
     </section>
 
     {/* Sin precio leído en Hotmart (#258) la barra sigue: secciones y botón de pago, sin cifra. */}
-    {!sinProducto && (
+    {!sinCompra && (
       <BarraFija secciones={secciones} precio={conPrecio ? precio(precioHoy) : null} moneda={currency} nota={offer ? `con cupón ${offer.coupon}` : 'precio para ' + country.name}
         href={enlacePago} boton="Inscribirme" whatsapp={whatsapp} curso={course.data.title}
         precioNormal={offer && conPrecio && baseAmount !== precioHoy ? precio(baseAmount) : null} tachado={ajustes.caja.precioNormal === 'tachado'}

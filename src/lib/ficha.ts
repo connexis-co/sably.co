@@ -25,7 +25,7 @@ import { readOperationalRating } from '@/plugins/sably-operations/public';
 import { faqsHonestas } from '@/lib/faq-honestas';
 import { requisitosDeFicha } from '@/lib/requisitos';
 import { DESCRIPCION_SIN_PRODUCTO, sinPromesas } from '@/lib/sin-producto';
-import { faqPagoPais } from '@/lib/medios-de-pago';
+import { cuotasObligatorias, diasDeGarantia, faqPagoPais, mediosDeCurso } from '@/lib/medios-de-pago';
 import { buildHotmartUrl } from '@/lib/hotmart';
 import { aceptaCupon, proveedorDe } from '@/lib/proveedores';
 import { finDelTramo, promocionSiguiente } from '@/lib/promo';
@@ -166,7 +166,11 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
      la misma función que usan las tarjetas de portada, listados y relacionados:
      una tarjeta nunca puede enseñar otra cifra que su ficha. */
   const cotizacion = await cotizarCurso(course, country, ctx);
-  const { sinProducto } = cotizacion;
+  const { sinProducto, ventaPausada } = cotizacion;
+  /* Lo que la página de pago de este curso ofrece en este país (censo de Hotmart, medios-de-pago.ts). */
+  const medios = mediosDeCurso(course.id, country.code);
+  const garantia = sinProducto ? null : diasDeGarantia(course.id);
+  const cuotas = cuotasObligatorias(course.id, country.code);
 
   /* Creador real del curso: la relación del CMS o, si falta, el autor que Hotmart
      publica en la página del producto (src/lib/creadores.ts). Sin creador no se
@@ -223,7 +227,8 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
   const watch = courseWatch(course,SITE.url,CDN_URL);
 
   /* FAQs: las del curso + banco estándar (garantiza ≥8 por página, con FAQPage schema). */
-  const FAQ_PAGO = faqPagoPais(country);
+  /* Con la venta en pausa no se afirma con qué se paga ESTE curso: queda la respuesta general del país. */
+  const FAQ_PAGO = faqPagoPais(country, ventaPausada ? undefined : medios);
   const STANDARD_FAQS = [
     FAQ_PAGO,
     {
@@ -260,7 +265,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
     : /* Las variantes de país traen precios, descuentos y medios de pago que no
          coinciden con el checkout: se quitan, el precio sale de esta ficha y los
          medios de pago de la lista verificada del país. */
-      faqsHonestas(baseFaqsRaw, { precioTexto, oferta: offer && { precio: offer.price, cupon: offer.coupon, hasta: offer.end }, faqPago: FAQ_PAGO });
+      faqsHonestas(baseFaqsRaw, { precioTexto, oferta: offer && { precio: offer.price, cupon: offer.coupon, hasta: offer.end }, faqPago: FAQ_PAGO, cuotas, ventaPausada });
   const faqs = city
     ? [
         {
@@ -382,7 +387,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
     return indexableAtPath(courseSeo(course.seo,variant?.seo),alt.href,SITE.url);
   });
 
-  return { cms, COUNTRIES, course, locale, category, base, coursePath, localeHtml, courseHtml, learnings, audience, requisitos, localesDelCurso, tituloColisiona, conCupon, proveedor, ctaUrl, allCourses, creators, pillar, satellites, guides, related, discountPct, sinProducto, creadoresVisibles, operationalDb, verifiedReviews, real, valoracion, montoBase, monedaBase, activePromos, promoRow, promoSiguiente, coupon, quote, freshUntil, currency, displayMoney, baseAmount, saving, offer, precioTexto, marketQuery, marketLinks, localCheckout, videoSrc, videoHls, videoSubtitulos, videoProveedor, watch, FAQ_PAGO, baseFaqs, faqs, pageUrl, canonicalUrl, h1, esCurso, nombreEnFrase, deNombre, title, description, descripcionCurso, subtitulo, breadcrumb, schemas, alternates };
+  return { cms, COUNTRIES, course, locale, category, base, coursePath, localeHtml, courseHtml, learnings, audience, requisitos, localesDelCurso, tituloColisiona, conCupon, proveedor, ctaUrl, allCourses, creators, pillar, satellites, guides, related, discountPct, sinProducto, ventaPausada, medios, garantia, cuotas, creadoresVisibles, operationalDb, verifiedReviews, real, valoracion, montoBase, monedaBase, activePromos, promoRow, promoSiguiente, coupon, quote, freshUntil, currency, displayMoney, baseAmount, saving, offer, precioTexto, marketQuery, marketLinks, localCheckout, videoSrc, videoHls, videoSubtitulos, videoProveedor, watch, FAQ_PAGO, baseFaqs, faqs, pageUrl, canonicalUrl, h1, esCurso, nombreEnFrase, deNombre, title, description, descripcionCurso, subtitulo, breadcrumb, schemas, alternates };
 }
 
 export type Ficha = Awaited<ReturnType<typeof cargarFicha>>;

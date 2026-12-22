@@ -19,13 +19,14 @@ import Contador from '@/components/v2/Contador.astro';
 import Acordeon from '@/components/v2/Acordeon.astro';
 import Bandera from '@/components/v2/Bandera.astro';
 import LogosPago from '@/components/v2/LogosPago.astro';
+import SenalesPago from './SenalesPago.astro';
 import LogoHotmart from '@/components/v2/LogoHotmart.astro';
 import Precio from '@/components/v2/Precio.astro';
 import EnlaceWhatsAppFicha from '@/components/EnlaceWhatsAppFicha.astro';
 import { buildWhatsAppUrl } from '@/lib/hotmart';
 import { fechaCorta } from '@/lib/cuenta-atras';
 import { nombresCreadores } from '@/lib/creadores';
-import { importe, iniciales } from '@/lib/presentacion-v2';
+import { fraseCuotas, importe, iniciales } from '@/lib/presentacion-v2';
 import { rellenarPlantilla, type AjustesV2 } from '@/lib/ajustes-tema';
 import { docConAjustes } from '@/lib/caja/sably';
 import { resolverZona } from '@/lib/caja/resolver';
@@ -33,13 +34,14 @@ import type { Bloque, Condicion } from '@/lib/caja/model';
 import { notaHotmart } from '@/lib/opiniones';
 import { CSS_CAJA } from '../ficha-hoja';
 import { docenteReal, verboImparte } from '@/lib/docente';
+import { listaDeMedios } from '@/lib/medios-de-pago';
 import type { Ficha } from '@/lib/ficha';
 import type { Country } from '@/lib/countries';
 
 /** `mejorada`: la V2 mejorada (`v2b`). Cambia el texto del botón; el orden de la caja en el celular va en caja.css. */
 interface Props { f: Ficha; country: Country; ajustes: AjustesV2; mejorada?: boolean }
 const { f, country, ajustes, mejorada = false } = Astro.props;
-const { offer, quote, real, baseAmount, currency, localCheckout, marketLinks, promoRow, promoSiguiente, creadoresVisibles, course, proveedor, nombreEnFrase, deNombre, valoracion, sinProducto } = f;
+const { offer, quote, real, baseAmount, currency, localCheckout, marketLinks, promoRow, promoSiguiente, creadoresVisibles, course, proveedor, nombreEnFrase, deNombre, valoracion, sinProducto, medios, garantia, cuotas } = f;
 
 /* Qué bloques lleva la caja, en qué variante y con qué textos: el núcleo común con la
    academia (src/lib/caja/, copia exacta de la suya) sobre el documento de Sably. */
@@ -85,6 +87,8 @@ const nota = bloque('calificacion') ? notaHotmart(valoracion) : null;
 const preguntas = hijos('acordeon');
 const tituloId = 'titulo-compra';
 /* V2 mejorada: «Inscribirme ahora», como la clásica; el ahorro ya está escrito encima, en la cuenta. */
+/* Peluquería: con tarjeta Hotmart solo ofrece cuotas. El importe es el total entre las cuotas; Hotmart lo redondea. */
+const textoCuotas = cuotas && conPrecio ? fraseCuotas(cuotas, reducido ?? baseAmount, currency, loc) : null;
 const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.saving} %`;
 ---
 {/* CSS de la caja y su contador, en línea al abrirla (primera pantalla en el celular): ficha-hoja.ts. */}
@@ -173,6 +177,8 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
         : estado === 'normal'
           ? <Boton variante="precio" completo href={localCheckout.href} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="panel" data-pago aria-label={`Inscribirme, ${precio(baseAmount).hablado}`} precio={{ cifra: precio(baseAmount).visible, moneda: currency }}>Inscribirme</Boton>
           : <Boton variante="principal" completo href={localCheckout.href} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="panel" data-pago>Ver precio en Hotmart</Boton>}
+      {/* Lo que más frena antes de pagar, pegado al botón: garantía y medios de ESTE curso (censo de Hotmart). */}
+      <SenalesPago {medios} {garantia} cuotas={textoCuotas} class="mt-3" />
       {/* Quien llega de un anuncio y duda antes de pagar: enlace de texto, secundario, con el número y las reglas
          de la burbuja (plugin sably-whatsapp). No toca el botón ni su enlace de pago. */}
       <EnlaceWhatsAppFicha {course} {country} {deNombre} class="mt-2" />
@@ -201,9 +207,9 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
     <ul class="mt-5 space-y-3 border-t border-navy-100 pt-5 text-t15 text-navy-950" data-bloque="confianza">
       {hijo('confianza', 'garantia') && <li class="flex items-center gap-3" data-item="garantia"><span class="grid size-8 place-items-center rounded-c-sm bg-navy-50"><Icono nombre="shield-check" tamano={18} /></span>7 días para pedir reembolso</li>}
       <li class="flex items-center gap-3" data-item="constancia"><span class="grid size-8 place-items-center rounded-c-sm bg-navy-50"><Icono nombre="award" tamano={18} /></span>Certificado de finalización</li>
-      {hijo('confianza', 'medios') && <li class="flex items-center gap-3" data-item="medios"><span class="grid size-8 place-items-center rounded-c-sm bg-navy-50"><Icono nombre="credit-card" tamano={18} /></span>Tarjeta o PayPal</li>}
+      {hijo('confianza', 'medios') && <li class="flex items-center gap-3" data-item="medios"><span class="grid size-8 flex-none place-items-center rounded-c-sm bg-navy-50"><Icono nombre="credit-card" tamano={18} /></span>{listaDeMedios(medios)}</li>}
     </ul>
-    {hijo('confianza', 'medios') && <LogosPago pais={country.code} locales={false} class="mt-3 pl-11" />}
+    {hijo('confianza', 'medios') && <LogosPago pais={country.code} {medios} class="mt-3 pl-11" />}
 
     <div class="mt-5 border-t border-navy-100" data-bloque="acordeon">
       {preguntas.map(p => p.tipo === 'clic' ? (
@@ -220,7 +226,7 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
         <Acordeon titulo="Medios de pago" grupo="caja" class="border-b border-navy-100" tituloClass="min-h-12 py-3 text-t15 font-medium text-navy-950">
           <div class="pb-4 text-t13 text-navy-700">
             <p>{f.FAQ_PAGO.a}</p>
-            <LogosPago pais={country.code} class="mt-3" alto={18} />
+            <LogosPago pais={country.code} {medios} class="mt-3" alto={18} />
           </div>
         </Acordeon>
       ) : p.tipo === 'calcula' ? (
@@ -245,9 +251,12 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
 
   <div class="bg-navy-50 px-6 py-5" data-bloque="whatsapp">
     {whatsappBloque && (whatsappBloque.variante === 'enlace'
-      ? <p class="text-t15 text-navy-950">¿Dudas antes de pagar? <a href={whatsapp} target="_blank" rel="noopener nofollow" class="font-semibold underline underline-offset-4">{whatsappBloque.textos?.etiqueta || 'Escríbenos por WhatsApp'}</a></p>
+      ? <p class="text-t15 text-navy-950">¿Dudas antes de pagar? <a href={whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="ficha_caja" class="font-semibold underline underline-offset-4">{whatsappBloque.textos?.etiqueta || 'Escríbenos por WhatsApp'}</a></p>
       : <><p class="text-t15 font-semibold text-navy-950">¿Dudas antes de pagar?</p>
-        <Boton variante="whatsapp" completo href={whatsapp} target="_blank" rel="noopener nofollow" class="mt-3">{whatsappBloque.textos?.etiqueta || 'Escríbenos por WhatsApp'}</Boton></>)}
+        <Boton variante="whatsapp" completo href={whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="ficha_caja" class="mt-3">{whatsappBloque.textos?.etiqueta || 'Escríbenos por WhatsApp'}</Boton></>)}
+    {/* Para quien no quiere pagar ni chatear ahora: el mismo formulario de la ficha clásica (LeadModal). Enlace de texto,
+       en el pie de la caja, para no competir con el botón. */}
+    <p class="mt-3 text-t15 text-navy-700">¿Prefieres que te escribamos? <button type="button" data-lead-open data-lead-ficha class="min-h-11 font-semibold text-navy-950 underline underline-offset-4 hover:text-coral-700">Recibir más información</button></p>
     {leida && <p class:list={['text-t13 text-navy-500', whatsappBloque && 'mt-3']} data-bloque="nota_legal">Precio leído en Hotmart el {leida}.</p>}
   </div>
 </section>

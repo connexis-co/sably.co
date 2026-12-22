@@ -52,6 +52,10 @@ test('ajustes del panel con sus valores por defecto', () => {
   assert.equal(vacios.mostrarCiudades, true, 'la lista de ciudades se ve por defecto');
   assert.equal(vacios.selectorCiudad, true, 'la ciudad en «País y moneda» está encendida por defecto');
   assert.equal(vacios.estiloCampo, 'outlined');
+  assert.deepEqual(vacios.ventaPausada, ['curso-de-soldadura'], 'su enlace de pago da 404');
+  const pausa = (valor: string) => leerAjustesV2([{ name: 'plugin:sably-operations:settings:ventaPausada', value: JSON.stringify(valor) }]).ventaPausada;
+  assert.deepEqual(pausa(''), [], 'al borrar el slug vuelve a venderse');
+  assert.deepEqual(pausa('curso-a, curso-b'), ['curso-a', 'curso-b']);
   const filas = [
     { name: 'plugin:sably-operations:settings:temaPorDefecto', value: '"v2"' },
     { name: 'plugin:sably-operations:settings:cajaVariante', value: '"cabecera-oscura"' },

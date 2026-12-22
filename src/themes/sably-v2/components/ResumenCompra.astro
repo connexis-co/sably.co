@@ -14,6 +14,7 @@
  */
 import Boton from '@/components/v2/Boton.astro';
 import Precio from '@/components/v2/Precio.astro';
+import SenalesPago from './SenalesPago.astro';
 
 interface Props {
   /** Precio que se paga hoy; `null` si Hotmart no dio precio (la ficha no inventa una cifra). */
@@ -27,8 +28,12 @@ interface Props {
   boton: string;
   botonSin?: string;
   botonSinHablado?: string;
+  /** Medios, garantía y cuotas de este curso (SenalesPago). */
+  medios: string[];
+  garantia: number | null;
+  cuotas: string | null;
 }
-const { precioHoy, precioNormal, moneda, locale, href, oferta, boton, botonSin, botonSinHablado } = Astro.props;
+const { precioHoy, precioNormal, moneda, locale, href, oferta, boton, botonSin, botonSinHablado, medios, garantia, cuotas } = Astro.props;
 /* «31 dic.»: el día en que termina, en hora de Colombia (la hora exacta la da el contador de la caja). */
 const termina = oferta?.fin
   ? new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'short' }).format(oferta.fin).replace(/ de /g, ' ').replace(/\.$/, '')
@@ -47,5 +52,6 @@ const termina = oferta?.fin
   {oferta && <p class="mt-1 text-t13 text-navy-700" data-cierre-promo>{oferta.campana ?? 'Promoción'} · cupón {oferta.cupon} aplicado{termina && ` · hasta el ${termina}.`}</p>}
   <Boton variante="principal" alto={52} completo href={href} target="_blank" rel="noopener nofollow sponsored" data-cta-hotmart data-cta-position="cabeza" data-pago
     data-btn-con={oferta ? boton : undefined} data-btn-sin={oferta ? botonSin : undefined} data-btn-sin-hablado={oferta ? botonSinHablado : undefined} class="mt-3">{boton}</Boton>
+  <SenalesPago {medios} {garantia} {cuotas} class="mt-3" />
   <p class="mt-2 text-center text-t13 text-navy-700">Pago seguro en Hotmart · <a href="#compra" class="font-medium text-navy-950 underline underline-offset-4">Ver qué incluye el precio</a></p>
 </div>
