@@ -42,10 +42,14 @@ export function turnos(intervalo, reloj = Date.now, dormir = espera) {
   };
 }
 
+/** Quita el `?guardian=…` que añade `--sin-cache`: el sitio lo conserva en las 301 y en los enlaces de país. */
+export const sinMarca = (texto) => texto.replace(/([?&]|&amp;|&#38;)guardian=[a-z0-9]+(&amp;|&#38;|&)?/g, (_, antes, sigue) => (sigue ? antes : ''));
+
 /** Respuesta → registro comparable. Los archivos de rastreo se guardan literales. */
-export function registrar({ codigo, cabeceras, cuerpo }) {
+export function registrar({ codigo, cabeceras, cuerpo: recibido }) {
+  const cuerpo = sinMarca(recibido);
   const r = { codigo, xrobots: cabeceras.get('x-robots-tag') ?? null };
-  const destino = cabeceras.get('location');
+  const destino = cabeceras.get('location') && sinMarca(cabeceras.get('location'));
   if (codigo >= 300 && codigo < 400) return { ...r, destino: destino ? rutaPropia(destino) ?? destino : null };
   if (codigo !== 200) return r;
   if ((cabeceras.get('content-type') ?? '').includes('text/html')) return { ...r, pagina: extraer(cuerpo) };
