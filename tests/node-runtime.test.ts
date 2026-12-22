@@ -267,3 +267,21 @@ test('Node boundary sustituye el 404 de texto plano por la plantilla, sin tocar 
     assert.equal(await otra.text(),'Not found',ruta);
   }
 });
+
+test('Node boundary lets the edge keep CMS images, but briefly: Replace overwrites the same URL', async () => {
+  const handle = createNodeRequestHandler({env:{SABLY_ENVIRONMENT:'production'},redirects:'',invalidate:()=>{}});
+  const url = 'https://sably.co/_emdash/api/media/file/01M8F8YJS1S8MFR7EYTSMXW0RE.jpg';
+  const file = (type='image/jpeg',status=200,extra:Record<string,string>={}) => async()=>new Response('bytes',{status,headers:{'content-type':type,'cache-control':'public, max-age=0, must-revalidate',...extra}});
+  const edge = async (request:Request,next:()=>Promise<Response>) => (await handle(request,next)).headers.get('cloudflare-cdn-cache-control');
+  const image = await handle(new Request(url,{headers:{cookie:'_ga=1'}}),file());
+  assert.equal(image.headers.get('cloudflare-cdn-cache-control'),'public, max-age=3600, stale-while-revalidate=604800');
+  // s-maxage: Cloudflare Images calls max-age=0 «too restrictive». The browser still revalidates.
+  assert.equal(image.headers.get('cache-control'),'public, max-age=0, s-maxage=3600');
+  assert.equal(await edge(new Request(url),file('image/jpeg',404)),'no-store');
+  assert.equal(await edge(new Request(url),file('application/pdf')),'no-store');
+  assert.equal(await edge(new Request(url),file('image/jpeg',200,{'set-cookie':'a=b'})),'no-store');
+  assert.equal(await edge(new Request(url),file('image/jpeg',200,{'cache-control':'private, no-store'})),'no-store');
+  assert.equal(await edge(new Request(url,{headers:{authorization:'Bearer x'}}),file()),'no-store');
+  assert.equal(await edge(new Request(url+'?v=1'),file()),'no-store');
+  assert.equal(await edge(new Request('https://sably.co/_emdash/api/media'),file()),'no-store');
+});
