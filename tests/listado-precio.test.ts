@@ -199,6 +199,8 @@ test('respuesta sin campaña, con un solo curso y sin cursos abiertos', async ()
   const uno = respuestaDeCategoria({ ...base, cursos: [c], precios: new Map([[c.id, normal]]) })!;
   assert.equal(uno.respuesta.replaceAll('\u00a0', ' '), `En Sably hay un curso de idiomas online que puedes tomar desde Colombia: ${c.data.title}. Hoy cuesta $ 181.679 COP. Las clases son en video, las ves a tu ritmo y el acceso es de por vida. Al terminar, Hotmart emite un certificado digital de finalización.`);
   assert.deepEqual(uno.cupones, []);
+  const compuesta = respuestaDeCategoria({ ...base, area: 'Moda y Confección', cursos: [c], precios: new Map() })!;
+  assert.equal(compuesta.pregunta, '¿Dónde hacer cursos de moda y confección online en Colombia?');
   const sinPrecio = respuestaDeCategoria({ ...base, cursos: [c], precios: new Map() })!;
   assert.doesNotMatch(sinPrecio.respuesta, /cuesta|precio|COP/);
   assert.equal(respuestaDeCategoria({ ...base, cursos: [], precios: new Map() }), null);

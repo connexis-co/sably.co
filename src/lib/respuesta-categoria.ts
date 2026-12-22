@@ -54,7 +54,7 @@ export function enumerar(partes: readonly string[]): string {
 /** `null` cuando ningún curso del área está en venta. */
 export function respuestaDeCategoria({ area, pais, cursos, subcategorias, precios }: Entrada): RespuestaCategoria | null {
   if (!cursos.length) return null;
-  const nombre = enFrase(area);
+  const nombre = area.toLocaleLowerCase('es');
   const texto = (valor: number, moneda: string) => importe(valor, moneda, pais.hreflang).texto;
 
   const temas = subcategorias.filter((s) => cursos.some((c) => c.data.subcategory === s.slug)).map((s) => enFrase(s.name));
