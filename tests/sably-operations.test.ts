@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync,readdirSync } from 'node:fs';
 import { createPlugin } from '../src/plugins/sably-operations/index.ts';
 import { authorize,listLeads,listPromos,moderate,savePromo,saveWidget,validatePromo } from '../src/plugins/sably-operations/service.ts';
-import { readActivePromos,readPublicReviews,readPublicComments,readOperationalData,operationalPrice } from '../src/plugins/sably-operations/public.ts';
+import { onRequestGet as promoApi,readActivePromos,readPublicReviews,readPublicComments,readOperationalData,operationalPrice } from '../src/plugins/sably-operations/public.ts';
 import { mejorPromocion } from '../src/lib/promo.ts';
 
 function database() {
@@ -118,4 +118,46 @@ test('SSR comments show only approved threads and suppress approved replies when
   const thread=await readPublicComments(db,'blog:test');assert.equal(thread.length,1);assert.equal(thread[0]!.respuestas!.length,1);
   await moderate(db,editor,{entity:'comment',id:'parent',expectedStatus:'approved',status:'rejected',reason:'Test'});
   assert.deepEqual(await readPublicComments(db,'blog:test'),[]);sql.close();
+});
+
+test('«Mostrar reloj» va encendido por defecto, se apaga por campaña y un guardado antiguo no lo cambia',async()=>{
+  const {db,sql}=database();
+  await savePromo(db,admin,promo);
+  assert.equal((await readActivePromos(db,200))[0]!.mostrarReloj,true);
+  let saved=(await listPromos(db,admin)).promos[0]!;
+  assert.equal(saved.mostrar_reloj,1);
+  await savePromo(db,admin,{...saved,mostrar_reloj:0});
+  const [apagada]=await readActivePromos(db,200);
+  assert.equal(apagada!.mostrarReloj,false);
+  assert.deepEqual([apagada!.pct,apagada!.cupon],[50,'031016']);
+  // Un JSON de antes de la opción (ops.mjs, copias de seguridad) conserva lo que haya.
+  saved=(await listPromos(db,admin)).promos[0]!;
+  const {mostrar_reloj:_,...antiguo}=saved;
+  await savePromo(db,admin,antiguo);
+  assert.equal((await readActivePromos(db,200))[0]!.mostrarReloj,false);
+  assert.throws(()=>validatePromo({...promo,mostrar_reloj:'no'}),/interruptor/);
+  sql.close();
+});
+test('sin la columna nueva (código antes que la migración) la promoción se lee y lleva reloj',async()=>{
+  const {db,sql}=database();
+  await savePromo(db,admin,promo);
+  sql.exec('ALTER TABLE promocion DROP COLUMN mostrar_reloj');
+  assert.equal((await readActivePromos(db,200))[0]!.mostrarReloj,true);
+  sql.close();
+});
+test('/api/v1/promo solo añade campos: `promos` sigue siendo lo vigente y `proximas` lo que empieza en una hora',async()=>{
+  const {db,sql}=database(),now=Math.floor(Date.now()/1000);
+  const una={...promo,url_key:'',paises:[]};
+  await savePromo(db,admin,{...una,id:'vigente',desde:now-100,hasta:now+600});
+  await savePromo(db,admin,{...una,id:'relevo',desde:now+600,hasta:now+9000,mostrar_reloj:0});
+  await savePromo(db,admin,{...una,id:'lejana',desde:now+9000,hasta:now+99000});
+  const data=await (await promoApi({env:{DB:db}} as never)).json() as any;
+  assert.deepEqual(data.promos.map((p:any)=>p.id),['vigente']);
+  assert.equal(data.managed,true);
+  assert.deepEqual(data.proximas.map((p:any)=>[p.id,p.mostrarReloj]),[['relevo',false]]);
+  // Contrato que lee el bot Alicia: mismos campos y valores que antes.
+  const {mostrarReloj,...deAntes}=data.promos[0];
+  assert.equal(mostrarReloj,true);
+  assert.deepEqual(Object.keys(deAntes),['id','nombre','pct','cupon','titular','proveedores','incluir','excluir','paises','desde','hasta','prioridad','urlKey','tema','etiqueta']);
+  sql.close();
 });

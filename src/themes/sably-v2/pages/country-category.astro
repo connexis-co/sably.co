@@ -6,7 +6,8 @@
  * del área, ruta «Por dónde empezar» (por nivel, sin inventar nada), una
  * sección por subcategoría con su ancla (#subcategoria, a la que apuntan el
  * megamenú y el pie), franja de promoción, preguntas en una columna y las
- * demás áreas.
+ * demás áreas. Tras la cabecera va la respuesta directa del área y, antes de las
+ * preguntas, la tabla de precios (src/lib/respuesta-categoria.ts).
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { duracionCurso } from '@/lib/duracion';
@@ -15,6 +16,8 @@ import Ico from '../components/Ico.astro';
 import Foto from '../components/Foto.astro';
 import RejillaCursos from '../components/RejillaCursos.astro';
 import Preguntas from '../components/Preguntas.astro';
+import TablaCategoria from '@/components/v2/TablaCategoria.astro';
+import { plazoMasCorto } from '@/lib/precio-hoy';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { categoryCover } from '@/lib/categories';
 import { countryAlternates } from '@/lib/seo';
@@ -31,7 +34,7 @@ import { readOperationalRatings } from '@/plugins/sably-operations/public';
 import type { load } from '@/lib/page-loaders/country-category';
 import '../estilos.css';
 type Props = Exclude<Awaited<ReturnType<typeof load>>, Response>;
-const { country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas } = Astro.props;
+const { country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas, respuesta, freshUntil } = Astro.props;
 const [nav, promo, valoraciones, posts] = await Promise.all([
   datosNavegacion(country, Astro.locals),
   promoDeLaPagina(Astro, { pais: country.code }),
@@ -58,7 +61,7 @@ const migas = [
 const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name, cursos: g.courses })), ...(uncategorized.length ? [{ id: 'mas-cursos', titulo: `Más cursos de ${category.name}`, cursos: uncategorized }] : [])];
 ---
 
-<BaseLayout {title} {description} {country} pathAfterCountry={`/cursos/${category.slug}/`} alternates={await countryAlternates(`/cursos/${category.slug}/`)} {schemas} pageType="category" whatsappContext={`Cursos de ${category.name}`} freshUntil={ordenes.freshUntil} temaV2>
+<BaseLayout {title} {description} {country} pathAfterCountry={`/cursos/${category.slug}/`} alternates={await countryAlternates(`/cursos/${category.slug}/`)} {schemas} pageType="category" whatsappContext={`Cursos de ${category.name}`} freshUntil={plazoMasCorto(ordenes.freshUntil, freshUntil)} temaV2>
   <!-- Cabecera de oficio: banda azul noche con la foto a caballo del borde -->
   <section class="relative bg-navy-950 text-white">
     <div class="v2-contenedor grid items-end gap-8 pt-6 pb-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-14 lg:pt-8 lg:pb-0">
@@ -80,8 +83,16 @@ const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name,
     <section class="v2-contenedor py-16"><p class="text-t17 text-navy-700">Estamos preparando los cursos de esta categoría. Mientras tanto, mira las demás áreas.</p></section>
   )}
 
+  {respuesta && (
+    <section class="v2-contenedor pt-10 lg:pt-24" aria-labelledby="respuesta-area" data-respuesta-categoria>
+      <h2 id="respuesta-area" class="font-display text-d28">{respuesta.pregunta}</h2>
+      <p class="mt-3 max-w-[760px] text-t17 text-navy-700">{respuesta.respuesta}</p>
+      <p class="mt-3 text-t15"><a href="#precios-area" class="font-semibold text-navy-950 underline underline-offset-4">Ver la tabla de precios</a></p>
+    </section>
+  )}
+
   {grupos.length > 1 && (
-    <nav aria-label={`Temas de ${catName}`} class="v2-contenedor pt-10 lg:pt-20">
+    <nav aria-label={`Temas de ${catName}`} class:list={['v2-contenedor', respuesta ? 'pt-8' : 'pt-10 lg:pt-20']}>
       <ul class="flex flex-wrap gap-2" role="list">
         {grupos.map(g => <li><a href={`#${g.id}`} class="v2-chip">{g.titulo} <span class="ml-1.5 text-t13 text-navy-500">{g.cursos.length}</span></a></li>)}
       </ul>
@@ -115,6 +126,13 @@ const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name,
       <RejillaCursos id={`g-${g.id}`} cursos={g.cursos} {country} {base} promo={i === 0 ? promo : null} ordenNota={ordenes.ordenNota} ordenPrecio={ordenes.ordenPrecio} precios={ordenes.precios} buscable={ordenes.buscable} conOrden={g.cursos.length > 6} visibles={12} />
     </section>
   ))}
+
+  {respuesta && (
+    <section id="precios-area" class="v2-contenedor scroll-mt-28 pt-16 lg:pt-20" aria-labelledby="precios-titulo">
+      <h2 id="precios-titulo" class="font-display text-d28">{respuesta.tituloTabla}</h2>
+      <div class="mt-5"><TablaCategoria datos={respuesta} locale={country.hreflang} /></div>
+    </section>
+  )}
 
   {guiasArea.length > 0 && (
     <section class="v2-contenedor pt-14" aria-labelledby="guias-area">

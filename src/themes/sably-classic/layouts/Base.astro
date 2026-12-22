@@ -19,7 +19,7 @@ import GeoDialog from '@/components/GeoDialog.astro';
 import SearchModal from '@/components/SearchModal.astro';
 import type { Country, City } from '@/lib/countries';
 import type { HreflangAlternate } from '@/lib/seo';
-import { organizationSchema } from '@/lib/seo';
+import { organizationSchema, websiteSchema } from '@/lib/seo';
 import { ogGenerica, ogPorPagina, type OgImagen } from '@/lib/og';
 import { temaDeLaPeticion } from '@/lib/ajustes-tema';
 import CabeceraV2 from '@/themes/sably-v2/components/Cabecera.astro';
@@ -187,7 +187,7 @@ const pageContext = { ...createPublicPageContext({
   image: ogUrl, siteName: settings.title || SITE.name, siteUrl: SITE.url,
   articleMeta,
   seo: { robots: development ? 'noindex, nofollow, noarchive' : noindex || temaForzado ? 'noindex, follow' : seo.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' },
-}), ...(articleSchema ? { sablyArticle: articleSchema } : {}) };
+}), ...(articleSchema ? { sablyArticle: articleSchema } : {}), ...(pageType === 'home' ? { sablyWebsite: websiteSchema() } : {}) };
 /* CSS del contador de campaña (contador.css): una vez y solo si algún aviso de la campaña lleva contador. */
 const cssReloj = promoV2?.finMs && Object.values(promoV2.muestra).some(m => m === 'contador' || m === 'ambos') ? minificar(cssContador) : '';
 /* CSS de la barra de campaña (posición y modo fijo, barra-campana.css): solo si hay campaña. */

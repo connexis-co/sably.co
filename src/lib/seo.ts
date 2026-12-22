@@ -1,10 +1,13 @@
 import { getLiveSiteSettings } from './live-site-settings';
-import type { CollectionEntry } from 'astro:content';
-import { DEFAULT_COUNTRY, localPrice, type Country } from './countries';
-import { readOperationalPrice } from '@/plugins/sably-operations/public';
+import { env } from 'virtual:sably-runtime';
+import { DEFAULT_COUNTRY, type Country } from './countries';
+import { readUpcomingPromos } from '@/plugins/sably-operations/public';
 import { SITE } from './site';
 import { creatorDelCurso } from './creadores';
-import { getCountries } from './emdash-content';
+import { getCountries, type Course } from './emdash-content';
+import { ofertaParaMarcado } from './oferta-marcado';
+import { cotizarCurso, plazoMasCorto, type ContextoPrecio } from './precio-hoy';
+import type { PrecioTarjeta } from './precio-tarjeta';
 import {verifiedReviewMarkup,type VerifiedReviews} from './verified-course-reviews';
 import { fechaColombia } from './fecha-promo';
 import { duracionCurso } from './duracion';
@@ -140,9 +143,10 @@ interface CourseSchemaInput {
   price: number | null;
   priceCurrency: string;
   /**
-   * Fin (ms) de la promoción cuando `price` es el importe con cupón. Sale como
-   * `priceValidUntil`. Sin promoción o sin fecha no se emite: el precio de
-   * lista no tiene un final conocido y no se inventa uno.
+   * Fin (ms) del precio con cupón cuando `price` es ese importe. Sale como
+   * `priceValidUntil`. Si la campaña siguiente empalma con el mismo cupón y el
+   * mismo porcentaje, el final de la última (`finDelTramo`). Sin promoción o sin
+   * fecha no se emite: el precio de lista no tiene un final conocido.
    */
   priceValidUntil?: number | null;
   /**
@@ -274,40 +278,54 @@ interface CourseListEntry {
   name: string;
   url: string;
   description: string;
-  /** `null` cuando no hay nada que ofertar (curso sin checkout): sin `offers`. */
+  /** `null` cuando no hay nada que ofertar (curso sin checkout o sin precio leído): sin `offers`. */
   price: number | null;
   priceCurrency: string;
+  /** Fin (ms) del precio con cupón, igual que en la ficha; `null` sin cupón o sin cierre. */
+  priceValidUntil: number | null;
   /** Duración real de vídeo en ISO 8601; `null` sin medición. */
   workload: string | null;
 }
 
 /**
- * Entrada del listado a partir del curso, con las mismas reglas que la ficha.
+ * Entradas del listado a partir de los cursos, con las mismas reglas que la ficha.
  *
- * - Precio: el real de Hotmart (`precioReal`), el mismo que pinta CourseCard
- *   al lado; el de catálogo solo si no hay real. Antes se usaba siempre el de
- *   catálogo y en /co/cursos/belleza-online/ los 26 importes del listado
- *   contradecían la tarjeta visible y la ficha.
+ * - Precio y moneda: la cotización de la ficha (`cotizarCurso`), en modo tarjeta,
+ *   que es también lo que pinta cada tarjeta. Antes se leía la captura de octubre
+ *   (`hotmart_precio`) y el 22-dic-2026 636 de 848 importes no coincidían con su
+ *   ficha: 163.800 COP donde se cobraban 90.839, o USD donde se cobra en MXN.
  * - Cursos con `hotmartUrl` PENDIENTE: sin precio, porque no hay checkout y un
  *   Offer InStock describiría algo que no se puede comprar.
- * - URL canónica del país, también en los listados de ciudad: las fichas de
- *   ciudad canonizan al país y el listado no debe señalar la duplicada.
+ * - URL canónica del país.
  *
- * Vive aquí y no en cada página para que categoría, hub de ciudad y
- * ciudad×categoría no vuelvan a divergir.
+ * Devuelve también el precio de cada curso (para pintarlo en la página: lo
+ * visible y el marcado salen de la misma lectura), cuáles están en venta y hasta
+ * cuándo vale el precio más corto, para que la página no viva en caché más que
+ * sus cifras.
  */
-export async function cursoParaListado(course: CollectionEntry<'courses'>, country: Country): Promise<CourseListEntry> {
-  const sinProducto = /PENDIENTE/i.test(course.data.hotmartUrl);
-  const [{env},{getRequestContext}] = await Promise.all([import('virtual:sably-runtime'),import('emdash/request-context')]);
-  const real = await readOperationalPrice((env as unknown as {SABLY_DB:D1Database}).SABLY_DB, course.id, country, getRequestContext()).catch(() => null);
-  return {
-    name: course.data.title,
-    url: `${SITE.url}/${country.code}/${course.id}/`,
-    description: course.data.shortDescription,
-    price: sinProducto ? null : real ? real.monto : localPrice(course.data.priceUSD, country),
-    priceCurrency: real ? real.moneda : country.currency,
-    workload: duracionCurso.iso(course.id),
-  };
+export async function cursosParaListado(cursos: readonly Course[], country: Country, ctx: ContextoPrecio) {
+  const proximas = await readUpcomingPromos((env as unknown as { SABLY_DB: D1Database }).SABLY_DB).catch(() => []);
+  const precios = new Map<string, PrecioTarjeta | null>();
+  const enVenta = new Set<string>();
+  let freshUntil: number | null = null;
+  const entradas = await Promise.all(cursos.map(async (course): Promise<CourseListEntry> => {
+    const cotizacion = await cotizarCurso(course, country, ctx, 'tarjeta');
+    const oferta = ofertaParaMarcado(cotizacion, proximas);
+    freshUntil = plazoMasCorto(freshUntil, cotizacion.freshUntil);
+    precios.set(course.id, oferta?.precio ?? null);
+    const enPausa = 'ventaPausada' in cotizacion && cotizacion.ventaPausada === true;
+    if (!cotizacion.sinProducto && !enPausa) enVenta.add(course.id);
+    return {
+      name: course.data.title,
+      url: `${SITE.url}/${country.code}/${course.id}/`,
+      description: course.data.shortDescription,
+      price: oferta?.precio.hoy ?? null,
+      priceCurrency: cotizacion.currency,
+      priceValidUntil: oferta?.validaHasta ?? null,
+      workload: duracionCurso.iso(course.id),
+    };
+  }));
+  return { entradas, precios, enVenta, freshUntil: freshUntil as number | null };
 }
 
 /**
@@ -335,8 +353,10 @@ export function courseListSchema(cursos: CourseListEntry[]) {
                 '@type': 'Offer',
                 price: c.price,
                 priceCurrency: c.priceCurrency,
+                ...(c.priceValidUntil ? { priceValidUntil: fechaColombia(c.priceValidUntil) } : {}),
                 availability: 'https://schema.org/InStock',
                 category: 'Paid',
+                url: c.url,
               },
             }),
         hasCourseInstance: {

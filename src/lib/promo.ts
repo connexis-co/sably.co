@@ -80,6 +80,8 @@ export interface PromoCampaign {
   urlKey?: string;
   /** Mayor gana cuando dos campañas se solapan. */
   priority: number;
+  /** `false`: ningún contador; la fecha de fin va en texto. */
+  mostrarReloj?: boolean;
 }
 
 /** Viernes siguiente al 4.º jueves de noviembre (Black Friday). */
@@ -428,6 +430,8 @@ export interface Promocion {
   desde?: number | null;
   tema?: string;
   etiqueta?: string;
+  /** Panel → «Mostrar reloj». `false`: la fecha de fin va en texto, sin contador. Sin el dato, con reloj. */
+  mostrarReloj?: boolean;
 }
 
 export interface PromoCtx {
@@ -522,6 +526,7 @@ export function campaignDePromocion(
     // Por encima de cualquier campaña del calendario, y entre ellas manda su
     // propia prioridad.
     priority: 1000 + p.prioridad,
+    mostrarReloj: p.mostrarReloj !== false,
   };
 }
 
@@ -529,8 +534,9 @@ async function pedirPromos(signal?: AbortSignal): Promise<Promocion[] | null> {
   try {
     const r = await fetch('/api/v1/promo', { signal });
     if (!r.ok) return null;
-    const d = (await r.json()) as { promos?: Promocion[] };
-    return Array.isArray(d?.promos) ? d.promos : null;
+    const d = (await r.json()) as { promos?: Promocion[]; proximas?: Promocion[] };
+    // `proximas` empieza dentro de poco: `mejorPromocion` la descarta hasta su hora y entonces hace el relevo.
+    return Array.isArray(d?.promos) ? [...d.promos, ...(Array.isArray(d.proximas) ? d.proximas : [])] : null;
   } catch {
     return null;
   }
@@ -543,9 +549,11 @@ let promosDeLaPagina: Promise<Promocion[] | null> | undefined;
 /**
  * Las promociones vivas, o `null` si el endpoint no respondió. Distingue «no
  * hay promoción» de «no se pudo saber»: en el segundo caso el banner conserva
- * lo que pintó el servidor en vez de retirarlo.
+ * lo que pintó el servidor en vez de retirarlo. `deNuevo`: al vencer una campaña
+ * con la página abierta, vuelve a preguntar.
  */
-export function cargarPromos(): Promise<Promocion[] | null> {
+export function cargarPromos(deNuevo = false): Promise<Promocion[] | null> {
+  if (deNuevo) promosDeLaPagina = undefined;
   promosDeLaPagina ??= pedirPromos();
   return promosDeLaPagina;
 }

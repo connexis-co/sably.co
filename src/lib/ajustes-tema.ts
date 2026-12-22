@@ -9,6 +9,9 @@ import { SUBTITULO_SABLY, TITULO_SABLY } from './caja/sably';
 import { bloquesVisibles, listaDeTexto, type BloquePortada } from './portada-bloques';
 import { leerAjustesBlog, type AjustesBlog } from './blog-ajustes';
 
+/** Igual que el valor de fábrica del panel (sably-operations/ajustes.ts). */
+export const VENTA_PAUSADA_DE_FABRICA = 'curso-de-soldadura';
+
 export type VarianteCaja = 'cuenta-clara' | 'cabecera-oscura';
 export type EstiloContador = 'barra' | 'casillas' | 'linea' | 'tique';
 export type EstiloCampo = 'outlined' | 'filled' | 'underline';
@@ -42,6 +45,8 @@ export interface AjustesV2 {
     /** C11: el reloj late, el segundero corre y la barra brilla (de fábrica; nunca con menos movimiento). */
     movimiento: boolean;
   };
+  /** Slugs de los cursos con la venta en pausa: ficha viva e indexable, sin precio ni botón de pago (venta-pausada.ts). */
+  ventaPausada: string[];
   /** Marca del creador: línea junto al pago y tarjeta en «Creador y opiniones» (el docente va en la cabeza y la caja). */
   mostrarCreador: boolean;
   /** Bloque del docente real (C5): solo en cursos con docente con fuente. */
@@ -183,6 +188,7 @@ export function leerAjustesV2(filas: { name: string; value: string }[], entornoT
       pais: v.cajaPais === true,
       movimiento: v.cajaMovimiento !== false,
     },
+    ventaPausada: listaDeTexto(typeof v.ventaPausada === 'string' ? v.ventaPausada : VENTA_PAUSADA_DE_FABRICA),
     mostrarCreador: v.mostrarCreador !== false,
     mostrarDocente: v.mostrarDocente !== false,
     mostrarCiudades: v.mostrarCiudades !== false,

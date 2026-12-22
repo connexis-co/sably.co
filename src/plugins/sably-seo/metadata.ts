@@ -1,6 +1,15 @@
 import type { PageMetadataContribution, PublicPageContext } from 'emdash';
 
 export type SablyArticlePage = PublicPageContext & { sablyArticle?: Record<string, unknown> };
+export type SablyHomePage = PublicPageContext & { sablyWebsite?: Record<string, unknown> };
+/**
+ * Portadas de país: el nodo `WebSite` completo (src/lib/seo.ts, `websiteSchema`) ocupa el lugar del
+ * mínimo que emite EmDash (mismo id «primary»), así la página declara un solo `WebSite`.
+ */
+export function websiteMetadata(page: SablyHomePage): PageMetadataContribution[] | null {
+  if (page.pageType !== 'home' || page.sablyWebsite?.['@type'] !== 'WebSite') return null;
+  return [{ kind: 'jsonld', id: 'primary', graph: page.sablyWebsite }];
+}
 /** Compose the template's public CMS article through EmDash's deduplicated head. */
 export function articleMetadata(page: SablyArticlePage): PageMetadataContribution[] | null {
   const article = page.sablyArticle;

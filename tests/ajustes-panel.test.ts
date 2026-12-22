@@ -52,6 +52,8 @@ const ANTES = {
     cajaPrecioNormal: ['select', ['tachado', 'sin-tachar'], 'tachado'],
     cajaPais: ['boolean', null, false],
     cajaMovimiento: ['boolean', null, true],
+    // Clave nueva (22-dic, cursos con la venta en pausa): se añade, no sustituye a ninguna.
+    ventaPausada: ['string', null, 'curso-de-soldadura'],
     // Claves nuevas (26-nov, movimiento de la ficha y del certificado, C6).
     fichaMovimiento: ['select', ['sobrio', 'minimo', 'ninguno'], 'sobrio'],
     certificadoAnimacion: ['select', ['arma', 'lateral', 'revela', 'destello', 'entrada', 'ninguna'], 'arma'],
@@ -140,6 +142,7 @@ test('los ajustes guardados en la copia de producción se leen igual', async () 
     temaPorDefecto: 'v2',
     fichaTema: 'sitio',
     caja: { variante: 'cuenta-clara', contador: 'barra', titulo: 'Empieza {curso}', subtitulo: 'Lecciones en vídeo, a tu ritmo.', resaltada: true, tituloCentrado: true, precioNormal: 'tachado', pais: false, movimiento: true },
+    ventaPausada: ['curso-de-soldadura'],
     mostrarCreador: true,
     mostrarDocente: true,
     mostrarCiudades: true,

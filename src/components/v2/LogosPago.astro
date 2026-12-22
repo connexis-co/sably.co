@@ -9,8 +9,12 @@
  * (nunca un logotipo inventado ni de un medio que no conste para ese país).
  */
 import { LOCALES } from '@/lib/medios-de-pago';
-interface Props { pais: string; locales?: boolean; alto?: number; class?: string; fichas?: boolean }
-const { pais, locales = true, alto = 20, class: clase, fichas = false } = Astro.props;
+interface Props {
+  pais: string; locales?: boolean; alto?: number; class?: string; fichas?: boolean;
+  /** Medios del curso (`mediosDeCurso`): solo los logos locales que ese curso acepta. */
+  medios?: string[];
+}
+const { pais, locales = true, alto = 20, class: clase, fichas = false, medios } = Astro.props;
 const LOGOS: Record<string, { src: string; alt: string; ancho: number }> = {
   visa: { src: '/v2/logos/visa.svg', alt: 'Visa', ancho: 3.08 },
   mastercard: { src: '/v2/logos/mastercard.svg', alt: 'Mastercard', ancho: 1.62 },
@@ -25,7 +29,7 @@ const clave = (nombre: string) => nombre.toLowerCase().replace(/\s+/g, '-');
 type Medio = { logo?: (typeof LOGOS)[string]; nombre: string };
 const lista: Medio[] = fichas
   ? [...['visa', 'mastercard', 'paypal'], ...(locales ? LOCALES[pais] ?? [] : [])].map(n => ({ logo: LOGOS[clave(n)], nombre: LOGOS[clave(n)]?.alt ?? n }))
-  : ['visa', 'mastercard', 'paypal', ...(locales ? PORPAIS[pais] ?? [] : [])].map(k => ({ logo: LOGOS[k]!, nombre: LOGOS[k]!.alt }));
+  : ['visa', 'mastercard', 'paypal', ...(locales ? PORPAIS[pais] ?? [] : []).filter(k => !medios || medios.some(m => clave(m) === k))].map(k => ({ logo: LOGOS[k]!, nombre: LOGOS[k]!.alt }));
 /* En ficha: alto fijo y ancho máximo, para que un logotipo cuadrado (PSE) y uno apaisado (PayPal) pesen igual. */
 const altoFicha = (l: (typeof LOGOS)[string]) => Math.min(l.ancho < 1.5 ? alto + 4 : alto, Math.round(64 / l.ancho));
 ---

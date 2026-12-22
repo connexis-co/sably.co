@@ -7,7 +7,7 @@
 import { env } from 'virtual:sably-runtime';
 import { campaignDePromocion, mejorPromocion } from '@/lib/promo';
 import { readActivePromosForRequest } from '@/plugins/sably-operations/public';
-import { fechaCorta } from '@/lib/cuenta-atras';
+import { fechaCorta, textoHasta } from '@/lib/cuenta-atras';
 import { temaDeLaPeticion, type MuestraCampana } from '@/lib/ajustes-tema';
 
 export interface PromoV2 {
@@ -18,7 +18,9 @@ export interface PromoV2 {
   cupon: string;
   /** «25 nov., 7:00 p. m.» en hora de Colombia; null si la promoción no tiene fin. */
   fin: string | null;
-  /** Fecha de fin en ms (para el contador); null sin fin. */
+  /** «Hasta el 31 de enero»: va en lugar del contador si la campaña no lo enseña; null sin fin. */
+  hasta: string | null;
+  /** Fecha de fin en ms para el contador; null sin fin o con «Mostrar reloj» apagado en la campaña (entonces, `hasta`). */
   finMs: number | null;
   /** Qué enseña cada aviso (panel → Campañas y cupones). */
   muestra: Record<'barra' | 'banda' | 'megamenu' | 'listado', MuestraCampana>;
@@ -55,7 +57,8 @@ export function promoDeLaPagina(
       pct: c.discountPct,
       cupon: c.couponCode,
       fin: c.endsAt ? fechaCorta(Date.parse(c.endsAt)) : null,
-      finMs: c.endsAt ? Date.parse(c.endsAt) : null,
+      hasta: c.endsAt ? textoHasta(Date.parse(c.endsAt)) : null,
+      finMs: c.endsAt && c.mostrarReloj !== false ? Date.parse(c.endsAt) : null,
       muestra: ajustes.campana,
       ssr: JSON.stringify(c),
     };
