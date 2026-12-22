@@ -110,7 +110,7 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
           {campana && <p class="text-t13 font-semibold text-coral-500">{campana}</p>}
           <p class="v2-num font-display text-d40 font-semibold">{offer.saving} % <span class="text-t15 font-normal text-white/75">menos</span></p>
         </div>
-        {offer.end && reloj && <Contador hasta={offer.end} desde={promoRow?.desde} estilo="casillas" oscuro vivo={ajustes.caja.movimiento} class="[&_p]:hidden" />}
+        {offer.end && reloj && promoRow?.mostrarReloj !== false && <Contador hasta={offer.end} desde={promoRow?.desde} estilo="casillas" oscuro vivo={ajustes.caja.movimiento} class="[&_p]:hidden" />}
       </div>
       {bloque('cupon') && <p class="mt-3 flex items-center gap-2 text-t13 font-semibold" data-bloque="cupon"><Icono nombre="circle-check" tamano={16} class="text-whatsapp" /><span data-cupon-texto>Cupón {offer.coupon} aplicado</span>
         <button type="button" data-toggle class="ml-auto min-h-9 font-medium text-white underline underline-offset-4">Quitar</button></p>}
@@ -159,7 +159,7 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
     </div>
 
     {estado === 'campana' && variante === 'cuenta-clara' && reloj && offer?.end && (
-      <Contador hasta={offer.end} desde={promoRow?.desde} estilo={ajustes.caja.contador === 'tique' ? 'linea' : ajustes.caja.contador} campana={campana} despues={despues} sigueOtra={Boolean(promoSiguiente)} cupon={offer.coupon} vivo={ajustes.caja.movimiento} class="mt-4" />
+      <Contador hasta={offer.end} desde={promoRow?.desde} estilo={ajustes.caja.contador === 'tique' ? 'linea' : ajustes.caja.contador} campana={campana} despues={despues} sigueOtra={Boolean(promoSiguiente)} cupon={offer.coupon} sinReloj={promoRow?.mostrarReloj === false} vivo={ajustes.caja.movimiento} class="mt-4" />
     )}
     {offer && (
       <p class="mt-4 hidden rounded-c-md bg-navy-50 p-3 text-t13 text-navy-700" data-aviso-fin>

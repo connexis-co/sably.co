@@ -60,7 +60,8 @@ const cuenta = await estadoCuenta(Astro.locals);
                   <div data-promo-v2="tarjeta" data-promo-ssr={promo.ssr} class="mt-5 rounded-c-lg bg-coral-50 p-4">
                     <p class="flex items-center gap-2 text-t13 font-semibold text-coral-700"><span class="size-1.5 rounded-full bg-coral-500" aria-hidden="true"></span><span data-promo-gorro>{promo.etiqueta}</span></p>
                     <p class="mt-1 font-display text-t20 font-semibold text-navy-950"><span data-promo-pct-v2>{promo.pct} %</span> en cursos seleccionados</p>
-                    {(promo.muestra.megamenu === 'contador' || promo.muestra.megamenu === 'ambos') && promo.finMs && <div class="mt-3"><p class="text-t13 text-navy-500">Termina en</p><ContadorCampana finMs={promo.finMs} fin={promo.fin} tono="claro" class="mt-1.5" /></div>}
+                    {(promo.muestra.megamenu === 'contador' || promo.muestra.megamenu === 'ambos') && promo.finMs && <div data-promo-con-reloj class="mt-3"><p class="text-t13 text-navy-500">Termina en</p><ContadorCampana finMs={promo.finMs} fin={promo.fin} tono="claro" class="mt-1.5" /></div>}
+                    {(promo.muestra.megamenu === 'contador' || promo.muestra.megamenu === 'ambos') && promo.hasta && <p data-promo-hasta hidden={!!promo.finMs} class="mt-2 text-t15 font-semibold text-navy-700">{promo.hasta}</p>}
                     {(promo.muestra.megamenu === 'cupon' || promo.muestra.megamenu === 'ambos') && (
                       <button type="button" data-promo-cupon class="v2-tique-mini mt-3 bg-white" aria-label={`Copiar el cupón ${promo.cupon}`}>
                         <span class="v2-num font-semibold tracking-wide" data-promo-codigo>{promo.cupon}</span>
