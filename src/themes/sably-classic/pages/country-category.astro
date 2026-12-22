@@ -6,9 +6,11 @@ import { CourseCard } from '@/themes';
 import FaqAccordion from '@/components/FaqAccordion.astro';
 import { categoryCover } from '@/lib/categories';
 import { countryAlternates } from '@/lib/seo';
+import { importe } from '@/lib/presentacion-v2';
 import type { load } from '@/lib/page-loaders/country-category';
 type Props = Exclude<Awaited<ReturnType<typeof load>>, Response>;
-const {country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas} = Astro.props;
+const {country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas, respuesta, freshUntil} = Astro.props;
+const dinero = (valor: number, moneda: string) => importe(valor, moneda, country.hreflang).texto;
 ---
 
 <BaseLayout
@@ -20,6 +22,7 @@ const {country, category, base, catName, courses, bySubcategory, uncategorized, 
   {schemas}
   pageType="category"
   whatsappContext={`Cursos de ${category.name}`}
+  {freshUntil}
 >
   <section class="relative overflow-hidden py-16">
     <OptimizedImage
@@ -61,6 +64,16 @@ const {country, category, base, catName, courses, bySubcategory, uncategorized, 
   }
 
   {
+    respuesta && (
+      <section class="container-site pt-10" data-respuesta-categoria>
+        <h2 class="text-2xl font-bold">{respuesta.pregunta}</h2>
+        <p class="mt-3 max-w-3xl text-lg text-body">{respuesta.respuesta}</p>
+        <p class="mt-3"><a href="#precios-area" class="font-semibold text-primary underline">Ver la tabla de precios</a></p>
+      </section>
+    )
+  }
+
+  {
     bySubcategory.map(({ sub, courses: subCourses }) => (
       <section class="container-site scroll-mt-24 py-10" id={sub.slug}>
         <h2 class="text-2xl font-bold">{sub.name}</h2>
@@ -82,6 +95,38 @@ const {country, category, base, catName, courses, bySubcategory, uncategorized, 
             <CourseCard {course} {country} />
           ))}
         </div>
+      </section>
+    )
+  }
+
+  {
+    respuesta && (
+      <section class="container-site scroll-mt-24 py-10" id="precios-area">
+        <h2 class="text-2xl font-bold">{respuesta.tituloTabla}</h2>
+        <table class="mt-5 w-full border-collapse text-left" data-tabla-categoria>
+          <thead>
+            <tr class="border-b text-sm text-body">
+              <th scope="col" class="py-3 pr-4">Curso</th>
+              <th scope="col" class="hidden py-3 pr-4 sm:table-cell">Nivel</th>
+              <th scope="col" class="py-3 text-right">Precio hoy</th>
+            </tr>
+          </thead>
+          <tbody>
+            {respuesta.filas.map((f) => (
+              <tr class="border-b align-top" data-curso={f.id}>
+                <th scope="row" class="py-4 pr-4 font-normal">
+                  <a href={f.href} class="font-semibold text-primary hover:underline">{f.titulo}</a>
+                  <span class="mt-1 block text-sm text-body">{f.descripcion}</span>
+                </th>
+                <td class="hidden py-4 pr-4 sm:table-cell">{f.detalle}</td>
+                <td class="py-4 text-right">
+                  {f.precio ? <><strong class="whitespace-nowrap">{dinero(f.precio.hoy, f.precio.moneda)}</strong>{f.precio.normal !== null && <span class="block text-sm text-body">Sin cupón: {dinero(f.precio.normal, f.precio.moneda)}</span>}</> : 'Se ve en Hotmart'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {respuesta.cupones.length > 0 && <p class="mt-4 text-sm text-body">Donde ves dos precios, el de hoy ya incluye el cupón {respuesta.cupones.join(' o ')}, que se aplica al inscribirte desde Sably.</p>}
       </section>
     )
   }
