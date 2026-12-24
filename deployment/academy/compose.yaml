@@ -47,3 +47,9 @@ services:
       options:
         max-size: "5m"
         max-file: "2"
+# Subred fija: el 24-dic-2026 Docker ya no tenía rangos automáticos libres en connexis-prod.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.16.151.0/24
