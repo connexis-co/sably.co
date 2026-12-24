@@ -1,0 +1,8 @@
+# Instalar como /etc/cron.d/sably-academy (root:root, 0644). El cron de connexis-prod va en UTC.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# 09:10 UTC = 04:10 en Bogotá, 40 minutos después del respaldo de sably.co.
+10 9 * * * root nice -n 15 ionice -c3 /usr/bin/python3 /opt/stacks/sably-academy/respaldo.py >> /var/log/sably-academy-respaldo.log 2>&1
+# Vuelve a levantar el contenedor si se quedó parado y Docker no pudo (pasó con sably.co en octubre).
+# `touch /opt/stacks/sably-academy/.maintenance` lo pausa.
+*/5 * * * * root cd /opt/stacks/sably-academy && [ ! -e .maintenance ] && [ -n "$(docker compose ps -aq --status exited --status dead --status created emdash 2>/dev/null)" ] && flock -n /run/lock/sably-academy.lock docker compose up -d emdash >> /var/log/sably-academy-vigilante.log 2>&1

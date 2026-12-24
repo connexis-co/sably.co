@@ -1,0 +1,49 @@
+# sably.academy en connexis-prod: /opt/stacks/sably-academy. Aquí nunca se compila (ver DESPLIEGUE.md).
+name: sably-academy
+services:
+  emdash:
+    image: ${SABLY_IMAGE:?Falta SABLY_IMAGE en .env}
+    init: true
+    restart: unless-stopped
+    # El servidor va justo de memoria y sably.co está protegido (-900). Este sitio es el que tiene que caer primero.
+    oom_score_adj: 500
+    # Medido con la base real: ver «Memoria» en DESPLIEGUE.md. Sin swap: la del servidor está llena.
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpu_shares: 512
+    pids_limit: 256
+    ports:
+      - "127.0.0.1:4326:4321"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      SABLY_RUNTIME: node
+      SABLY_ENVIRONMENT: production
+      # Las dos llaves que abren las API públicas (promociones, contacto, valoraciones) en el dominio de este sitio.
+      SABLY_CMS_READY: "true"
+      SABLY_PRODUCTION_ACTIVATED: "true"
+      SABLY_DATA_DIR: /app/data
+      DATABASE_PATH: /app/data/emdash.db
+      SABLY_DATABASE_PATH: /app/data/sably.db
+      EMDASH_SITE_URL: https://sably.academy
+      PUBLIC_SITE_URL: https://sably.academy
+      HOST: 0.0.0.0
+      PORT: "4321"
+      TZ: America/Bogota
+      NODE_OPTIONS: --max-old-space-size=512
+    volumes:
+      - ./data:/app/data
+    # La imagen trae uno que abre un Node entero cada 30 s dentro del límite de memoria. Este solo usa bash.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4321 && printf 'GET /health/ HTTP/1.1\\r\\nHost: sably.academy\\r\\nX-Forwarded-Proto: https\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r -t 8 linea <&3 && [[ $$linea == *' 200 '* ]]"]
+      interval: 60s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    stop_grace_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
