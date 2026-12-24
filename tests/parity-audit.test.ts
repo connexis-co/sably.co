@@ -1,3 +1,4 @@
+import * as modoSitio from '../src/lib/modo-sitio';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -39,6 +40,7 @@ function sitemapModule(cms:ReturnType<typeof createContentRepository>) {
   const source=readFileSync(new URL('../src/lib/sitemap.ts',import.meta.url),'utf8');
   const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   const dependencies:Record<string,unknown>={
+    '@/lib/modo-sitio':modoSitio,
     './page-path':pagePath,
     './cms-indexability':indexability,
     './emdash-content':{getContentRepository:async()=>cms},

@@ -1,3 +1,4 @@
+import * as modoSitio from '../src/lib/modo-sitio';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -37,8 +38,8 @@ function loadModule(path:string,dependencies:Record<string,unknown>) {
 }
 const cms=createContentRepository(reader);
 const content={getContentRepository:async()=>cms};
-const cityRedirect=loadModule('../src/lib/page-loaders/city-redirect.ts',{'@/lib/emdash-content':content});
-const marketItem=loadModule('../src/lib/page-loaders/market-item.ts',{'../cms-indexability':indexability,'@/lib/emdash-content':content,'./city-redirect':cityRedirect});
+const cityRedirect=loadModule('../src/lib/page-loaders/city-redirect.ts',{'@/lib/modo-sitio':modoSitio,'@/lib/emdash-content':content});
+const marketItem=loadModule('../src/lib/page-loaders/market-item.ts',{'@/lib/modo-sitio':modoSitio,'../cms-indexability':indexability,'@/lib/emdash-content':content,'./city-redirect':cityRedirect});
 const context=(path:string,params:Record<string,string>)=>({params,url:new URL(`https://sably.co${path}`),locals:{} as App.Locals,response:{headers:new Headers()}});
 const category=(entries.categories??[]).find(c=>!(c.data as Record<string,unknown>).external_url)!.id;
 const query='?utm_source=chatgpt.com&utm_medium=referral';

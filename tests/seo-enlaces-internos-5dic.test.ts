@@ -14,8 +14,8 @@ const fuente = (ruta: string) => readFileSync(new URL(`../${ruta}`, import.meta.
 
 test('el enlace del blog a la categoría lleva el segmento /cursos/', () => {
   const blog = fuente('src/themes/sably-v2/pages/blog-article.astro');
-  assert.match(blog, /href=\{`\/\$\{country\.code\}\/cursos\/\$\{categoriaCurso\.slug\}\/`\}/);
-  assert.doesNotMatch(blog, /href=\{`\/\$\{country\.code\}\/\$\{categoriaCurso\.slug\}\/`\}/);
+  assert.match(blog, /href=\{`\$\{basePais\(country\.code\)\}\/cursos\/\$\{categoriaCurso\.slug\}\/`\}/);
+  assert.doesNotMatch(blog, /href=\{`\$\{basePais\(country\.code\)\}\/\$\{categoriaCurso\.slug\}\/`\}/);
 });
 
 test('ni la ficha ni el blog recomiendan cursos sin producto en Hotmart', () => {
