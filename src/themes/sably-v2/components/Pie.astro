@@ -8,6 +8,8 @@
  * (áreas, países, menú del pie, ecosistema y redes). En móvil las columnas
  * pasan a acordeones nativos y el contenido sigue en el HTML.
  */
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
+import { textosGlobales } from '@/lib/textos-globales';
 import Logo from '@/components/Logo.astro';
 import { relDe } from '@/lib/enlaces-propios';
 import Bandera from '@/components/v2/Bandera.astro';
@@ -40,13 +42,14 @@ const legal = nav.pie.filter(e => esLegal(e.href));
 const RED_ICONO: Record<string, string> = { instagram: 'instagram', tiktok: 'tiktok', facebook: 'facebook', youtube: 'youtube', x: 'x' };
 const compacto = variante === 'compacto';
 const { ajustes } = await temaDeLaPeticion(Astro);
+const listaPaises = new Intl.ListFormat('es', { type: 'conjunction' }).format(nav.paises.map(p => p.nombre));
 ---
 <footer class="v2-pie" data-pie={variante} data-borde={compacto ? undefined : ajustes.pieBorde}>
   <div class:list={['v2-contenedor', compacto ? 'py-10' : 'pt-14 pb-8 lg:pt-20']}>
     <div class="v2-pie-rejilla">
       <div class="flex flex-col items-start gap-5">
         <span class="[&_svg]:h-9"><Logo href={`${base}/`} inverted /></span>
-        <p class="max-w-xs text-t17 text-white/80">{settings.tagline ?? SITE.tagline}</p>
+        <p class="max-w-xs text-t17 text-white/80">{textosGlobales?.pie?.texto ?? settings.tagline ?? SITE.tagline}</p>
         <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="pie" class="v2-btn v2-btn-whatsapp" data-alto="48"><img src="/v2/logos/whatsapp.svg" alt="" width="20" height="20" />Escríbenos por WhatsApp</a>
       </div>
 
@@ -78,7 +81,7 @@ const { ajustes } = await temaDeLaPeticion(Astro);
           <ul role="list">
             {legal.map(e => <li><a href={e.href} class="v2-pie-enlace">{e.etiqueta}</a></li>)}
             {/* Reabre el aviso de consentimiento de cookies (#221): el mismo atributo que el pie clásico. */}
-            <li><button type="button" data-sably-consent-open class="v2-pie-enlace cursor-pointer text-left">Preferencias de cookies</button></li>
+            {!MODO_GLOBAL && <li><button type="button" data-sably-consent-open class="v2-pie-enlace cursor-pointer text-left">Preferencias de cookies</button></li>}
           </ul>
         </nav>
       </details>
@@ -92,14 +95,14 @@ const { ajustes } = await temaDeLaPeticion(Astro);
     </div>
 
     <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
-      <details class="relative" data-pie-pais>
+      {MODO_GLOBAL ? <p class="max-w-[640px] text-t15 text-white/80">{textosGlobales?.pie?.disponible ?? `Estudia en español desde ${listaPaises}.`}</p> : <details class="relative" data-pie-pais>
         <summary class="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-full px-4 text-t15 font-medium text-white ring-1 ring-white/30 [&::-webkit-details-marker]:hidden"><Bandera codigo={country.code} class="ring-white/20" />{country.name} · {country.currency}<Ico nombre="chevron-down" tamano={16} /></summary>
         <nav aria-label="Países" class="absolute bottom-full left-0 z-10 mb-2 w-64 rounded-c-lg bg-white p-2 text-navy-950 shadow-s3">
           <ul role="list">
-            {nav.paises.map(p => <li><a href={`/${p.code}/`} class="v2-pais-fila min-h-11 text-t15" data-geo-country={p.code} aria-current={p.code === country.code ? 'true' : undefined}><Bandera codigo={p.code} />{p.nombre}<span class="ml-auto text-t13 text-navy-500">{p.moneda}</span></a></li>)}
+            {nav.paises.map(p => <li><a href={`${basePais(p.code)}/`} class="v2-pais-fila min-h-11 text-t15" data-geo-country={p.code} aria-current={p.code === country.code ? 'true' : undefined}><Bandera codigo={p.code} />{p.nombre}<span class="ml-auto text-t13 text-navy-500">{p.moneda}</span></a></li>)}
           </ul>
         </nav>
-      </details>
+      </details>}
       <ul class="flex items-center gap-1" role="list">
         {nav.redes.map(r => (
           <li><a href={r.url} target="_blank" rel="noopener" class="v2-pie-red" aria-label={`Sably en ${r.etiqueta}`}>

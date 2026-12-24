@@ -1,0 +1,9 @@
+---
+/** Texto propio de sably.academy en markdown (src/data/academy/generales.json): los `##` salen como H2 de la página. */
+import { renderMarkdown } from '@/lib/markdown';
+interface Props { texto: string; class?: string }
+const { texto, class: clase } = Astro.props;
+// renderMarkdown baja un nivel los encabezados para colgarlos de un H2; aquí el texto es la sección entera.
+const html = renderMarkdown(texto).replace(/<(\/?)h([34])>/g, (_, cierre: string, n: string) => `<${cierre}h${Number(n) - 1}>`);
+---
+<section class:list={['v2-contenedor', clase]}><div class="v2-prosa max-w-[760px]" set:html={html}></div></section>

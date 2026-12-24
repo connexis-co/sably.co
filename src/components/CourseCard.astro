@@ -1,4 +1,5 @@
 ---
+import { basePais } from '@/lib/modo-sitio';
 import { Image as OptimizedImage } from 'astro:assets';
 import { env } from 'virtual:sably-runtime';
 import { cmsImageUrl } from '@/lib/cms-media';
@@ -27,7 +28,7 @@ const cat = (await getCategory(course.data.category))!;
 const operationalDb = (env as unknown as {SABLY_DB:D1Database}).SABLY_DB;
 const real = await readOperationalPrice(operationalDb, course.id, country, Astro.locals).catch(() => null);
 const valoracion = await readOperationalRating(operationalDb, course.id, Astro.locals).catch(() => null);
-const url = `/${country.code}/${course.id}/`;
+const url = `${basePais(country.code)}/${course.id}/`;
 ---
 
 <article

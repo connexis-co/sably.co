@@ -1,4 +1,5 @@
 ---
+import { basePais } from '@/lib/modo-sitio';
 import { Image as OptimizedImage } from 'astro:assets';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { ogDeCms, ogEstatica } from '@/lib/og';
@@ -41,7 +42,7 @@ const {post, country, toc, related, minutes, title, schemas, articleSchema, arti
     <div class="absolute inset-0 bg-primary/80" aria-hidden="true"></div>
     <div class="container-site relative max-w-3xl">
       <nav aria-label="Breadcrumb" class="text-sm text-white/60">
-        <a href={`/${country.code}/`} class="hover:text-white">Inicio</a> <span aria-hidden="true">›</span>
+        <a href={`${basePais(country.code)}/`} class="hover:text-white">Inicio</a> <span aria-hidden="true">›</span>
         <a href="/blog/" class="hover:text-white">Blog</a>
       </nav>
       <p class="mt-5 text-xs font-bold tracking-wide text-accent-on-dark uppercase">{post.data.category ?? 'Guía'}</p>
@@ -106,7 +107,7 @@ const {post, country, toc, related, minutes, title, schemas, articleSchema, arti
           Cursos online con certificado de finalización, acceso de por vida y garantía de 7 días.
         </p>
         <a
-          href={`/${country.code}/cursos/`}
+          href={`${basePais(country.code)}/cursos/`}
           class="animate-pulse-soft mt-6 inline-block rounded-md bg-accent px-7 py-3.5 font-bold text-white transition hover:bg-accent-hover"
         >
           Explorar cursos

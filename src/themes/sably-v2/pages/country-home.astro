@@ -5,6 +5,7 @@
  * clásica (src/themes/sably-classic/pages/country-home.astro); cambia el aspecto.
  * Todo el texto y todos los enlaces de la clásica siguen en el HTML inicial.
  */
+import { LUGAR_GLOBAL, MODO_GLOBAL } from '@/lib/modo-sitio';
 import { env } from 'virtual:sably-runtime';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Preguntas from '../components/Preguntas.astro';
@@ -21,6 +22,9 @@ import Escenas, { type TextosEscenas } from '../components/portada/Escenas.astro
 import Beneficios from '../components/portada/Beneficios.astro';
 import Videos from '../components/portada/Videos.astro';
 import Guias from '../components/portada/Guias.astro';
+import PaisesGlobal from '../components/PaisesGlobal.astro';
+import BloquesGlobal from '../components/BloquesGlobal.astro';
+import { textosGlobales } from '@/lib/textos-globales';
 import Cierre from '../components/portada/Cierre.astro';
 import { temaDeLaPeticion } from '@/lib/ajustes-tema';
 import { inventarioMosaico, mejorValorados, ordenarPorVisitas, repartirEnCeldas } from '../portada';
@@ -46,9 +50,15 @@ const { country, CATEGORIES, base, featured, posts, videos, title, description, 
 
 const db = (env as unknown as { SABLY_DB: D1Database }).SABLY_DB;
 const moneda = await monedasCobradas(allCourses.map(c => c.id), country, Astro.locals);
-const editorial = await getHomeEditorial({ name: country.name, currency: moneda });
+/* Modo global: los textos del CMS que nombran país y moneda valen para todas las visitas. */
+const mercado = MODO_GLOBAL ? { name: LUGAR_GLOBAL, currency: 'tu moneda' } : { name: country.name, currency: moneda };
+const editorial = await getHomeEditorial(mercado);
 const copy = Object.fromEntries(Object.entries(editorial).map(([key, value]) => [key, value.fields])) as { [K in keyof typeof editorial]: typeof editorial[K]['fields'] };
-const faqs = editorial.faq.groups.map(group => ({ q: group.title, a: group.body }));
+const faqs = MODO_GLOBAL ? Astro.props.faqs : editorial.faq.groups.map(group => ({ q: group.title, a: group.body }));
+const propia = textosGlobales?.portada;
+if (propia?.h1) Object.assign(copy.hero, { eyebrow: 'Sably', title: propia.h1, accent: '' });
+if (propia?.subtitulo) copy.hero.description = propia.subtitulo;
+if (MODO_GLOBAL) copy.courses.description = 'Precios de hoy en tu moneda o en dólares.';
 /* Los beneficios del CMS empiezan por un emoji («🎓 Título»): V2 no pinta emojis de interfaz, se queda el texto. */
 const benefits = editorial.benefits.groups.map(group => { const [, ...t] = group.title.split(' '); return { title: t.join(' ') || group.title, text: group.body }; });
 const [nav, promo, cifras, valoraciones, { ajustes }, seccionEscenas] = await Promise.all([
@@ -57,7 +67,7 @@ const [nav, promo, cifras, valoraciones, { ajustes }, seccionEscenas] = await Pr
   cifrasPortada(Astro.locals),
   readOperationalRatings(db, Astro.locals).catch(() => ({} as Awaited<ReturnType<typeof readOperationalRatings>>)),
   temaDeLaPeticion(Astro),
-  getHomeSectionOptional('escenas', { name: country.name, currency: moneda }),
+  getHomeSectionOptional('escenas', mercado),
 ]);
 /* Textos del scroll narrativo desde Secciones → sably-home-escenas; sin sección, los de fábrica del componente. */
 const textosEscenas: TextosEscenas | null = seccionEscenas && {
@@ -99,7 +109,7 @@ const extraBusqueda = [
 /* Áreas: las seis primeras con foto grande y el resto como enlaces. */
 const conFoto = nav.areas.slice(0, 6);
 const resto = nav.areas.slice(6);
-const externas = CATEGORIES.filter(c => c.externalUrl);
+const externas = CATEGORIES.filter(c => c.externalUrl && !MODO_GLOBAL);
 /* Oficio destacado: tres cursos destacados con nota publicada en Hotmart, cada uno con la foto de su área,
    sin repetir las tres que el mosaico enseña al cargar ni las de «Cómo funciona» y «Por qué Sably». */
 const EN_HEROE = new Set<NombreFoto>([...celdas.map(c => c[0]!.foto), 'foto-portada-practica-vertical-1', 'foto-portada-aprende-vertical-1', 'foto-estudiar-celular-2']);
@@ -134,10 +144,10 @@ const narradas = portada.guiasVariante === 'tarjetas' ? await duracionesNarradas
     : bloque === 'como-funciona' ? <ComoFunciona animado={portada.comoFuncionaAnimado} />
     : bloque === 'valorados' ? <Valorados cursos={valorados} {country} {precios} minimo={portada.valoradosMinimo} leidas={cifras.leidas} columnas={ajustes.columnasTarjetas} />
     : bloque === 'beneficios' ? <Beneficios copy={copy['benefits-heading']} {benefits} modo={portada.beneficiosModo} {cifras} />
-    : bloque === 'videos' ? <Videos {videos} />
+    : bloque === 'videos' ? (MODO_GLOBAL ? <BloquesGlobal class="pt-24 lg:pt-28" /> : <Videos {videos} />)
     : bloque === 'guias' ? <Guias copy={copy.blog} {guiasDestacadas} {masGuias} variante={portada.guiasVariante} {narradas} />
     : bloque === 'preguntas' ? <Preguntas antetitulo={copy['faq-heading'].eyebrow} titulo={copy['faq-heading'].title} {faqs} whatsapp={nav.whatsapp} class="pt-24 lg:pt-32" />
-    : bloque === 'cierre' ? <Cierre {base} totalCursos={nav.totalCursos} />
+    : bloque === 'cierre' ? <>{MODO_GLOBAL && <PaisesGlobal class="pt-24 lg:pt-32" />}<Cierre {base} totalCursos={nav.totalCursos} /></>
     : null
   ))}
   </div>

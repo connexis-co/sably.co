@@ -1,4 +1,5 @@
 ---
+import { basePais } from '@/lib/modo-sitio';
 import { getCategories, getCountries } from '@/lib/emdash-content';
 import { relDe } from '@/lib/enlaces-propios';
 import { getMenu } from 'emdash';
@@ -13,7 +14,7 @@ interface Props {
   country: Country;
 }
 const { country } = Astro.props;
-const base = `/${country.code}`;
+const base = basePais(country.code);
 const year = new Date().getFullYear();
 
 const [CATEGORIES, COUNTRIES, settings, footer, social, ecosystem] = await Promise.all([
@@ -112,7 +113,7 @@ const ECOSYSTEM = (ecosystem?.items ?? []).flatMap(item=>{
           {
             COUNTRIES.map((c) => (
               <li>
-                <a href={`/${c.code}/`} class="text-sm text-white/70 transition hover:text-white">
+                <a href={`${basePais(c.code)}/`} class="text-sm text-white/70 transition hover:text-white">
                   <span aria-hidden="true">{c.flag}</span> {c.name}
                 </a>
               </li>

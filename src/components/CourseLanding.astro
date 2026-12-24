@@ -229,7 +229,7 @@ const avisame = ventaPausada ? 'Avísame cuando vuelva' : 'Avísame cuando abra'
       </section>
 
       <!-- Programa -->
-      <section aria-labelledby="program-title">
+      {course.data.modules.length > 0 && <section aria-labelledby="program-title">
         <h2 id="program-title" class="text-2xl font-bold">{`Temario ${deNombre}`}</h2>
         <div class="mt-5 divide-y divide-surface-200 rounded-lg border border-surface-200">
           {/* Un solo grupo: el creador no publica módulos; los puntos van en una lista, sin «Módulo 1». */}
@@ -261,7 +261,7 @@ const avisame = ventaPausada ? 'Avísame cuando vuelva' : 'Avísame cuando abra'
             ))
           }
         </div>
-      </section>
+      </section>}
 
       {/* Certificado: una línea de texto. Aquí había una sección entera con la
           imagen /certificado-sably.jpg, un «diploma» generado («Nivel Avanzado ·

@@ -12,6 +12,10 @@
  * normal. Los atributos data-* de la <section> los lee `npm run precio:test` y
  * la analítica: no se renombran.
  */
+import { FORMATO_LECTURA, sinVideo } from '@/lib/formato-curso';
+import SelectorMoneda from './SelectorMoneda.astro';
+import { NOTA_MONEDA_LOCAL, paisDelComprador } from '@/lib/pais-visita';
+import { MODO_GLOBAL, rutaVisible } from '@/lib/modo-sitio';
 import Icono from '@/components/v2/Icono.astro';
 import Estrellas from '@/components/v2/Estrellas.astro';
 import Boton from '@/components/v2/Boton.astro';
@@ -62,6 +66,8 @@ const conPrecio = Boolean(quote || real);
 const estado = offer ? 'campana' : conPrecio ? 'normal' : 'sin-precio';
 const reducido = offer && quote?.reduced ? quote.reduced : null;
 const descuento = reducido ? baseAmount - reducido : null;
+/** Modo global: quien compra desde fuera de los ocho países ve dólares, pero no está en Estados Unidos. */
+const fueraDeLista = paisDelComprador(Astro.locals, country.code) !== country.code;
 const discounted = new URL(localCheckout.href);
 if (offer) discounted.searchParams.set('offDiscount', offer.coupon);
 const enlaceInicial = offer ? discounted.href : localCheckout.href;
@@ -80,7 +86,9 @@ const despues = descuento && !promoSiguiente ? `Después vuelve a ${conMoneda(ba
 const variables = { curso: nombreEnFrase, escuela: creadoresVisibles.length ? nombresCreadores(creadoresVisibles.map(c => c.nombre)) : '' };
 const texto = (tipo: Bloque['tipo']) => { const b = bloque(tipo); return b?.textos?.texto ? rellenarPlantilla(b.textos.texto, variables) : ''; };
 const titulo = texto('titulo');
-const subtitulo = texto('subtitulo');
+const subtituloPanel = texto('subtitulo');
+/* Un curso que se entrega para leer no puede prometer vídeo, diga lo que diga el panel. */
+const subtitulo = subtituloPanel && sinVideo(course.id) && /v[ií]deo/i.test(subtituloPanel) ? `${FORMATO_LECTURA}.` : subtituloPanel;
 const reloj = bloque('promocion') && bloque('promocion')!.opciones?.reloj !== 'no';
 const whatsappBloque = bloque('whatsapp');
 const nota = bloque('calificacion') ? notaHotmart(valoracion) : null;
@@ -133,7 +141,7 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
 
   <div class="v2-caja-cuerpo px-6 pt-5 pb-6">
     {/* C10: la fila del país, de fábrica oculta (el país y la moneda siguen en «País y moneda» y en la cabecera). */}
-    {ajustes.caja.pais && <p class="flex items-center gap-2 text-t13 text-navy-700" data-bloque="pais"><Bandera codigo={country.code} />Precio para {country.name}</p>}
+    {ajustes.caja.pais && <p class="flex items-center gap-2 text-t13 text-navy-700" data-bloque="pais"><Bandera codigo={country.code} />{MODO_GLOBAL ? `Precio en ${currency}` : `Precio para ${country.name}`}</p>}
 
     {estado === 'campana' && variante === 'cuenta-clara' && descuento && (
       <dl class="mt-4 space-y-2 border-b border-navy-100 pb-4 text-t15" data-bloque="precio">
@@ -160,6 +168,7 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
       {estado === 'campana' && variante === 'cabecera-oscura' && (
         <p class="mt-1 flex flex-wrap items-center gap-2 text-t15 text-navy-500" data-savings>antes <Precio valor={baseAmount} moneda={currency} locale={loc} class="v2-tachado" codigoClass="text-t13" /><span class="rounded-c-sm bg-coral-50 px-2 py-0.5 text-t13 font-semibold text-coral-700">Ahorras {offer!.saving} %</span></p>
       )}
+      {fueraDeLista && estado !== 'sin-precio' && <p class="mt-1 text-t13 text-navy-700" data-nota-moneda>{NOTA_MONEDA_LOCAL}</p>}
     </div>
 
     {estado === 'campana' && variante === 'cuenta-clara' && reloj && offer?.end && (
@@ -231,7 +240,7 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
         </Acordeon>
       ) : p.tipo === 'calcula' ? (
         <Acordeon titulo="¿Cómo se calcula el precio?" grupo="caja" class="border-b border-navy-100" tituloClass="min-h-12 py-3 text-t15 font-medium text-navy-950">
-          <p class="pb-4 text-t13 text-navy-700">Es el total con tarjeta que muestra Hotmart para {country.name}{leida ? `, leído el ${leida}` : ''}. Hotmart lo convierte a {currency} con su propia tasa{offer ? ` y le aplica el cupón ${offer.coupon}` : ''}; el importe final lo ves antes de pagar.</p>
+          <p class="pb-4 text-t13 text-navy-700">{fueraDeLista ? 'Es el total en dólares que muestra Hotmart para Estados Unidos' : `Es el total con tarjeta que muestra Hotmart para ${country.name}`}{leida ? `, leído el ${leida}` : ''}. Hotmart lo convierte a {currency} con su propia tasa{offer ? ` y le aplica el cupón ${offer.coupon}` : ''}; el importe final lo ves antes de pagar.</p>
         </Acordeon>
       ) : p.tipo === 'garantia' ? (
         <Acordeon titulo="Garantía de 7 días" grupo="caja" class="border-b border-navy-100" tituloClass="min-h-12 py-3 text-t15 font-medium text-navy-950">
@@ -243,8 +252,8 @@ const botonCon = mejorada ? 'Inscribirme ahora' : `Inscribirme con ${offer?.savi
         </Acordeon>
       ) : null)}
       <Acordeon titulo="País y moneda" grupo="caja" class="border-b border-navy-100" tituloClass="min-h-12 py-3 text-t15 font-medium text-navy-950">
-        <p class="text-t13 text-navy-700">Ahora: {country.name} · {currency}. Cambiar a:</p>
-        <ul class="grid grid-cols-2 gap-x-3 pb-3">{marketLinks.map(m => <li><a class="inline-block py-2 text-t13 text-navy-950 underline underline-offset-4" href={m.href}>{m.label}</a></li>)}</ul>
+        <p class="text-t13 text-navy-700">Ahora: {fueraDeLista ? '' : `${country.name} · `}{currency}. Cambiar a:</p>
+        {MODO_GLOBAL ? <SelectorMoneda paises={f.COUNTRIES.map(p => ({ code: p.code, nombre: p.name, moneda: p.currency }))} actual={fueraDeLista ? '' : country.code} ruta={rutaVisible(Astro.url.pathname)} rejilla="grid grid-cols-2 gap-x-3 pb-3" class="flex w-full cursor-pointer items-center gap-2 py-2 text-left text-t13 text-navy-950" /> : <ul class="grid grid-cols-2 gap-x-3 pb-3">{marketLinks.map(m => <li><a class="inline-block py-2 text-t13 text-navy-950 underline underline-offset-4" href={m.href}>{m.label}</a></li>)}</ul>}
       </Acordeon>
     </div>
   </div>

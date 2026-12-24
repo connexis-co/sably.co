@@ -15,6 +15,8 @@
  * precio antes del botón; todos los botones dicen «Inscribirme ahora»; y abajo queda una sola barra fija. Datos,
  * enlaces de pago y eventos son los mismos (docs/equipo/2026-12-09/ficha-v2-mejorada/INFORME.md, carpeta sably.co).
  */
+import { FORMATO_LECTURA, sinVideo } from '@/lib/formato-curso';
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
 import { Image as OptimizedImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { duracionCurso, minutosRedondeados, segundosDeVideo } from '@/lib/duracion';
@@ -115,8 +117,10 @@ const indiceTexto = texto ? texto.titulos : titulosPanel;
 
 /* Duración real de vídeo (src/lib/duracion.ts); sin medición, la ficha no muestra duración. */
 const duracion = duracionCurso.larga(course.id);
+/* Curso que se entrega para leer: nada de «lecciones en vídeo» en su ficha. */
+const lectura = sinVideo(course.id);
 const datos = [
-  { icono: 'circle-play' as const, etiqueta: 'Lecciones', valor: course.data.lessonsCount ? `${course.data.lessonsCount} en vídeo` : 'En vídeo' },
+  lectura ? { icono: 'book-open' as const, etiqueta: 'Formato', valor: 'Para leer' } : { icono: 'circle-play' as const, etiqueta: 'Lecciones', valor: course.data.lessonsCount ? `${course.data.lessonsCount} en vídeo` : 'En vídeo' },
   ...(duracion ? [{ icono: 'clock' as const, etiqueta: 'Duración del vídeo', valor: duracionCurso.corta(course.id) }] : []),
   { icono: 'signal' as const, etiqueta: 'Nivel', valor: course.data.level },
   { icono: 'infinity' as const, etiqueta: 'Ritmo', valor: 'A tu ritmo' },
@@ -134,10 +138,12 @@ const fotoOficio = fotoDeCurso(course.id, '');
 /* C10a: foto de «Qué incluye»: la del oficio si existe; si no, estudiar con el celular (la otra va en «Más sobre»). */
 const fotoIncluye = fotoOficio ? srcFoto(fotoOficio) : srcFoto('foto-portada-aprende-1');
 const fotoIncluyeAlt = fotoOficio ? '' : FOTOS['foto-portada-aprende-1'].alt;
-const fotoIncluyePie = fotoOficio ? `${category.name}. Foto ilustrativa del oficio.` : 'Las lecciones se ven desde el celular o el computador. Foto ilustrativa.';
+const fotoIncluyePie = fotoOficio ? `${category.name}. Foto ilustrativa del oficio.` : lectura ? 'El material se abre en el celular o el computador. Foto ilustrativa.' : 'Las lecciones se ven desde el celular o el computador. Foto ilustrativa.';
 /* C7: temario que enfoca (panel: temarioEnfoque). Con «enfoca», `<details name>` deja un solo módulo abierto aun sin JS. */
 const modoTemario = ajustes.bloquesFicha.temario;
 /* Un solo grupo: el creador no publica módulos ni número de lecciones. Puntos en una lista, sin cifras. */
+/* Sin temario respaldado por el creador (modo global) no hay sección, ni índice, ni cifras: lo explica «Qué aprenderás». */
+const sinTemario = MODO_GLOBAL && !course.data.modules.some(m => m.lessons.length);
 const temarioEnLista = course.data.modules.length === 1;
 const temas = course.data.modules.reduce((n, m) => n + m.lessons.length, 0);
 const candidatasSobre = [...new Set([
@@ -160,8 +166,8 @@ const pestanas = [
   { id: 'estudia', etiqueta: 'Cómo se estudia' },
 ];
 const secciones = [
-  { id: 'sobre', etiqueta: 'Sobre este curso' },
-  { id: 'temario', etiqueta: 'Temario' },
+  { id: 'sobre', etiqueta: sinTemario ? 'Qué aprenderás' : 'Sobre este curso' },
+  ...(sinTemario ? [] : [{ id: 'temario', etiqueta: 'Temario' }]),
   ...(creador || (!sinProducto && nota) ? [{ id: 'creador', etiqueta: docente ? (nota ? 'Docente y opiniones' : 'Docente') : creador && nota ? 'Creador y opiniones' : creador ? 'Creador' : 'Opiniones' }] : []),
   ...(texto || content.richBody ? [{ id: 'mas', etiqueta: 'Más sobre el curso' }] : []),
   { id: 'preguntas', etiqueta: 'Preguntas' },
@@ -314,7 +320,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
             <div id="panel-estudia" class="v2-panel" role="region" aria-labelledby="titulo-estudia">
               <h3 id="titulo-estudia" class="font-display text-d28">Cómo se estudia</h3>
               <ul class="mt-6 divide-y divide-navy-100 border-y border-navy-100 text-t17 text-navy-950">
-                <li class="flex gap-4 py-4"><Icono nombre="circle-play" class="mt-1 flex-none text-navy-500" />{course.data.lessonsCount ? `${course.data.lessonsCount} lecciones` : 'Lecciones'} en vídeo{duracion ? ` (${duracion} en total)` : ''}, que ves a tu ritmo desde el celular o el computador.</li>
+                {lectura ? <li class="flex gap-4 py-4"><Icono nombre="book-open" class="mt-1 flex-none text-navy-500" />{FORMATO_LECTURA}, en el celular o el computador.</li> : <li class="flex gap-4 py-4"><Icono nombre="circle-play" class="mt-1 flex-none text-navy-500" />{course.data.lessonsCount ? `${course.data.lessonsCount} lecciones` : 'Lecciones'} en vídeo{duracion ? ` (${duracion} en total)` : ''}, que ves a tu ritmo desde el celular o el computador.</li>}
                 {!sinProducto && <li class="flex gap-4 py-4"><Icono nombre="infinity" class="mt-1 flex-none text-navy-500" />Acceso de por vida, 24/7.</li>}
                 {!sinProducto && <li class="flex gap-4 py-4" data-constancia><Icono nombre="award" class="mt-1 flex-none text-navy-500" /><span><strong class="font-semibold">Certificado.</strong> Al completar el 100 % de las lecciones, Hotmart emite un certificado digital de finalización con tu nombre y el del curso.</span></li>}
               </ul>
@@ -345,18 +351,18 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
     </section>
 
     {ajustes.bloquesFicha.queIncluye && (
-      <QueIncluye lecciones={course.data.lessonsCount ?? 0} minutos={minutosRedondeados(segundosDeVideo(course.id))} modulos={temarioEnLista ? [] : course.data.modules}
+      <QueIncluye {lectura} lecciones={course.data.lessonsCount ?? 0} minutos={minutosRedondeados(segundosDeVideo(course.id))} modulos={temarioEnLista || sinTemario ? [] : course.data.modules}
         foto={fotoIncluye} fotoAlt={fotoIncluyeAlt} fotoPie={fotoIncluyePie} {cascada} {aparece} />
     )}
 
     <!-- Temario: el primer módulo abierto; todas las lecciones en el HTML. C7: abrir un módulo lo encuadra bajo la
          cabecera y la navegación (y con «enfoca», cierra el anterior: `<details name>`). -->
-    <section id="temario" class="scroll-mt-36" aria-labelledby="titulo-temario" data-aparece={aparece}>
+    {!sinTemario && <section id="temario" class="scroll-mt-36" aria-labelledby="titulo-temario" data-aparece={aparece}>
       <div class="v2-contenedor py-16 lg:py-24">
         <div class="max-w-[880px]">
           <div class="flex flex-wrap items-end justify-between gap-3 border-b border-navy-100 pb-6">
             <h2 id="titulo-temario" class="font-display text-d28 lg:text-d40">{`Temario ${deNombre}`}</h2>
-            {(!temarioEnLista || duracion) && <p class="v2-num text-t15 text-navy-700">{[!temarioEnLista && `${course.data.modules.length} módulos`, !temarioEnLista && (course.data.lessonsCount ? `${course.data.lessonsCount} lecciones` : `${temas} temas`), duracion].filter(Boolean).join(' · ')}</p>}
+            {(!temarioEnLista || duracion) && <p class="v2-num text-t15 text-navy-700">{[!temarioEnLista && `${course.data.modules.length} módulos`, !temarioEnLista && (course.data.lessonsCount && !lectura ? `${course.data.lessonsCount} lecciones` : `${temas} temas`), duracion].filter(Boolean).join(' · ')}</p>}
           </div>
           {temarioEnLista ? (
             <ul class="divide-y divide-navy-100 border-b border-navy-100" data-temario="lista">
@@ -383,7 +389,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
           )}
         </div>
       </div>
-    </section>
+    </section>}
 
     <!-- Docente, creador y opiniones. -->
     {(creador || !sinProducto) && (
@@ -399,7 +405,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
                 <h2 id="titulo-creador" class="font-display text-d28">{c.nombre}</h2>
                 {c.bio && <p class="mt-2 line-clamp-4 max-w-[640px] text-t15 text-navy-700">{c.bio}</p>}
               </div>
-              <a href={`/${country.code}/creadores/${c.slug}/`} class="v2-btn v2-btn-secundario flex-none self-start sm:self-center" data-alto="48">Ver sus cursos en Sably</a>
+              <a href={`${basePais(country.code)}/creadores/${c.slug}/`} class="v2-btn v2-btn-secundario flex-none self-start sm:self-center" data-alto="48">Ver sus cursos en Sably</a>
             </article>
           ))}
           {/* Opiniones (ronda 2 de JP, C3): nota de Hotmart con su fuente y su fecha, y extractos reales en lista
@@ -419,7 +425,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
           <div class="hidden lg:block">
             <figure class="m-0">
               <Foto nombre={fotoMasSobre(course.id)} sizes="480px" class="aspect-[4/5] w-full rounded-c-xl object-cover" />
-              <figcaption class="mt-3 text-t13 text-navy-500">Las lecciones se ven desde el celular o el computador. Foto ilustrativa.</figcaption>
+              <figcaption class="mt-3 text-t13 text-navy-500">{lectura ? 'El material se abre en el celular o el computador.' : 'Las lecciones se ven desde el celular o el computador.'} Foto ilustrativa.</figcaption>
             </figure>
             {indiceTexto.length > 1 && (
               <nav aria-label="En este texto" class="sticky top-[calc(var(--fijo-superior)+100px)] mt-10" data-indice-texto>
@@ -458,9 +464,9 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
             <h2 id="titulo-funciona" class="font-display text-d28 lg:text-d40">Cómo funciona Sably</h2>
             <ol class="mt-8 border-t border-navy-100">
               {[
-                ['Eliges el curso', 'Cada ficha te dice quién lo dicta, qué trae el temario y cuánto cuesta en tu moneda.'],
+                ['Eliges el curso', sinTemario ? 'La ficha te dice qué vas a aprender, qué necesitas y cuánto cuesta en tu moneda.' : 'Cada ficha te dice quién lo dicta, qué trae el temario y cuánto cuesta en tu moneda.'],
                 ['Te inscribes en Hotmart', 'El pago se hace en el checkout seguro de Hotmart, con tarjeta, PayPal o los medios locales que tenga activados el curso. No tienes que crear una cuenta en Sably.'],
-                ['Estudias a tu ritmo', 'El acceso te llega por correo apenas pagas. Ves las lecciones en vídeo desde el celular o el computador, cuando puedas.'],
+                ['Estudias a tu ritmo', lectura ? 'El acceso te llega por correo apenas pagas. Lees el material en el celular o el computador, cuando puedas.' : 'El acceso te llega por correo apenas pagas. Ves las lecciones en vídeo desde el celular o el computador, cuando puedas.'],
                 ['Garantía de 7 días', 'Si el curso no cumple tus expectativas, pides el reembolso del 100 % en Hotmart dentro de los 7 días.'],
               ].map(([t, d], i) => (
                 <li class="flex gap-6 border-b border-navy-100 py-6">
@@ -511,7 +517,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
     {pillar && (
       <section class="py-10" data-cms>
         <div class="v2-contenedor">
-          <a href={`/${country.code}/${pillar.id}/`} class="group flex flex-wrap items-center gap-x-6 gap-y-2 rounded-c-lg bg-navy-50 p-6 hover:shadow-s2">
+          <a href={`${basePais(country.code)}/${pillar.id}/`} class="group flex flex-wrap items-center gap-x-6 gap-y-2 rounded-c-lg bg-navy-50 p-6 hover:shadow-s2">
             <span class="min-w-0 flex-1">
               <span class="block text-t13 font-semibold text-coral-700">¿Prefieres empezar por lo general?</span>
               <span class="mt-1 block font-display text-t20 font-semibold text-navy-950">{pillar.data.title}</span>
@@ -529,9 +535,9 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="titulo-relacionados" class="font-display text-d28 lg:text-d40">Cursos relacionados</h2>
-              <p class="mt-3 text-t15 text-navy-700">Otros oficios de {category.name} que se estudian igual: en vídeo y a tu ritmo.</p>
+              <p class="mt-3 text-t15 text-navy-700">Otros oficios de {category.name} {lectura ? 'que se estudian en vídeo, a tu ritmo.' : 'que se estudian igual: en vídeo y a tu ritmo.'}</p>
             </div>
-            <a href={`/${country.code}/cursos/${category.slug}/`} class="v2-enlace">Ver los cursos de {category.name} <Icono nombre="arrow-right" tamano={16} class="v2-flecha" /></a>
+            <a href={`${basePais(country.code)}/cursos/${category.slug}/`} class="v2-enlace">Ver los cursos de {category.name} <Icono nombre="arrow-right" tamano={16} class="v2-flecha" /></a>
           </div>
           {relacionadosConPrecio
             ? <div class={`mt-8 grid gap-6 sm:grid-cols-2 ${rejilla.columnas}`} data-filas-completas={rejilla.filasCompletas}>{related.map(c => <TarjetaCurso course={c} {country} precio={tarjetas.precios.get(c.id) ?? null} />)}</div>
@@ -575,7 +581,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
 
     {/* Sin precio leído en Hotmart (#258) la barra sigue: secciones y botón de pago, sin cifra. */}
     {!sinCompra && (
-      <BarraFija secciones={secciones} precio={conPrecio ? precio(precioHoy) : null} moneda={currency} nota={offer ? `con cupón ${offer.coupon}` : 'precio para ' + country.name}
+      <BarraFija secciones={secciones} precio={conPrecio ? precio(precioHoy) : null} moneda={currency} nota={offer ? `con cupón ${offer.coupon}` : MODO_GLOBAL ? 'precio de hoy' : 'precio para ' + country.name}
         href={enlacePago} boton="Inscribirme" whatsapp={whatsapp} curso={course.data.title}
         precioNormal={offer && conPrecio && baseAmount !== precioHoy ? precio(baseAmount) : null} tachado={ajustes.caja.precioNormal === 'tachado'}
         imagen={portada}

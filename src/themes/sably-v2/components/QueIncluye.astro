@@ -12,10 +12,11 @@
  */
 import Icono from '@/components/v2/Icono.astro';
 interface Props {
+  /** El curso se entrega para leer, sin lecciones en vídeo (src/lib/formato-curso.ts). */ lectura?: boolean;
   lecciones: number; /** Minutos reales de vídeo, ya redondeados (src/lib/duracion.ts); `null` sin medición. */ minutos: number | null; modulos: { title: string }[]; foto: string; fotoAlt: string; fotoPie: string;
   cascada?: boolean; aparece?: string;
 }
-const { lecciones, minutos, modulos, foto, fotoAlt, fotoPie, cascada = false, aparece } = Astro.props;
+const { lecciones, minutos, modulos, foto, fotoAlt, fotoPie, cascada = false, aparece, lectura = false } = Astro.props;
 const n = modulos.length;
 ---
 <section id="incluye" class="scroll-mt-36" aria-labelledby="titulo-incluye" data-aparece={aparece} data-que-incluye>
@@ -27,19 +28,25 @@ const n = modulos.length;
     </figure>
     <div class="v2-incluye-cuerpo min-w-0">
       <dl class="v2-incluye">
-        {lecciones > 0 && (
+        {lectura && (
+          <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
+            <dt><span class="v2-incluye-cifra"><Icono nombre="book-open" tamano={32} /></span><span class="v2-incluye-hecho">Material para leer</span></dt>
+            <dd>Lo abres en el celular o el computador, a tu ritmo.</dd>
+          </div>
+        )}
+        {!lectura && lecciones > 0 && (
           <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
             <dt><span class="v2-incluye-cifra v2-num">{lecciones}</span><span class="v2-incluye-hecho">Lecciones en vídeo</span></dt>
             <dd>Las ves desde el celular o el computador, a tu ritmo.</dd>
           </div>
         )}
-        {lecciones === 0 && (
+        {!lectura && lecciones === 0 && (
           <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
             <dt><span class="v2-incluye-cifra"><Icono nombre="circle-play" tamano={32} /></span><span class="v2-incluye-hecho">Lecciones en vídeo</span></dt>
             <dd>Las ves desde el celular o el computador, a tu ritmo.</dd>
           </div>
         )}
-        {lecciones === 0 && !minutos && (
+        {(lectura || lecciones === 0) && !minutos && (
           <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
             <dt><span class="v2-incluye-cifra"><Icono nombre="clock" tamano={32} /></span><span class="v2-incluye-hecho">Sin horarios</span></dt>
             <dd>No hay fecha de inicio: avanzas cuando puedes.</dd>

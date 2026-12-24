@@ -9,6 +9,8 @@
  * - Precios: los del almacén de cotizaciones (preciosDeTarjetas), los mismos de la ficha. Nada inventado.
  * Sin curso relacionado, lleva a los cursos. Sin «acceso de por vida» ni «garantía» (pendiente de JP, punto A4).
  */
+import { FORMATO_LECTURA, sinVideo } from '@/lib/formato-curso';
+import { basePais } from '@/lib/modo-sitio';
 import type { Course } from '@/lib/emdash-content';
 import type { Country } from '@/lib/countries';
 import type { PrecioTarjeta } from '@/lib/precio-tarjeta';
@@ -39,7 +41,7 @@ const titulo = varios ? 'Empieza con uno de los cursos de esta guía' : principa
   <div class="v2-lf-texto-col">
     <p class="v2-lf-ante">Siguiente paso</p>
     <h2 id="siguiente-paso" class="mt-3">{titulo}</h2>
-    <p class="v2-lf-texto mt-3">{principal && !varios ? (cubre || 'Lecciones en vídeo, a tu ritmo.') : varios ? 'Cursos en vídeo para aprender a tu ritmo. Pagas en tu moneda.' : 'Cursos en vídeo para aprender a tu ritmo, con certificado de finalización. Pagas en tu moneda.'}</p>
+    <p class="v2-lf-texto mt-3">{principal && !varios ? (cubre || (sinVideo(principal.course.id) ? `${FORMATO_LECTURA}.` : 'Lecciones en vídeo, a tu ritmo.')) : varios ? 'Cursos en vídeo para aprender a tu ritmo. Pagas en tu moneda.' : 'Cursos en vídeo para aprender a tu ritmo, con certificado de finalización. Pagas en tu moneda.'}</p>
     {comunes.length > 0 && <p class="v2-lf-comunes mt-3">{cursos.length === 2 ? 'Los dos incluyen' : 'Todos incluyen'} {comunes.join(' y ')}.</p>}
     {campana && p && (
       <div class="v2-lf-campana" data-promo-v2="llamada" data-promo-ssr={campana.ssr}>
@@ -59,7 +61,7 @@ const titulo = varios ? 'Empieza con uno de los cursos de esta guía' : principa
         )}
       </div>
     )}
-    <a href={`/${country.code}/cursos/`} class:list={principal ? 'v2-lf-todos mt-6' : 'v2-btn v2-btn-principal mt-6'} data-alto={principal ? undefined : '52'}>{principal ? 'Ver todos los cursos' : 'Ver los cursos'} <Ico nombre="arrow-right" tamano={principal ? 16 : 18} class={principal ? undefined : 'v2-flecha'} /></a>
+    <a href={`${basePais(country.code)}/cursos/`} class:list={principal ? 'v2-lf-todos mt-6' : 'v2-btn v2-btn-principal mt-6'} data-alto={principal ? undefined : '52'}>{principal ? 'Ver todos los cursos' : 'Ver los cursos'} <Ico nombre="arrow-right" tamano={principal ? 16 : 18} class={principal ? undefined : 'v2-flecha'} /></a>
   </div>
   {principal && !varios && <div class="v2-lf-tarjeta"><TarjetaCurso course={principal.course} {country} precio={principal.precio} /></div>}
   {varios && (

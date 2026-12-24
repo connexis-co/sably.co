@@ -6,13 +6,17 @@
  * `esWebPropia` solo acepta URL absolutas que se dejan analizar y cuyo dominio está en la lista: el `href`
  * no necesita más saneado.
  */
+import { MODO_GLOBAL, enlaceDelSitio } from '@/lib/modo-sitio';
 import { Link } from 'emdash/ui';
 import { esWebPropia } from '@/lib/enlaces-propios';
 interface Props { node: { markDef: { _type: 'link'; _key: string; href: string; blank?: boolean } } }
-const { node } = Astro.props;
+const { node: original } = Astro.props;
+/* Modo global (sably.academy): el enlace guardado se lleva a la ruta de este sitio; si aquí no existe, queda el texto. */
+const destino = MODO_GLOBAL && original?.markDef?.href ? enlaceDelSitio(original.markDef.href) : undefined;
+const node = destino ? { ...original, markDef: { ...original.markDef, href: destino } } : original;
 const href = node?.markDef?.href;
 const blank = Boolean(node?.markDef?.blank);
 ---
-{esWebPropia(href)
+{destino === null ? <slot /> : esWebPropia(href)
   ? <a href={href} target={blank ? '_blank' : undefined} rel={blank ? 'noopener noreferrer nofollow' : 'nofollow'}><slot /></a>
   : <Link node={node}><slot /></Link>}

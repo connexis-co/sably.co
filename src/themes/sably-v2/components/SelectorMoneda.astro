@@ -1,0 +1,26 @@
+---
+/**
+ * Selector de moneda del modo global (sably.academy). Un formulario GET y no enlaces: la elección viaja en `?pais=xx`
+ * sobre la misma página, la recuerda una cookie (src/lib/pais-visita.ts) y ningún buscador encuentra URL por país.
+ * Funciona sin JavaScript. `conservar` lleva los parámetros que cambian la página (`promo`). `actual` va vacío
+ * si la visita viene de otro país y ve dólares: ninguno de la lista es el suyo.
+ */
+import Bandera from '@/components/v2/Bandera.astro';
+import Ico from './Ico.astro';
+import { PARAMETRO_PAIS } from '@/lib/pais-visita';
+interface Props { paises: { code: string; nombre: string; moneda: string }[]; actual: string; ruta: string; class?: string; rejilla?: string; conservar?: [string, string][] }
+const { paises: sinOrden, actual, ruta, class: clase, rejilla, conservar = [] } = Astro.props;
+const paises = [...sinOrden].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+// En la página de error la ruta pedida no existe: el cambio lleva a la portada.
+const destino = /^\/404\/?$/.test(ruta) ? '/' : ruta;
+---
+<form method="get" action={destino} data-selector-moneda>
+  {conservar.map(([nombre, valor]) => <input type="hidden" name={nombre} value={valor} />)}
+  <ul role="list" class={rejilla}>
+    {paises.map(p => (
+      <li><button type="submit" name={PARAMETRO_PAIS} value={p.code} class={clase} aria-current={p.code === actual ? 'true' : undefined}>
+        <Bandera codigo={p.code} />{p.nombre}<span class="ml-auto text-t13 font-medium text-navy-500">{p.moneda}</span>{p.code === actual && <Ico nombre="check" tamano={18} class="text-coral-600" />}
+      </button></li>
+    ))}
+  </ul>
+</form>

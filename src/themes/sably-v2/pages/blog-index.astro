@@ -7,6 +7,8 @@
  * página ?pagina=N (canónica propia). Con JS (portada.ts, ~1,5 KB) el filtro y «Ver más» cambian sin recargar,
  * con View Transition. Las opciones salen de «Ajustes del sitio → Blog».
  */
+import { textosGlobales } from '@/lib/textos-globales';
+import { basePais } from '@/lib/modo-sitio';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Migas from '@/components/v2/Migas.astro';
 import HuecoPublicidad from '@/components/publicidad/HuecoPublicidad.astro';
@@ -77,8 +79,8 @@ const esquemas = schemas.map(s => s['@type'] === 'Blog' && limpia && pagina > 1
   : s);
 
 /* ---------- Textos ---------- */
-const h1 = a.blogTituloPortada.slice(0, 60) || 'Guías para empezar un oficio desde cero';
-const entradilla = a.blogEntradillaPortada.slice(0, 200) || 'Guías prácticas para empezar un oficio, entender lo que cuesta y emprender en Latinoamérica.';
+const h1 = textosGlobales?.blog?.h1 ?? (a.blogTituloPortada.slice(0, 60) || 'Guías para empezar un oficio desde cero');
+const entradilla = textosGlobales?.blog?.intro ?? (a.blogEntradillaPortada.slice(0, 200) || 'Guías prácticas para empezar un oficio, entender lo que cuesta y emprender en Latinoamérica.');
 const ultima = posts[0]?.data.publishedAt;
 const nCursos = a.blogBandaCursos ? (await cms.getCourses()).length : 0;
 const minutos = (p: (typeof posts)[number]) => minutosLectura(p.richBody ? richText(p.richBody) : p.body ?? '');
@@ -88,7 +90,7 @@ const narradas = await duracionesNarradas('blog');
 const pulsos = a.blogValoracion || conComentarios ? await pulsoDeArticulos([...recientes, ...enPagina].map(p => p.id)) : new Map();
 const tarjeta = { estrellas: a.blogValoracion && a.blogTarjetaEstrellas, comentarios: conComentarios && a.blogTarjetaComentarios, variante: a.blogTarjeta, movil: a.blogTarjetaMovil, leerMas: a.blogTarjetaLeerMas, sinFoto: a.blogPortadaSinFoto, estiloEtiqueta: a.blogEtiquetaEstilo } as const;
 const filaBanda = (Math.min(enPagina.length, 6)) - 1;
-const migas = [{ name: 'Inicio', url: `/${country.code}/` }, { name: 'Blog', url: '/blog/' }];
+const migas = [{ name: 'Inicio', url: `${basePais(country.code)}/` }, { name: 'Blog', url: '/blog/' }];
 ---
 <BaseLayout title={titulo} {description} {country} pathAfterCountry="/" schemas={esquemas} pageType="blog" {canonical} {noindex} temaV2>
   <EstilosBlog parte="portada-cabeza" />
@@ -168,7 +170,7 @@ const migas = [{ name: 'Inicio', url: `/${country.code}/` }, { name: 'Blog', url
                       <div>
                         <h2 id="banda-titulo">De la guía al oficio</h2>
                         <p>{nCursos} cursos online en español, con certificado de finalización. Pagas en tu moneda.</p>
-                        <a href={`/${country.code}/cursos/`} class="v2-btn v2-btn-principal" data-alto="48">Ver los cursos <Ico nombre="arrow-right" tamano={18} class="v2-flecha" /></a>
+                        <a href={`${basePais(country.code)}/cursos/`} class="v2-btn v2-btn-principal" data-alto="48">Ver los cursos <Ico nombre="arrow-right" tamano={18} class="v2-flecha" /></a>
                       </div>
                       <Foto nombre="foto-heroe-2" sizes="(min-width: 768px) 520px, 100vw" decorativa />
                     </aside>

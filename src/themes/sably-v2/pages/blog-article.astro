@@ -8,6 +8,7 @@
  * «Ajustes del sitio → Blog» (src/plugins/sably-operations/ajustes-blog.ts); con los valores de fábrica se ve
  * como las láminas. JS propio: articulo.ts (~2 KB comprimido).
  */
+import { basePais } from '@/lib/modo-sitio';
 import { Image as OptimizedImage } from 'astro:assets';
 import { cmsImageUrl } from '@/lib/cms-media';
 import CmsRichBody from '@/components/CmsRichBody.astro';
@@ -162,7 +163,7 @@ const posiciones = posicionesCompartir(a);
 const oficio = curso ? oficioDeCurso(curso.data.title) : null;
 const guias = Number(a.blogArticulosSugeridos) > 0 ? guiasSugeridas(await cms.getBlogPosts(), post, curso?.id ?? null, SITE.url, Number(a.blogArticulosSugeridos)) : [];
 // Las mismas que el BreadcrumbList del JSON-LD (el último eslabón, recortado a una línea en CSS).
-const migas = [{ name: 'Inicio', url: `/${country.code}/` }, { name: 'Blog', url: '/blog/' }, { name: post.data.title, url: `/blog/${post.id}/` }];
+const migas = [{ name: 'Inicio', url: `${basePais(country.code)}/` }, { name: 'Blog', url: '/blog/' }, { name: post.data.title, url: `/blog/${post.id}/` }];
 const carrilCurso = curso && (a.blogCarrilDerecho === 'curso' || a.blogCarrilDerecho === 'indice-curso');
 /* Valoración y comentarios (apagados de fábrica): datos reales horneados, nunca en el JSON-LD. */
 const conComentarios = a.blogComentarios !== 'apagados';
@@ -188,7 +189,7 @@ const conCierre = a.blogValoracion || posiciones.includes('final');
       {cabecera === 'f' && video && curso && (
         <div class="v2-contenedor"><div class="v2-ba-video">
           <VideoPresentacion src={video.src} hls={video.hls} subtitulos={video.subtitulos} proveedor={video.proveedor} poster={cmsImageUrl(curso.coverImage) ?? portada} titulo={curso.data.title} alt={curso.data.title} courseId={curso.id} />
-          <p class="v2-ba-video-pie">Vídeo de presentación del curso <a href={`/${country.code}/${curso.id}/`}>{curso.data.title}</a></p>
+          <p class="v2-ba-video-pie">Vídeo de presentación del curso <a href={`${basePais(country.code)}/${curso.id}/`}>{curso.data.title}</a></p>
         </div></div>
       )}
       <div class:list={[conBanda && 'v2-ba-banda']}><div class:list={['v2-contenedor', dosColumnas && 'v2-ba-cuadro']}>
@@ -281,7 +282,7 @@ const conCierre = a.blogValoracion || posiciones.includes('final');
       {sugeridos.length > 0 && (
         <section aria-labelledby="cursos-sugeridos">
           <div class="v2-ba-seccion-titulo"><h2 id="cursos-sugeridos">{categoriaCurso ? `Cursos de ${categoriaCurso.name.toLowerCase()}` : 'Cursos relacionados'}</h2>
-            {categoriaCurso && <a href={`/${country.code}/cursos/${categoriaCurso.slug}/`} class="v2-enlace text-t15 font-semibold text-coral-700">Ver los cursos de {categoriaCurso.name.toLowerCase()} <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>}</div>
+            {categoriaCurso && <a href={`${basePais(country.code)}/cursos/${categoriaCurso.slug}/`} class="v2-enlace text-t15 font-semibold text-coral-700">Ver los cursos de {categoriaCurso.name.toLowerCase()} <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>}</div>
           <ul class="v2-ba-cursos-carril" role="list" style={`--n:${sugeridos.length}`}>{sugeridos.map(c => <li><TarjetaCurso course={c} {country} precio={precios.get(c.id) ?? null} /></li>)}</ul>
         </section>
       )}

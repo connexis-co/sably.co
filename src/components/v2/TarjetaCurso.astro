@@ -16,6 +16,7 @@
  * de 112 px a la izquierda, sin placa ni descripción y sin marco (el separador
  * lo pone la lista).
  */
+import { basePais } from '@/lib/modo-sitio';
 import { Image as OptimizedImage } from 'astro:assets';
 import { env } from 'virtual:sably-runtime';
 import { cmsImageUrl } from '@/lib/cms-media';
@@ -36,7 +37,7 @@ const { course, country, precio, eager = false, filaEnMovil = false } = Astro.pr
 const cat = (await getCategory(course.data.category))!;
 const operationalDb = (env as unknown as { SABLY_DB: D1Database }).SABLY_DB;
 const valoracion = await readOperationalRating(operationalDb, course.id, Astro.locals).catch(() => null);
-const url = `/${country.code}/${course.id}/`;
+const url = `${basePais(country.code)}/${course.id}/`;
 const nota = notaHotmart(valoracion);
 const resumen = resumenTarjeta(course.data.shortDescription);
 /* Para las tarjetas más estrechas (cuatro columnas a 1024–1279 en la portada): dos líneas de ~18 a 24 caracteres (contenido de 178 a 250 px). */

@@ -1,0 +1,17 @@
+---
+/** Bloques de texto propios de la portada de sably.academy (`portada.bloques` de generales.json). */
+import { textosGlobales } from '@/lib/textos-globales';
+interface Props { class?: string }
+const { class: clase } = Astro.props;
+const bloques = textosGlobales?.portada?.bloques ?? [];
+---
+{bloques.length > 0 && (
+  <section class:list={['v2-contenedor grid gap-x-14 gap-y-10 md:grid-cols-2', clase]} aria-label="Cómo elegir y estudiar" data-bloques-global>
+    {bloques.map(b => (
+      <div>
+        <h2 class="font-display text-d28">{b.titulo}</h2>
+        {b.texto && <p class="mt-3 text-t17 text-navy-700">{b.texto}</p>}
+      </div>
+    ))}
+  </section>
+)}

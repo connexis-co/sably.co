@@ -9,12 +9,14 @@
  * demás áreas. Tras la cabecera va la respuesta directa del área y, antes de las
  * preguntas, la tabla de precios (src/lib/respuesta-categoria.ts).
  */
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { duracionCurso } from '@/lib/duracion';
 import Migas from '@/components/v2/Migas.astro';
 import Ico from '../components/Ico.astro';
 import Foto from '../components/Foto.astro';
 import RejillaCursos from '../components/RejillaCursos.astro';
+import ProsaGlobal from '../components/ProsaGlobal.astro';
 import Preguntas from '../components/Preguntas.astro';
 import TablaCategoria from '@/components/v2/TablaCategoria.astro';
 import { plazoMasCorto } from '@/lib/precio-hoy';
@@ -34,7 +36,7 @@ import { readOperationalRatings } from '@/plugins/sably-operations/public';
 import type { load } from '@/lib/page-loaders/country-category';
 import '../estilos.css';
 type Props = Exclude<Awaited<ReturnType<typeof load>>, Response>;
-const { country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas, respuesta, freshUntil } = Astro.props;
+const { country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas, respuesta, freshUntil, propio } = Astro.props;
 const [nav, promo, valoraciones, posts] = await Promise.all([
   datosNavegacion(country, Astro.locals),
   promoDeLaPagina(Astro, { pais: country.code }),
@@ -67,8 +69,8 @@ const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name,
     <div class="v2-contenedor grid items-end gap-8 pt-6 pb-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-14 lg:pt-8 lg:pb-0">
       <div class="lg:pb-16">
         <Migas items={migas} />
-        <h1 class="mt-6 font-display text-[34px]/[40px] tracking-[-0.01em] !text-white lg:text-d56">Cursos de {catName} online en {country.name}</h1>
-        <p class="mt-4 max-w-[600px] text-t17 text-white/80 lg:text-t20">{category.description}</p>
+        <h1 class="mt-6 font-display text-[34px]/[40px] tracking-[-0.01em] !text-white lg:text-d56">{MODO_GLOBAL ? propio?.h1 ?? `Cursos de ${catName} online en español` : `Cursos de ${catName} online en ${country.name}`}</h1>
+        <p class="mt-4 max-w-[600px] text-t17 text-white/80 lg:text-t20">{propio?.intro ?? category.description}</p>
         <p class="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-t15 font-medium">{courses.length} {courses.length === 1 ? 'curso disponible' : 'cursos disponibles'} · Certificado de finalización</p>
       </div>
       <div class="overflow-hidden rounded-c-xl lg:translate-y-12 lg:shadow-s3">
@@ -133,6 +135,8 @@ const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name,
       <div class="mt-5"><TablaCategoria datos={respuesta} locale={country.hreflang} /></div>
     </section>
   )}
+
+  {propio?.cuerpo_md && <ProsaGlobal texto={propio.cuerpo_md} class="pt-16 lg:pt-20" />}
 
   {guiasArea.length > 0 && (
     <section class="v2-contenedor pt-14" aria-labelledby="guias-area">
