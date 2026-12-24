@@ -1,5 +1,7 @@
 // @ts-check
 import { defineConfig, sessionDrivers } from 'astro/config';
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
@@ -14,8 +16,24 @@ import { brevoPlugin } from './src/plugins/sably-brevo/index.mjs';
 import { BLOQUES_ARTICULO } from './src/plugins/sably-operations/bloques-articulo.mjs';
 const target = targetConfig();
 const nodeRuntime = process.env.SABLY_RUNTIME === 'node';
+assert.ok(!target.global || nodeRuntime, 'El modo global (academy) solo se compila para Node: SABLY_RUNTIME=node');
+const dominio = new URL(target.siteUrl).hostname;
 const dataDirectory = process.env.SABLY_DATA_DIR || './data';
 const localPath = relative => fileURLToPath(new URL(relative, import.meta.url));
+
+/** public/ es el de sably.co: en el modo global el manifiesto abre en `/`, porque `/co/` no existe. */
+function archivosDelSitioGlobal() {
+  return {
+    name: 'sably-archivos-globales',
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        const ruta = new URL('site.webmanifest', dir);
+        const manifiesto = JSON.parse(await readFile(ruta, 'utf8'));
+        await writeFile(ruta, JSON.stringify({ ...manifiesto, start_url: '/', description: 'Cursos online de oficios prácticos en español. Certificado incluido.' }));
+      },
+    },
+  };
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -28,8 +46,8 @@ export default defineConfig({
   adapter: nodeRuntime ? node({ mode: 'standalone' }) : cloudflare({ imageService: 'custom', configPath: target.configPath }),
   ...(nodeRuntime ? { session: { driver: sessionDrivers.fs({ base: `${dataDirectory}/sessions` }) } } : {}),
   ...(nodeRuntime ? { security: { allowedDomains: [
-    { hostname: 'sably.co', protocol: 'https' },
-    { hostname: 'www.sably.co', protocol: 'https' },
+    { hostname: target.global ? dominio : 'sably.co', protocol: 'https' },
+    { hostname: target.global ? `www.${dominio}` : 'www.sably.co', protocol: 'https' },
   ] } } : {}),
   image: {
     service: { entrypoint: './src/lib/cms-image-service.ts' },
@@ -38,6 +56,7 @@ export default defineConfig({
   // EmDash APIs POST to slashless paths; public GET URLs are normalized in the Worker.
   trailingSlash: 'ignore',
   integrations: [
+    ...(target.global ? [archivosDelSitioGlobal()] : []),
     react(),
     mdx(),
     emdash({
@@ -75,7 +94,8 @@ export default defineConfig({
   ],
   // En Cloudflare Pages manda public/_redirects (también 301); esto queda para
   // que el HTML de reserva que genera Astro y el dev server digan lo mismo.
-  redirects: {
+  // En el modo global la portada es `/` (200): la resuelve la frontera de Node (src/lib/rutas-globales.ts).
+  redirects: target.global ? {} : {
     '/': { status: 301, destination: '/co/' },
   },
   server: {
@@ -85,6 +105,8 @@ export default defineConfig({
     port: Number(process.env.PORT) || 4321,
   },
   vite: {
+    // Constante de compilación del modo de sitio (src/lib/modo-sitio.ts). `PUBLIC_CF_IMAGENES=1` solo cuenta en academy.
+    define: { __SABLY_GLOBAL__: JSON.stringify(target.global === true) },
     plugins: [tailwindcss()],
     resolve: { alias: { 'virtual:sably-runtime': nodeRuntime ? localPath('./src/lib/node/runtime-bindings.ts') : 'cloudflare:workers' } },
     // El codificador MP3 de las narraciones viaja dentro de dist: el despliegue por capa (crane) solo lleva app/dist.

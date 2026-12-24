@@ -5,14 +5,16 @@ import { createHash } from 'node:crypto';
 export const TARGETS = {
  development: { configPath:'./wrangler.jsonc',siteUrl:'https://dev.sably.co',worker:'sably-emdash-dev' },
  production: { configPath:'./config/wrangler.production.jsonc',siteUrl:'https://sably.co',worker:'sably-emdash-production' },
+ // sably.academy: el mismo código en «modo global» (src/lib/modo-sitio.ts). Solo Node; no tiene Worker.
+ academy: { runtime:'node',siteUrl:'https://sably.academy',global:true },
 };
 export function targetConfig(target=process.env.SABLY_TARGET??'development') {
- assert.ok(Object.hasOwn(TARGETS,target),'SABLY_TARGET must be development or production');
+ assert.ok(Object.hasOwn(TARGETS,target),'SABLY_TARGET must be development, production or academy');
  return {target,...TARGETS[target]};
 }
 /** Public files Workers Static Assets serves without the Worker: compiled bundles and brand/media files. */
 export const PRODUCTION_ASSET_BYPASS=['/_astro/*','/brand/*','/covers/*','/creadores/*','/heroes/*','/favicon.ico','/favicon.svg','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/site.webmanifest'];
-export function readTarget(target) {return JSON.parse(readFileSync(targetConfig(target).configPath,'utf8'));}
+export function readTarget(target) {assert.ok(targetConfig(target).configPath,`${target} has no Cloudflare Worker`);return JSON.parse(readFileSync(targetConfig(target).configPath,'utf8'));}
 export function fingerprint(config) {return createHash('sha256').update(JSON.stringify(config)).digest('hex');}
 export function validateTarget(target,config,development=readTarget('development')) {
  const spec=targetConfig(target);assert.equal(config.name,spec.worker,'Wrong Worker target');

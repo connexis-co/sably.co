@@ -11,6 +11,7 @@
  *   --reiniciar-datos   descarta los cambios locales y vuelve a la copia base
  *   --datos-nuevos      vuelve a leer producción (solo lectura) y reinicia los datos
  *   --preparar          deja datos y compilación listos y termina, sin arrancar
+ *   --sitio academy     compila y sirve sably.academy (modo global) en vez de sably.co
  *
  * La copia base vive en ~/.cache/sably-local; cada worktree trabaja sobre su propia copia en
  * <worktree>/data (ignorada por git), así que editar el CMS local no afecta a nadie más.
@@ -24,6 +25,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { TARGETS } from './environment-config.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const CANDADO = '/tmp/sably-build.lock';
@@ -50,8 +52,15 @@ export function separarVolcado(sql) {
   }));
 }
 
+/** Qué se compila y con qué dominio se presenta la copia local. */
+export function sitioLocal(nombre = 'production') {
+  if (!['production', 'academy'].includes(nombre)) throw new Error('--sitio admite «academy» (o nada, para sably.co)');
+  const { siteUrl } = TARGETS[nombre];
+  return { target: nombre, siteUrl, host: new URL(siteUrl).hostname };
+}
+
 /** Reescribe un destino absoluto de sably.co para seguir navegando en local. */
-export const destinoLocal = (destino, puerto) => destino?.replace(/^https:\/\/(?:www\.)?sably\.co(?=\/|$)/, `http://localhost:${puerto}`);
+export const destinoLocal = (destino, puerto) => destino?.replace(/^https:\/\/(?:www\.)?sably\.(?:co|academy)(?=\/|$)/, `http://localhost:${puerto}`);
 
 async function crearBase() {
   mkdirSync(BASE_LOCAL, { recursive: true, mode: 0o700 });
@@ -124,7 +133,7 @@ export function buscarAstro(raiz) {
   }
 }
 
-function compilar(raiz, { forzar, saltar }) {
+function compilar(raiz, { forzar, saltar, sitio }) {
   const git = (...a) => execFileSync('git', ['-C', raiz, ...a], { encoding: 'utf8' }).trim();
   const revision = git('rev-parse', 'HEAD');
   const sucio = Boolean(git('status', '--porcelain', '--', 'src', 'public', 'functions', 'astro.config.mjs', 'scripts/environment-config.mjs'));
@@ -134,13 +143,13 @@ function compilar(raiz, { forzar, saltar }) {
     if (!previa) throw new Error('No hay dist/ de Node en ese worktree: quita --sin-compilar');
     return previa;
   }
-  if (previa && !forzar && !sucio && !previa.sourceDirty && previa.sourceRevision === revision && previa.runtime === 'node') return previa;
+  if (previa && !forzar && !sucio && !previa.sourceDirty && previa.sourceRevision === revision && previa.runtime === 'node' && previa.target === sitio.target) return previa;
   console.log(`Compilando ${raiz} (espera su turno en ${CANDADO})…`);
   rmSync(ficha, { force: true });
-  const env = { ...process.env, SABLY_RUNTIME: 'node', SABLY_TARGET: 'production', EMDASH_SITE_URL: 'https://sably.co', PUBLIC_SITE_URL: 'https://sably.co', PUBLIC_CDN_URL: 'https://cdn.sably.co', PUBLIC_LEADS_ENDPOINT: '/api/v1/leads' };
+  const env = { ...process.env, SABLY_RUNTIME: 'node', SABLY_TARGET: sitio.target, EMDASH_SITE_URL: sitio.siteUrl, PUBLIC_SITE_URL: sitio.siteUrl, PUBLIC_CDN_URL: 'https://cdn.sably.co', PUBLIC_LEADS_ENDPOINT: '/api/v1/leads' };
   const r = spawnSync('/usr/bin/lockf', ['-k', CANDADO, process.execPath, buscarAstro(raiz), 'build'], { cwd: raiz, env, stdio: ['ignore', 'inherit', 'inherit'] });
   if (r.status !== 0) throw new Error('La compilación falló');
-  const datos = { runtime: 'node', target: 'production', siteUrl: 'https://sably.co', sourceRevision: revision, sourceDirty: sucio };
+  const datos = { runtime: 'node', target: sitio.target, siteUrl: sitio.siteUrl, sourceRevision: revision, sourceDirty: sucio };
   writeFileSync(ficha, `${JSON.stringify(datos, null, 2)}\n`);
   return datos;
 }
@@ -153,11 +162,11 @@ export const enProduccion = (ruta) => `https://sably.co/${ruta.replace(/^\/+/, '
  * producción las fotos del CMS que no están en la copia y no deja salir a la analítica.
  * Con la cabecera `x-guardian` devuelve la respuesta tal cual, para comparar.
  */
-export function crearPuerta({ puerto, interno }) {
+export function crearPuerta({ puerto, interno, host = 'sably.co' }) {
   return http.createServer((pedido, respuesta) => {
     const literal = 'x-guardian' in pedido.headers;
-    const cabeceras = { ...pedido.headers, host: 'sably.co', 'x-forwarded-proto': 'https', 'x-forwarded-host': 'sably.co', 'cf-connecting-ip': '127.0.0.1' };
-    if (cabeceras.origin) cabeceras.origin = cabeceras.origin.replace(`http://localhost:${puerto}`, 'https://sably.co');
+    const cabeceras = { ...pedido.headers, host, 'x-forwarded-proto': 'https', 'x-forwarded-host': host, 'cf-connecting-ip': '127.0.0.1' };
+    if (cabeceras.origin) cabeceras.origin = cabeceras.origin.replace(`http://localhost:${puerto}`, `https://${host}`);
     delete cabeceras['x-guardian'];
     const origen = http.request({ host: '127.0.0.1', port: interno, method: pedido.method, path: pedido.url, headers: cabeceras }, (r) => {
       const imagen = pedido.method === 'GET' && /^\/(_image|_emdash\/api\/media\/file\/)/.test(pedido.url);
@@ -199,18 +208,20 @@ async function principal() {
   const raiz = resolve(valor('worktree') ?? process.cwd());
   const puerto = Number(valor('puerto') ?? 4400);
   const interno = puerto + 1000;
+  const sitio = sitioLocal(valor('sitio'));
   if (!existsSync(join(raiz, 'astro.config.mjs'))) throw new Error(`${raiz} no es un worktree de sably`);
   if (!tiene('preparar')) for (const p of [puerto, interno]) if (!await libre(p)) throw new Error(`El puerto ${p} está ocupado; usa otro --puerto`);
   if (tiene('datos-nuevos') || !BASES.every((b) => existsSync(join(BASE_LOCAL, b)))) await crearBase();
   const { leida } = await prepararDatos(raiz, tiene('datos-nuevos') || tiene('reiniciar-datos'));
-  const build = compilar(raiz, { forzar: tiene('compilar'), saltar: tiene('sin-compilar') });
+  const build = compilar(raiz, { forzar: tiene('compilar'), saltar: tiene('sin-compilar'), sitio });
+  if (build.target !== sitio.target) throw new Error(`dist/ es de «${build.target}» y se pidió «${sitio.target}»: quita --sin-compilar`);
   if (tiene('preparar')) return console.log('Datos y compilación listos.');
 
   const servidor = spawn(process.execPath, ['--import', pathToFileURL(join(AQUI, 'entorno-local/sin-red.mjs')).href, 'deployment/start.mjs'], {
     cwd: raiz, stdio: ['ignore', 'inherit', 'inherit'], detached: true,
     // Entorno mínimo a propósito: nada de las credenciales que haya en la sesión llega al servidor.
     env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'production', SABLY_RUNTIME: 'node', SABLY_ENVIRONMENT: 'production',
-      SABLY_CMS_READY: 'true', SABLY_PRODUCTION_ACTIVATED: 'true', EMDASH_SITE_URL: 'https://sably.co', HOST: '127.0.0.1', PORT: String(interno),
+      SABLY_CMS_READY: 'true', SABLY_PRODUCTION_ACTIVATED: 'true', EMDASH_SITE_URL: sitio.siteUrl, HOST: '127.0.0.1', PORT: String(interno),
       TZ: 'America/Bogota', EMDASH_ENCRYPTION_KEY: `emdash_enc_v1_${randomBytes(32).toString('base64url')}`,
       // Valores inventados: hacen que se pinte «Entrar» como en producción; entrar de verdad no funciona.
       SABLY_AUTH_SECRET: randomBytes(32).toString('hex'), SABLY_IP_SALT: randomBytes(16).toString('hex'), SABLY_GOOGLE_ID: 'entorno-local', SABLY_GOOGLE_SECRET: 'entorno-local' },
@@ -220,11 +231,11 @@ async function principal() {
   const cerrar = () => { try { process.kill(-servidor.pid, 'SIGKILL'); } catch { /* ya no estaba */ } process.exit(); };
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, cerrar);
   servidor.on('exit', (codigo) => { console.error(`El servidor local terminó (${codigo})`); process.exit(1); });
-  crearPuerta({ puerto, interno }).listen(puerto, '127.0.0.1');
+  crearPuerta({ puerto, interno, host: sitio.host }).listen(puerto, '127.0.0.1');
   for (let i = 0; i < 120; i++) {
     const r = await fetch(`http://127.0.0.1:${puerto}/health/`).catch(() => null);
     if (r?.ok) {
-      console.log(`\nLISTO http://localhost:${puerto}/co/  ·  ${raiz}\ncommit ${build.sourceRevision.slice(0, 8)}${build.sourceDirty ? ' + cambios sin guardar' : ''}  ·  datos de producción leídos ${leida}  ·  Ctrl+C para parar\n`);
+      console.log(`\nLISTO http://localhost:${puerto}/${sitio.target === 'academy' ? '' : 'co/'}  ·  ${raiz}\ncommit ${build.sourceRevision.slice(0, 8)}${build.sourceDirty ? ' + cambios sin guardar' : ''}  ·  datos de producción leídos ${leida}  ·  Ctrl+C para parar\n`);
       return;
     }
     await new Promise((ok) => setTimeout(ok, 500));
