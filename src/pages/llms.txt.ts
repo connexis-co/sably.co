@@ -1,4 +1,4 @@
-import { LUGAR_GLOBAL, MODO_GLOBAL } from '@/lib/modo-sitio';
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import type { APIRoute } from 'astro';
 import { getContentRepository } from '@/lib/emdash-content';
 import { aiCatalogCourses } from '@/lib/ai-catalog';
@@ -7,39 +7,32 @@ export const prerender = false;
 
 import { SITE } from '@/lib/site';
 import { textosDeArea } from '@/lib/textos-globales';
+import { temaDeLaPeticion } from '@/lib/ajustes-tema';
+import { indexableAtPath } from '@/lib/cms-indexability';
+import { llmsBreve, type DatosLlms } from '@/lib/llms-global';
 
-/** El de sably.academy: una dirección por curso, sin países, vídeos ni homologaciones. */
-const llmsGlobal = (total: number, areas: { slug: string; name: string; description: string }[]): string => `# Sably
-
-> Plataforma de educación online en español para aprender oficios prácticos: belleza, panadería, costura,
-> electricidad, gastronomía, idiomas y más. Reúne ${total} cursos de creadores independientes, con certificado
-> de finalización, acceso de por vida y garantía de 7 días, y guías gratuitas en el blog.
-> Para ${LUGAR_GLOBAL}. Cada curso lo dicta su creador; la inscripción y el pago se hacen en Hotmart.
-
-Cada curso tiene una sola dirección (${SITE.url}/{slug-del-curso}/) para todos los países. El precio se muestra en
-la moneda de quien visita o en dólares.
-
-## Categorías
-${areas.map((c) => `- [${c.name}](${SITE.url}/cursos/${c.slug}/): ${textosDeArea(c.slug)?.description ?? c.description}`).join('\n')}
-
-## Páginas principales
-- [Todos los cursos](${SITE.url}/cursos/)
-- [Sobre Sably](${SITE.url}/nosotros/)
-- [Blog](${SITE.url}/blog/)
-- [Mapa del sitio](${SITE.url}/sitemap/)
-
-## Optional
-- [Listado completo de cursos](${SITE.url}/llms-full.txt)
-- [Sitemap XML](${SITE.url}/sitemap-index.xml)
-`;
+/** Datos de los dos archivos de sably.academy: cursos en venta y en pausa por separado, y solo guías indexables. */
+export async function datosLlms(peticion: { url: URL; locals: App.Locals }): Promise<DatosLlms> {
+  const cms = await getContentRepository();
+  const [todos, areas, guias, { ajustes }] = await Promise.all([cms.getCourses(), cms.getCategories(), cms.getBlogPosts(), temaDeLaPeticion(peticion)]);
+  const cursos = aiCatalogCourses(todos);
+  const pausa = new Set(ajustes.ventaPausada);
+  return {
+    sitio: SITE.url,
+    cursos: cursos.filter((c) => !pausa.has(c.id)),
+    enPausa: cursos.filter((c) => pausa.has(c.id)),
+    areas: areas.filter((c) => !c.externalUrl).map((c) => ({ slug: c.slug, name: c.name, description: textosDeArea(c.slug)?.description ?? c.description })),
+    guias: guias.filter((g) => indexableAtPath(g.seo, `/blog/${g.id}/`, SITE.url)).sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()),
+  };
+}
 
 /** llms.txt — descripción del sitio para agentes/LLMs (llmstxt.org). */
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ url, locals }) => {
+  if (MODO_GLOBAL) return new Response(llmsBreve(await datosLlms({ url, locals })), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const cms = await getContentRepository();
   const [allCourses, categories, COUNTRIES] = await Promise.all([cms.getCourses(), cms.getCategories(), cms.getCountries()]);
   const courses = aiCatalogCourses(allCourses);
   const INTERNAL_CATEGORIES = categories.filter(c => !c.externalUrl);
-  if (MODO_GLOBAL) return new Response(llmsGlobal(courses.length, INTERNAL_CATEGORIES), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const body = `# Sably
 
 > Plataforma de educación online en español para aprender oficios prácticos y habilidades que la IA

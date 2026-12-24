@@ -48,6 +48,8 @@ function sitemapModule(cms:ReturnType<typeof createContentRepository>) {
     './course-videos':{COURSE_VIDEOS},
     './course-watch':{courseWatch},
     './categories':{courseCover:()=>'/image-placeholder.svg'},
+    './cms-media':{cmsImageUrl:()=>undefined},
+    './blog':{blogCover:()=>'/image-placeholder.svg'},
   };
   const exports:Record<string,any>={};
   new Function('exports','require',compiled)(exports,(name:string)=>{

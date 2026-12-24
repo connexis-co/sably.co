@@ -131,6 +131,7 @@ export function enlaceDeEsteSitio(href, { cursos, categorias, guias, paginas }) 
   let ruta = String(href ?? '').trim();
   if (HERMANOS.test(ruta)) return null;
   if (/^(mailto:|tel:|#)/.test(ruta)) return ruta;
+  if (ruta.startsWith('/_emdash/api/media/')) return ruta; // foto de la mediateca, no una página
   const propio = /^https?:\/\/(?:www\.)?sably\.(?:co|academy)(?=[/?#]|$)/i;
   if (/^https?:\/\//i.test(ruta) && !propio.test(ruta)) return ruta;
   ruta = ruta.replace(propio, '') || '/';

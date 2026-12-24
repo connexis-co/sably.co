@@ -49,7 +49,8 @@ const url = urlCreador(SITE.url, country.code, autor.slug);
 const schemas = [
   breadcrumbSchema([
     { name: 'Inicio', url: `${SITE.url}${base}/` },
-    { name: 'Creadores', url: `${SITE.url}${base}/` },
+    // No hay página «Creadores»: en el modo global la miga no se declara (en sably.co sigue como estaba).
+    ...(MODO_GLOBAL ? [] : [{ name: 'Creadores', url: `${SITE.url}${base}/` }]),
     { name: autor.nombre, url },
   ]),
   // ProfilePage: datos REALES capturados de Hotmart (nombre, bio, foto). Da

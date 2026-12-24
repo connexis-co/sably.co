@@ -1,4 +1,5 @@
-import { basePais } from '@/lib/modo-sitio';
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
+import { sinEnlacesAGuiasPendientes } from '@/lib/guias-pendientes';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { getContentRepository } from '@/lib/emdash-content';
 import { richText, prepareRichContent } from '@/lib/rich-content';
@@ -25,6 +26,10 @@ Astro.locals.sablyContent = post.contentRef;
 
 Astro.locals.sablySeo = post.seo;
 
+const guias = await cms.getBlogPosts();
+// Las guías salen una por día: hasta que se publica la de destino, su enlace se queda en texto.
+if (MODO_GLOBAL && post.richBody) post.richBody = sinEnlacesAGuiasPendientes(post.richBody, new Set(guias.map((g) => g.id)));
+
 const headings = post.richBody ? prepareRichContent(post.richBody).headings : [];
 
 const bodyText = post.richBody ? richText(post.richBody) : post.body ?? '';
@@ -33,7 +38,7 @@ const bodyText = post.richBody ? richText(post.richBody) : post.body ?? '';
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 
-const related = (await cms.getBlogPosts())
+const related = guias
   .filter((p) => p.id !== post.id)
   .sort((a, b) => Number(b.data.category === post.data.category) - Number(a.data.category === post.data.category))
   .slice(0, 3);

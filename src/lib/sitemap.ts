@@ -4,12 +4,17 @@ import { normalizePagePath, pagePathAvailable } from './page-path';
 import { getContentRepository, type CmsMeta } from './emdash-content';
 import { SITE, CDN_URL } from './site';
 import { courseWatch } from './course-watch';
+import { cmsImageUrl } from './cms-media';
+import { courseCover } from './categories';
+import { blogCover } from './blog';
 
 export interface UrlEntry {
   loc: string;
   /** ISO 8601. Señal de frescura para el re-crawl (IndexNow/Bing/Google). Es
       la fecha real del último cambio del contenido: ver fechaDe(). */
   lastmod: string;
+  /** Foto principal de la ficha o la guía, absoluta (solo en el modo global). */
+  imagen?: string;
   /** Extensión de vídeo. Solo en las páginas donde el vídeo se reproduce. */
   video?: VideoEntry;
 }
@@ -67,7 +72,7 @@ export async function pagesUrls():Promise<UrlEntry[]> {
  if(!MODO_GLOBAL&&programs.length) urls.push(u('/homologaciones/',latest(programs)));
  const watchCourses=courses.filter(course=>courseWatch(course,SITE.url,CDN_URL));
  if(watchCourses.length) urls.push(u('/videos/',latest(watchCourses)));
- urls.push(u('/sitemap/',latest([...countries,...courses,...posts,...pages,...programs])));
+ if(!MODO_GLOBAL)urls.push(u('/sitemap/',latest([...countries,...courses,...posts,...pages,...programs])));
  return urls;
 }
 export async function categoriasUrls():Promise<UrlEntry[]> {
@@ -82,6 +87,7 @@ export async function cursosUrls(countryCode:string):Promise<UrlEntry[]> {
   const path=rutaPais(countryCode,`/${course.id}/`);
   if(!indexableAtPath(courseSeo(course.seo,variant?.seo),path,SITE.url))return [];
   const entry=u(path,latest([course,...(variant?[variant]:[])]));
+  if(MODO_GLOBAL)entry.imagen=absoluta(cmsImageUrl(course.coverImage)??courseCover(course.id,course.data.category));
   return [entry];
  });
 }
@@ -94,7 +100,7 @@ export async function videosUrls():Promise<UrlEntry[]> {
 }
 export async function blogUrls():Promise<UrlEntry[]> {
  const posts=(await (await getContentRepository()).getBlogPosts()).filter(post=>preferred(post,`/blog/${post.id}/`));
- return [...(posts.length?[u('/blog/',latest(posts))]:[]),...posts.map(post=>u(`/blog/${post.id}/`,post.updatedAt))];
+ return [...(posts.length?[u('/blog/',latest(posts))]:[]),...posts.map(post=>({...u(`/blog/${post.id}/`,post.updatedAt),...(MODO_GLOBAL?{imagen:absoluta(cmsImageUrl(post.coverImage)??blogCover(post.data.category,'hero'))}:{})}))];
 }
 // Legacy discovery endpoint, excluded from the canonical sitemap index.
 // Previously advertised noindex city hubs; it now returns their consolidated targets.
@@ -107,6 +113,8 @@ export async function ciudadesNoindexUrls():Promise<UrlEntry[]> {
   ...categories.filter(category=>!category.externalUrl&&preferred(category,`${basePais(country.code)}/cursos/${category.slug}/`)).map(category=>u(`${basePais(country.code)}/cursos/${category.slug}/`,latest([country,category]))),
  ]);
 }
+
+const absoluta=(url:string):string=>new URL(url,SITE.url).href;
 
 export function renderUrlset(urls: UrlEntry[]): string {
   const body = urls
@@ -123,12 +131,13 @@ export function renderUrlset(urls: UrlEntry[]): string {
           `<video:requires_subscription>no</video:requires_subscription>` +
           `</video:video>`
         : '';
-      return `<url><loc>${xml(x.loc)}</loc>${x.lastmod ? `<lastmod>${xml(x.lastmod)}</lastmod>` : ''}${v}</url>`;
+      return `<url><loc>${xml(x.loc)}</loc>${x.lastmod ? `<lastmod>${xml(x.lastmod)}</lastmod>` : ''}${x.imagen ? `<image:image><image:loc>${xml(x.imagen)}</image:loc></image:image>` : ''}${v}</url>`;
     })
     .join('');
   return (
     `<?xml version="1.0" encoding="UTF-8"?>` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ` +
+    (urls.some((x) => x.imagen) ? `xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" ` : '') +
     `xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">${body}</urlset>`
   );
 }

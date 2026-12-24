@@ -45,6 +45,13 @@ function linkedCourses(blocks:RichBlock[]|null,siteUrl:string):Set<string> {
  return slugs;
 }
 
+/** Los cursos que enlaza la guía y, en el modo global, el que el editor eligió en «Curso relacionado». */
+function cursosDeGuia(post:BlogPost,siteUrl:string):Set<string> {
+ const slugs=linkedCourses(post.richBody,siteUrl);
+ if(MODO_GLOBAL&&post.presentacion?.cursoRelacionado)slugs.add(post.presentacion.cursoRelacionado);
+ return slugs;
+}
+
 /**
  * Reverse the editor's explicit course links; no guessed keyword/category associations.
  *
@@ -57,7 +64,7 @@ function linkedCourses(blocks:RichBlock[]|null,siteUrl:string):Set<string> {
 export function relatedGuides(posts:BlogPost[],courseSlug:string,siteUrl:string,cluster:readonly string[]=[]):BlogPost[] {
  const candidates=posts
   .filter(post=>indexableAtPath(post.seo,`/blog/${post.id}/`,siteUrl))
-  .map(post=>({post,links:linkedCourses(post.richBody,siteUrl)}))
+  .map(post=>({post,links:cursosDeGuia(post,siteUrl)}))
   .sort((a,b)=>b.post.data.publishedAt.getTime()-a.post.data.publishedAt.getTime());
  const direct=candidates.filter(c=>c.links.has(courseSlug));
  const related=candidates.filter(c=>!c.links.has(courseSlug)&&cluster.some(slug=>slug!==courseSlug&&c.links.has(slug)));
@@ -75,7 +82,7 @@ export function clusterDeCurso(course:{id:string;data:{pillar?:string|null}},cou
 
 /** Courses a post links to, in reading order (the first one is the post's related course). */
 export function cursosEnlazados(post:BlogPost,siteUrl:string):string[] {
- return [...linkedCourses(post.richBody,siteUrl)];
+ return [...cursosDeGuia(post,siteUrl)];
 }
 
 // En las guías generales, dar prioridad a prácticas concretas. Solo se muestran entradas
@@ -95,7 +102,7 @@ export function guiasSugeridas(posts:BlogPost[],post:BlogPost,courseSlug:string|
   .filter(p=>p.id!==post.id&&indexableAtPath(p.seo,`/blog/${p.id}/`,siteUrl))
   .sort((a,b)=>b.data.publishedAt.getTime()-a.data.publishedAt.getTime());
  const prioridades=lecturasPorTema[post.id]??[];
- const score=(p:BlogPost)=>prioridades.includes(p.id)?10-prioridades.indexOf(p.id):(courseSlug&&linkedCourses(p.richBody,siteUrl).has(courseSlug)?2:0)+(p.data.category===post.data.category?1:0);
+ const score=(p:BlogPost)=>prioridades.includes(p.id)?10-prioridades.indexOf(p.id):(courseSlug&&cursosDeGuia(p,siteUrl).has(courseSlug)?2:0)+(p.data.category===post.data.category?1:0);
  return candidates.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,max).map(x=>x.p);
 }
 

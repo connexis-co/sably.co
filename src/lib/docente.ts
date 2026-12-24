@@ -58,3 +58,9 @@ export function docenteReal(valor: unknown): Docente | null {
     fuente,
   };
 }
+
+/** El docente para los datos estructurados: una persona, no «Wilmer Torres y Olga Amaya» ni una empresa. */
+export function docenteUnico(valor: unknown): Docente | null {
+  const d = docenteReal(valor);
+  return d && verboImparte(d.nombre) === 'Imparte' && !/®|\b(?:academia|escuela|instituto|equipo|masterclasses)\b/i.test(d.nombre) ? d : null;
+}

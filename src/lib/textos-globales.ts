@@ -17,7 +17,7 @@ export interface TextosGlobales {
   categorias?: Record<string, TextoArea>;
   nosotros?: { title?: string; description?: string; h1?: string; cuerpo_md?: string };
   paises?: { titulo?: string; texto?: string; lista?: string[] };
-  pie?: { texto?: string; disponible?: string };
+  pie?: { texto?: string };
   /** Rótulos cortos del menú, por área (`belleza-online`…) o página (`blog`, `nosotros`, `contacto`, `cursos`). */
   menu?: Record<string, string>;
   blog?: { title?: string; description?: string; h1?: string; intro?: string };

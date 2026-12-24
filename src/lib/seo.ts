@@ -99,6 +99,8 @@ export async function organizationSchema() {
     url: `${SITE.url}/`,
     description: SITE.description,
     slogan: settings.tagline || SITE.tagline,
+    // Fecha publicada en /nosotros/.
+    ...(MODO_GLOBAL ? { foundingDate: '2021' } : {}),
     logo: {
       '@type': 'ImageObject',
       // PNG 512px: Google exige ≥112x112 y prefiere raster sobre el SVG del favicon.
@@ -131,6 +133,8 @@ export function faqSchema(faqs: FaqEntry[]) {
 }
 
 interface CourseSchemaInput {
+  /** Quien da las clases, solo con fuente (`docenteReal`). Dos personas en un mismo nombre no se declaran. */
+  docente?: { nombre: string; titulo: string } | null;
   title: string;
   description: string;
   /**
@@ -270,6 +274,7 @@ export function courseSchema(c: CourseSchemaInput) {
       courseMode: 'Online',
       ...(c.workload ? { courseWorkload: c.workload } : {}),
       location: { '@type': 'VirtualLocation', url: c.url },
+      ...(c.docente ? { instructor: { '@type': 'Person', name: c.docente.nombre, ...(c.docente.titulo ? { jobTitle: c.docente.titulo } : {}) } } : {}),
     },
     inLanguage: 'es',
     availableLanguage: ['es'],

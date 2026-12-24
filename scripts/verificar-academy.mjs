@@ -11,7 +11,7 @@
  *   --detalle             lista todos los fallos, no solo los primeros de cada regla
  *
  * 1. Recorre el sitemap: 200, un solo H1, canónica limpia, sin hreflang, sin noindex, ningún enlace con país ni a
- *    sably.co u otra web propia, ningún «en Colombia» suelto y ninguna etiqueta de medición.
+ *    sably.co u otra web propia, ningún «en Colombia» suelto y ninguna etiqueta de medición ajena al contenedor propio.
  * 2. Lo que no existe aquí da 404 (`/co/…`, vídeos, homologaciones, cuentas).
  * 3. Cada curso en los 8 países: mismo título, H1, descripción y preguntas; la moneda del Offer es la que se ve; y el
  *    enlace de compra es el de la referencia salvo `src` y `utm_source`.
@@ -61,7 +61,9 @@ export function ficha(html) {
   };
 }
 
-const MEDICION = /googletagmanager|google-analytics|gtag\(|\bGTM-[A-Z0-9]{4,}|\bfbq\(|connect\.facebook|\boaiq\(|clarity\.ms|hotjar|adsbygoogle|analytics\.tiktok|sably-consent/i;
+/** Solo se admite el contenedor propio; ni el de sably.co ni píxeles de publicidad. */
+const CONTENEDOR = 'GTM-M84T8KWZ';
+const MEDICION = /\bG-RZF4MSX5B7\b|\bGTM-(?!M84T8KWZ\b)[A-Z0-9]{4,}|\bfbq\(\s*['"]init|<script[^>]+connect\.facebook|\boaiq\(|clarity\.ms|hotjar|adsbygoogle|analytics\.tiktok/i;
 const RUTA_CON_PAIS = new RegExp(`^/(?:${PAISES.join('|')})(?:/|$)`, 'i');
 const SECCION_FUERA = /^\/(?:homologaciones|videos|ingresar|mi-cuenta|narraciones|api\/cuenta)(?:\/|$)/;
 /** Webs del mismo dueño. Los archivos de cdn.sably.co y media.sably.co sí pueden usarse. */
@@ -94,7 +96,7 @@ export function colombiaSuelta(html, ruta) {
   const suelta = (t) => /Colombia/.test(t) && !OTRO_PAIS.test(t);
   if (!libre) for (const [campo, texto] of [['title', f.titulo], ['description', f.descripcion], ['h1', f.h1.join(' ')]]) if (suelta(texto)) fijos.push(`${campo}: ${texto}`);
   const cuerpo = html.replace(/<(form|select|details)\b[^>]*(?:data-selector-moneda|name="country"|data-pie-pais)[\s\S]*?<\/\1>/gi, ' ').replace(/<select\b[\s\S]*?<\/select>/gi, ' ')
-    .replace(/<section\b[^>]*data-paises-global[\s\S]*?<\/section>/gi, ' ').replace(/<\/(?:p|li|h[1-6]|dd|dt|div|summary|button)>/gi, '. ');
+    .replace(/<ul\b[^>]*aria-labelledby="pie-paises"[\s\S]*?<\/ul>/gi, ' ').replace(/<section\b[^>]*data-paises-global[\s\S]*?<\/section>/gi, ' ').replace(/<\/(?:p|li|h[1-6]|dd|dt|div|summary|button)>/gi, '. ');
   if (!libre) for (const frase of plano(cuerpo).split(/(?<=[.!?])\s+/)) {
     if (suelta(frase.replace(/hora de Colombia/g, ''))) frases.push(frase.replace(/\.{2,}$/, '.').slice(0, 160));
   }
@@ -165,6 +167,7 @@ async function principal() {
     for (const c of fijos) falla('colombia', `${ruta} ${c}`);
     for (const c of frases) menciones.set(c, [...(menciones.get(c) ?? []), ruta]);
     const medida = html.match(MEDICION); if (medida) falla('medicion', `${ruta} ${medida[0]}`);
+    if (base.startsWith(DOMINIO) && !html.includes(CONTENEDOR)) falla('medicion', `${ruta} sin ${CONTENEDOR}`);
     const ld = jsonLd(html);
     for (const n of ld.nodos) if (n['@type'] === 'ILEGIBLE') falla('json-ld', `${ruta} ilegible`);
     if (/"https:\/\/(?:www\.)?sably\.co\//.test(JSON.stringify(ld.nodos))) falla('json-ld', `${ruta} nombra sably.co`);

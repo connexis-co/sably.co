@@ -22,6 +22,7 @@ import { enlaceDeCompra } from '@/lib/enlace-compra';
 import { isIgnoredOriginParam } from '@/lib/public-delivery';
 import type { Country, City } from '@/lib/countries';
 import { courseCover } from '@/lib/categories';
+import { docenteUnico } from '@/lib/docente';
 import { readOperationalRating } from '@/plugins/sably-operations/public';
 import { faqsHonestas } from '@/lib/faq-honestas';
 import { requisitosDeFicha } from '@/lib/requisitos';
@@ -382,6 +383,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
       comprable: !sinProducto,
       category: category.name,
       workload: duracionCurso.iso(course.id),
+      docente: MODO_GLOBAL ? docenteUnico(course.data.instructor) : null,
       teaches: MODO_GLOBAL ? learnings : course.data.learnings,
       level: course.data.level,
       // Un solo grupo: el creador no publica módulos; el temario son sus puntos.
