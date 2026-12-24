@@ -180,7 +180,11 @@ function courseData(value: unknown, context: string): { data: Course['data']; so
   });
   // Temario en un solo grupo: el creador no publica módulos ni número de lecciones. La ficha enseña los puntos en una
   // lista y ninguna cifra. En el CMS `lessons_count` es obligatorio, así que lo que traiga aquí no se usa.
-  if ((data.modules as unknown[]).length === 1) data.lessonsCount = undefined;
+  const grupos = data.modules as { lessons: string[] }[];
+  if (grupos.length === 1) data.lessonsCount = undefined;
+  // Declara más lecciones de las que lista: cifra sin respaldo. La ficha cuenta los temas que sí se ven.
+  // (Menos sí es posible: una lección en vídeo puede cubrir varios temas, como en extensiones de cabello.)
+  else if ((data.lessonsCount as number) > grupos.reduce((n, g) => n + g.lessons.length, 0)) data.lessonsCount = undefined;
   if (data.instructor !== undefined) {
     const instructor = record(data.instructor, context, 'instructor');
     for (const field of ['name', 'title', 'bio']) text(instructor[field], context, `instructor.${field}`, field !== 'name');

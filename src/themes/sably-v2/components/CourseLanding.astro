@@ -139,6 +139,7 @@ const fotoIncluyePie = fotoOficio ? `${category.name}. Foto ilustrativa del ofic
 const modoTemario = ajustes.bloquesFicha.temario;
 /* Un solo grupo: el creador no publica módulos ni número de lecciones. Puntos en una lista, sin cifras. */
 const temarioEnLista = course.data.modules.length === 1;
+const temas = course.data.modules.reduce((n, m) => n + m.lessons.length, 0);
 const candidatasSobre = [...new Set([
   fotoTarjeta && fotoTarjeta !== portada ? fotoTarjeta : null,
   fotoOficio ? srcFoto(fotoOficio) : null,
@@ -355,7 +356,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
         <div class="max-w-[880px]">
           <div class="flex flex-wrap items-end justify-between gap-3 border-b border-navy-100 pb-6">
             <h2 id="titulo-temario" class="font-display text-d28 lg:text-d40">{`Temario ${deNombre}`}</h2>
-            {(!temarioEnLista || duracion) && <p class="v2-num text-t15 text-navy-700">{[!temarioEnLista && `${course.data.modules.length} módulos`, !temarioEnLista && `${course.data.lessonsCount} lecciones`, duracion].filter(Boolean).join(' · ')}</p>}
+            {(!temarioEnLista || duracion) && <p class="v2-num text-t15 text-navy-700">{[!temarioEnLista && `${course.data.modules.length} módulos`, !temarioEnLista && (course.data.lessonsCount ? `${course.data.lessonsCount} lecciones` : `${temas} temas`), duracion].filter(Boolean).join(' · ')}</p>}
           </div>
           {temarioEnLista ? (
             <ul class="divide-y divide-navy-100 border-b border-navy-100" data-temario="lista">
