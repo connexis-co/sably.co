@@ -8,6 +8,7 @@
  * ninguna duración: ni tarjeta, ni ficha, ni JSON-LD. `durationHours` del CMS queda sin uso en
  * pantalla.
  */
+import { sinVideo } from './formato-curso';
 import medicion from '../data/duracion-video.json';
 
 const SEGUNDOS: Readonly<Record<string, number>> = medicion.cursos;
@@ -17,6 +18,7 @@ export const DURACION_MEDIDA_EL = medicion.medido;
 
 /** Segundos de vídeo medidos para el curso, o `null` si no consta medición. */
 export function segundosDeVideo(cursoId: string): number | null {
+  if (sinVideo(cursoId)) return null;
   const s = SEGUNDOS[cursoId];
   return typeof s === 'number' && Number.isFinite(s) && s > 0 ? s : null;
 }

@@ -1,3 +1,4 @@
+import { basePais } from '@/lib/modo-sitio';
 import { getContentRepository } from '../emdash-content';
 import { courseWatch } from '../course-watch';
 import { DEFAULT_COUNTRY } from '../countries';
@@ -14,7 +15,7 @@ export async function load(Astro: PublicPageContext) {
   const title = 'Presentaciones de cursos en vídeo | Sably';
   const description = 'Mira las presentaciones de nuestros cursos online y conoce su enfoque antes de consultar el programa y las opciones de inscripción.';
   return { country, videos, title, description, schemas: [
-    breadcrumbSchema([{ name: 'Inicio', url: `${SITE.url}/${country.code}/` }, { name: 'Vídeos', url: `${SITE.url}/videos/` }]),
+    breadcrumbSchema([{ name: 'Inicio', url: `${SITE.url}${basePais(country.code)}/` }, { name: 'Vídeos', url: `${SITE.url}/videos/` }]),
     itemListSchema(videos.map(video => ({ name: video.title, url: video.url }))),
   ] };
 }

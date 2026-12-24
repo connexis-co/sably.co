@@ -11,6 +11,7 @@
  * Al vencer la campaña con la página abierta hace el relevo: pinta la que sigue (en `proximas` de la respuesta, o
  * preguntando otra vez) y solo retira los avisos si no sigue ninguna. Así no hay un rato sin aviso entre dos campañas.
  */
+import { rutaPais } from './modo-sitio';
 import {
   campaignDePromocion,
   cargarPromos,
@@ -217,7 +218,7 @@ function pintar(el: HTMLElement, promo: Pintable): void {
   });
 
   const cta = el.querySelector<HTMLAnchorElement>('[data-promo-cta]');
-  if (cta) cta.href = `/${document.body.dataset.country ?? document.documentElement.lang?.split('-')[1]?.toLowerCase() ?? 'co'}/cursos/`;
+  if (cta) cta.href = rutaPais(document.body.dataset.country ?? document.documentElement.lang?.split('-')[1]?.toLowerCase() ?? 'co', '/cursos/');
 
   const fin = promo.endsAt ? Date.parse(promo.endsAt) : null;
   const v2 = el.dataset.promoV2 !== undefined;

@@ -83,6 +83,8 @@ interface Contexto {
   cuotas?: number | null;
   /** Venta en pausa (venta-pausada.ts): no hay precio que dar ni pago al que mandar. */
   ventaPausada?: boolean;
+  /** Respuesta fija a «¿Cuánto cuesta?», sin cifra (modo global: las preguntas no cambian con el país de la visita). */
+  respuestaPrecio?: string;
 }
 
 export const RESPUESTA_EN_PAUSA = 'Las inscripciones de este curso están en pausa. Escríbenos por WhatsApp o déjanos tus datos y te avisamos cuando se pueda comprar.';
@@ -111,10 +113,10 @@ function conCuotas(faq: Faq, cuotas: number): Faq {
  * Si no se cae ninguna y nadie responde cuánto cuesta el curso, la de precio
  * se añade antes de la pregunta de pago (o al final): 224 fichas no la tenían.
  */
-export function faqsHonestas(faqs: Faq[], { precioTexto, oferta, faqPago, cuotas = null, ventaPausada = false }: Contexto): Faq[] {
+export function faqsHonestas(faqs: Faq[], { precioTexto, oferta, faqPago, cuotas = null, ventaPausada = false, respuestaPrecio: fija }: Contexto): Faq[] {
   const faqPrecio: Faq = {
     q: PREGUNTA_PRECIO,
-    a: ventaPausada ? RESPUESTA_EN_PAUSA : respuestaPrecio(precioTexto, oferta, cuotas),
+    a: ventaPausada ? RESPUESTA_EN_PAUSA : fija ?? respuestaPrecio(precioTexto, oferta, cuotas),
   };
   const salida: Faq[] = [];
   let cayoAlguna = false;

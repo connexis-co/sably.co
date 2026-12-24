@@ -1,3 +1,5 @@
+import { ORIGEN_VENTA } from './modo-sitio';
+
 // Clasificación de la llegada directa a la ficha. No persistir identificadores de campaña,
 // datos de URL arbitrarios ni atribuir al último anuncio las visitas directas posteriores.
 export function checkoutChannel(href: string, page: string, referrer: string, consent: boolean): string {
@@ -5,7 +7,7 @@ export function checkoutChannel(href: string, page: string, referrer: string, co
   try {
     const target = new URL(href);
     if (target.protocol !== 'https:' || !['hotm.art','hotm.io','go.hotmart.com','pay.hotmart.com'].includes(target.hostname)) return href;
-    if (target.searchParams.get('src') !== 'sably') return href;
+    if (target.searchParams.get('src') !== ORIGEN_VENTA.src) return href;
     const params = new URL(page).searchParams;
     const source = params.get('utm_source')?.toLowerCase();
     const medium = params.get('utm_medium')?.toLowerCase();

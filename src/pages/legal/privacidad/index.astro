@@ -2,8 +2,9 @@
 import { getPage, getCountry } from '@/lib/emdash-content';
 import { normalizePagePath } from '@/lib/page-path';
 import { PageTemplate } from '@/themes';
+import { paisDeLaPagina } from '@/lib/pais-visita';
 export const prerender = false;
-const [page,country]=await Promise.all([getPage('privacidad'),getCountry('co')]);
+const [page,country]=await Promise.all([getPage('privacidad'),getCountry(paisDeLaPagina(Astro.locals))]);
 if (!page || !country) return new Response('Página no encontrada',{status:404});
 const canonicalPath=normalizePagePath(page.path);
 if (!canonicalPath) return new Response('Ruta editorial inválida',{status:404});

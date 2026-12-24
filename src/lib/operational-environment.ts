@@ -1,3 +1,5 @@
+import { HOST_SITIO } from './modo-sitio';
+
 /** Shared boundary for the public API bridge and authenticated EmDash operations. */
 export interface OperationalBindings {
   DB?: D1Database;
@@ -10,7 +12,7 @@ export interface OperationalBindings {
 export function operationalEnvironmentEnabled(bindings: OperationalBindings, requestUrl: string): boolean {
   let hostname: string;
   try { hostname = new URL(requestUrl).hostname; } catch { return false; }
-  const productionHost = hostname === 'sably.co' || hostname === 'www.sably.co';
+  const productionHost = hostname === HOST_SITIO || hostname === `www.${HOST_SITIO}`;
   if (bindings.SABLY_ENVIRONMENT === 'production') {
     return productionHost && bindings.SABLY_CMS_READY === 'true' && bindings.SABLY_PRODUCTION_ACTIVATED === 'true';
   }

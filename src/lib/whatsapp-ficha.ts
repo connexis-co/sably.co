@@ -7,6 +7,7 @@
  * invalida las páginas (public-delivery.ts). El número, las reglas, el horario y las rutas ocultas los resuelve el
  * modelo del plugin: si la burbuja no sale en la página, este enlace tampoco.
  */
+import { urlVisible } from '@/lib/modo-sitio';
 import { resolvePriceLink, withDefaults, type WhatsAppPriceLink, type WhatsAppSettings } from '@/plugins/sably-whatsapp/model';
 import type { Country } from '@/lib/countries';
 
@@ -31,9 +32,10 @@ interface Datos {
   deNombre: string;
 }
 
-export async function enlaceWhatsAppFicha({ url, course, country, deNombre }: Datos): Promise<WhatsAppPriceLink | null> {
+export async function enlaceWhatsAppFicha({ url: pedida, course, country, deNombre }: Datos): Promise<WhatsAppPriceLink | null> {
   const config = await leerConfig();
   if (!config) return null;
+  const url = urlVisible(pedida);
   return resolvePriceLink(config, {
     path: url.pathname, course: course.id, title: course.data.title, category: course.data.category ?? '',
     country: country.code, countryName: country.name, countryNumber: country.whatsapp, url: url.origin + url.pathname,

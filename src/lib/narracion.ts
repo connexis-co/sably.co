@@ -3,6 +3,7 @@
  * (una consulta por clave primaria) y solo la devuelve si su huella coincide con el texto que se está mostrando:
  * nunca suena un audio de un texto distinto. Si algo falla, la página sigue sin reproductor.
  */
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import { bloquesDe } from '@/plugins/sably-narracion/src/config';
 import { huella } from '@/plugins/sably-narracion/src/texto';
 
@@ -25,6 +26,7 @@ async function existeEnDisco(archivo: string) {
 }
 
 export async function narracionVigente(coleccion: string, slug: string, datos: Record<string, unknown>): Promise<Narracion | undefined> {
+  if (MODO_GLOBAL) return undefined;
   try {
     const { getDb } = await import('emdash/runtime');
     const fila = await (await getDb()).selectFrom('_plugin_storage' as never).select('data' as never)
@@ -51,6 +53,7 @@ export async function narracionVigente(coleccion: string, slug: string, datos: R
  * distintivo puede seguir visible el minuto o dos que tarda la toma nueva, mientras la ficha ya no pinta el reproductor.
  */
 export async function duracionesNarradas(coleccion: string): Promise<Map<string, number>> {
+  if (MODO_GLOBAL) return new Map();
   try {
     const { getDb } = await import('emdash/runtime');
     const filas = await (await getDb()).selectFrom('_plugin_storage' as never).select(['id', 'data'] as never)

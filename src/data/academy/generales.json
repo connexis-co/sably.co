@@ -1,0 +1,459 @@
+{
+ "portada": {
+  "title": "Sably: aprende un oficio en español con cursos online",
+  "description": "Aprende uñas, costura, electricidad, pastelería y otros oficios con cursos online en español. Pagas una vez, estudias a tu ritmo y recibes certificado.",
+  "h1": "Cursos online en español para aprender un oficio",
+  "subtitulo": "Clases para ver en casa, parar y repetir con las manos ocupadas. Eliges el curso, lo pagas en Hotmart y lo conservas de por vida.",
+  "bloques": [
+   {
+    "titulo": "Busca por lo que quieres hacer",
+    "texto": "Hay cursos para poner uñas acrílicas, cambiar un tomacorriente, trazar el molde de una falda o decorar una torta con fondant. Entra por área si todavía estás comparando, o escribe el oficio en el buscador si ya lo tienes claro."
+   },
+   {
+    "titulo": "Lee la ficha antes de pagar",
+    "texto": "Cada curso tiene su página con lo que enseña, los requisitos, el precio que te corresponde y una línea que avisa para quién no es. Si buscas mezclar en vivo como DJ, por ejemplo, ahí verás que ese curso trata de crear beats."
+   },
+   {
+    "titulo": "Quién enseña y quién cobra",
+    "texto": "Las clases son de profesionales y escuelas independientes. Sably elige los cursos, los ordena y te orienta. El cobro, el acceso y el reembolso los lleva Hotmart, la plataforma donde cada docente tiene publicado el suyo."
+   },
+   {
+    "titulo": "Practicar es la otra mitad",
+    "texto": "Un video enseña el movimiento; la soltura llega repitiéndolo. Reserva desde el comienzo un rincón, los materiales básicos y dos o tres ratos por semana. Con el acceso de por vida puedes volver a una lección meses después, cuando te llegue un encargo que no recuerdas cómo resolver."
+   },
+   {
+    "titulo": "Si dudas entre dos cursos, escríbenos",
+    "texto": "Cuéntanos por WhatsApp qué sabes hacer, con qué herramientas cuentas y para qué quieres estudiar. Te decimos cuál se acerca más y también si ninguno te sirve."
+   }
+  ],
+  "faqs": [
+   {
+    "q": "¿Qué es Sably?",
+    "a": "Sably es una plataforma de educación online en español, centrada en oficios. Reúne cursos de docentes independientes en belleza, cocina, costura, oficios técnicos, manualidades, idiomas y negocios, junto con guías que se leen gratis. Cada curso tiene una ficha con lo que enseña, los requisitos y el precio para que decidas con esa información delante."
+   },
+   {
+    "q": "¿Desde qué países se puede estudiar?",
+    "a": "Desde cualquiera, siempre que tengas internet y un medio de pago que Hotmart acepte. Las clases son en español y no hay sedes ni horarios. Lo que cambia según el lugar es la moneda y la forma de pagar: en México ves pesos mexicanos, en España euros y en países como Guatemala o Uruguay, dólares."
+   },
+   {
+    "q": "¿Cómo se paga un curso?",
+    "a": "En la página de pago de Hotmart, a la que llegas desde el botón de la ficha. Tarjeta y PayPal sirven en todos los países. Además hay opciones locales, como PSE en Colombia, OXXO en México o Yape en Perú, según el curso. Verás las que te corresponden y el total antes de confirmar."
+   },
+   {
+    "q": "¿Hay mensualidades?",
+    "a": "No. Compras el curso y queda en tu cuenta de Hotmart con acceso de por vida, sin suscripción que renovar. En algunos cursos y países la página de pago permite dividir el valor en cuotas con tarjeta; si es tu caso, revisa ahí cuántas son y cuánto suman."
+   },
+   {
+    "q": "¿Qué validez tiene el certificado?",
+    "a": "Acredita que terminaste, y hasta ahí llega: es un documento digital de finalización que descargas en Hotmart. No tiene valor de título oficial ni reemplaza el permiso que tu país pida en trabajos regulados, como ciertas instalaciones eléctricas o la micropigmentación. Sirve para mostrar tu formación en una hoja de vida o a un cliente que pregunte."
+   },
+   {
+    "q": "¿Puedo devolver el curso si no me sirve?",
+    "a": "Sí, tienes al menos 7 días de garantía. Lo pides en Hotmart con el correo de la compra. Decide pronto: según sus términos, Hotmart puede rechazar la devolución si ya viste las clases o descargaste el material. Por eso conviene leer la ficha completa antes de pagar."
+   },
+   {
+    "q": "¿Sirve si nunca he trabajado en ese oficio?",
+    "a": "Casi todos los cursos admiten principiantes. Unos pocos piden base previa, como balayage, barbería artística o maquillaje de fantasía, y su ficha lo indica en el nivel. Si empiezas de cero, busca primero el curso general de tu área y deja la especialidad para después."
+   },
+   {
+    "q": "¿Qué necesito para ver las clases?",
+    "a": "Un celular, una tableta o un computador con internet. En oficios manuales también harán falta materiales: hilo y aguja para crochet, un kit de uñas para acrílico, herramientas aisladas para electricidad. Los requisitos aparecen en cada ficha, y conviene leerlos antes de comprar para calcular el gasto completo."
+   }
+  ]
+ },
+ "cursos": {
+  "title": "Todos los cursos online de oficios y habilidades | Sably",
+  "description": "Compara cursos online en español por área, nivel y precio: belleza, cocina, costura, oficios técnicos, música, idiomas y negocios. Con acceso de por vida.",
+  "h1": "Todos los cursos de Sably, ordenados por área",
+  "intro": "Aquí están juntos los cursos de todas las áreas. Filtra por la que te interesa o busca por el nombre del oficio: si no aparece a la primera, prueba con el que se usa en otro país, porque manicure y manicura, torta y pastel o modistería y costura llevan al mismo sitio. En cada tarjeta ves el nivel y lo que pagarías hoy donde estás.",
+  "faqs": [
+   {
+    "q": "¿Cómo elijo entre dos cursos parecidos?",
+    "a": "Compara lo que enseña cada uno y la línea que dice para quién no es. Suele haber un curso general y otro especializado: barbería desde cero frente a barbería infantil, o corte y confección frente a ropa interior. Si es tu primer curso en el área, el general te deja mejor base para seguir."
+   },
+   {
+    "q": "¿Los precios incluyen todo?",
+    "a": "El precio es el del curso completo, con su certificado de finalización. No incluye materiales ni herramientas, que compras por tu cuenta y varían mucho de un oficio a otro: para Excel basta un computador con el programa, mientras que en sublimación necesitas plancha, impresora y tazas."
+   },
+   {
+    "q": "¿Puedo tomar más de un curso a la vez?",
+    "a": "Sí, cada uno se compra por separado y ninguno vence. Aun así, en los oficios manuales rinde más terminar uno y practicarlo antes de abrir el siguiente. Una combinación que funciona es sumar a tu oficio uno corto de negocio, como ventas por WhatsApp o finanzas."
+   },
+   {
+    "q": "¿Por qué algunos cursos no se pueden comprar?",
+    "a": "Porque su inscripción está cerrada o en pausa. Dejamos la ficha visible para que conozcas el contenido, pero sin precio ni botón de pago. Si te interesa uno de esos, escríbenos por WhatsApp y te contamos qué curso abierto se le parece."
+   },
+   {
+    "q": "¿Hay cursos gratis?",
+    "a": "Los cursos son de pago. Lo gratuito son las guías del blog, que explican técnicas, materiales y primeros pasos sin pedirte registro. Son una buena prueba: si después de leer una guía y practicar un poco sigues con ganas, ya sabes qué curso buscar."
+   }
+  ]
+ },
+ "categorias": {
+  "belleza-online": {
+   "title": "Cursos de belleza online: uñas, cabello, cejas y más",
+   "description": "Cursos de belleza y estética online: uñas, barbería, maquillaje, cejas, pestañas, color y peluquería. Compara qué enseña cada uno y por cuál empezar.",
+   "h1": "Cursos de belleza y estética para estudiar en casa",
+   "intro": "Belleza es el área con más cursos, y casi nadie necesita verlos todos. Decide primero si quieres trabajar con uñas, cabello, rostro o barba, porque cada camino pide herramientas y práctica distintas. Después mira el nivel: la mayoría parte de cero y unos pocos dan por sabido lo básico.",
+   "cuerpo_md": "## Uñas: del arreglo sencillo al acrílico\n\nPara atender manos y pies, el curso de manicure y pedicure a domicilio cubre el servicio completo, con masaje y protocolo de visita. El de decoración parte del esmaltado semipermanente y sigue con diseños. Si lo que te piden son uñas largas, ve al de acrílicas, que trabaja tips, esculpidas y retiro. El negocio de las uñas añade la parte de materiales, mercado y clientas.\n\n## Cabello y barbería\n\n- **Sin experiencia:** peluquería, que recorre diagnóstico, corte y color, o barbería desde cero si prefieres máquina y degradados.\n- **Solo color:** colorimetría primero. Balayage y rubios platinados es de nivel intermedio y se aprovecha mejor cuando ya entiendes alturas de tono y neutralización.\n- **Servicios sueltos:** alisados, extensiones, trenzas o peinados, que puedes ofrecer sin saber cortar.\n- **Con la máquina ya dominada:** barbería infantil y barbería artística, esta última para dibujar sobre el corte.\n\n## Cejas, pestañas y rostro\n\nDepilar con hilo y teñir con henna es una entrada de poco equipo. Las extensiones de pestañas piden pulso, buena luz y mucha práctica: el curso de técnica clásica va antes que el de volumen ruso. Limpieza facial y depilación forman la base de una cabina pequeña.\n\nMicroblading y maquillaje permanente juegan en otra liga, porque implantan pigmento en la piel. Exigen bioseguridad estricta y, según el país, permisos sanitarios para el local y para quien trabaja.\n\n## Maquillaje\n\nAutomaquillaje es para tu propio rostro. El curso de maquillaje general sirve para empezar con otras personas; el de novias y el de fantasía son especialidades que se eligen después, según los eventos que quieras atender.",
+   "faqs": [
+    {
+     "q": "¿Hay un curso de cosmetología?",
+     "a": "No hay uno con ese nombre, porque la cosmetología suele estudiarse como carrera técnica y en varios países está regulada. Lo más cercano son los cursos de limpieza facial, depilación y maquillaje, que enseñan servicios concretos. Si necesitas una licencia para trabajar, por ejemplo en Estados Unidos, consulta primero los requisitos de tu estado."
+    },
+    {
+     "q": "¿Conviene empezar por uñas o por pestañas?",
+     "a": "Uñas, si quieres practicar desde el primer día: puedes hacerlo en tus manos, en tips o en una mano de práctica. Las pestañas requieren una modelo acostada, adhesivo cerca de los ojos y sesiones largas, así que el arranque es más lento. Elige pestañas si te gusta el trabajo minucioso y silencioso."
+    },
+    {
+     "q": "¿Con quién practico si estudio en línea?",
+     "a": "Empieza con maniquíes, tips o piel sintética y pasa luego a familiares o amigas que sepan que estás aprendiendo. Toma fotos con la misma luz antes y después para ver tus avances. Todo lo que rompe o pigmenta la piel queda fuera de esa práctica informal hasta que domines la higiene."
+    },
+    {
+     "q": "¿Manicure y manicura son lo mismo?",
+     "a": "Sí, cambia la costumbre de cada lugar. En España se dice manicura y pedicura; en buena parte de Latinoamérica, manicure y pedicure. También varían semipermanente y gel semipermanente, o difuminado, degradado y fade en barbería. En los cursos oirás el término que usa cada docente."
+    },
+    {
+     "q": "¿Puedo aprender balayage sin saber peluquería?",
+     "a": "Es posible verlo, pero te costará seguirlo. El curso está marcado como intermedio y trata fórmulas y decoloración, donde un error de tiempo daña el cabello. Haz antes el de colorimetría, que explica el círculo cromático, las mezclas y los fondos de aclaración, y practica en mechones sueltos."
+    }
+   ]
+  },
+  "bienestar": {
+   "title": "Cursos de masajes y bienestar online con certificado",
+   "description": "Cursos de bienestar online: masajes relajantes, reductores, maderoterapia, drenaje linfático, nutrición, primeros auxilios y defensa personal. Compáralos.",
+   "h1": "Cursos de bienestar: masajes, cuidado y prevención",
+   "intro": "En esta área conviven dos mundos. Uno es el del masaje, para quien quiere atender en camilla y cobrar por sesión. El otro reúne conocimientos para la vida diaria: alimentarse mejor, actuar ante un accidente o anticipar una agresión. Saber en cuál estás te ahorra comparar cursos que no compiten entre sí.",
+   "cuerpo_md": "## Si quieres trabajar como masajista\n\nEmpieza por un curso amplio. El de masajes toca lo relajante, lo estético y la reflexología, e incluye la atención en cabina o a domicilio. El de masajes terapéuticos y relajantes se detiene más en las precauciones, el ambiente y los materiales para trabajar en casa. Cualquiera de los dos te da vocabulario y maniobras para entender los siguientes.\n\nCon esa base, la especialidad depende de lo que te pidan:\n\n- **Descontracturante**, de nivel intermedio, para clientes que llegan con la espalda cargada. Trata indicaciones y contraindicaciones.\n- **Reductor**, centrado en la técnica moldeadora y en cuidar tu propia postura.\n- **Maderoterapia**, con utensilios de madera para rostro y cuerpo.\n- **Drenaje linfático brasileño**, con maniobras manuales en abdomen, piernas, brazos y rostro.\n\nLos tres últimos se ofrecen como servicios estéticos. Ninguno sustituye un tratamiento médico, y una persona con trombosis, fiebre, una cirugía reciente o cáncer en tratamiento debe consultar a su médico antes de acostarse en la camilla.\n\n## Si es para ti o para tu familia\n\nPrimeros auxilios enseña a responder en los primeros momentos de un accidente en casa, en el trabajo o en la calle, mientras llega ayuda. Es una buena introducción teórica; la reanimación conviene practicarla además con un maniquí y un instructor.\n\nDefensa personal para mujeres dedica buena parte a observar, prevenir y controlar el pánico. No prepara para competir en deportes de combate.\n\nNutrición práctica habla de grasas, metabolismo, dieta cetogénica y ayuno. Léelo como cultura general: si tienes diabetes, estás embarazada o tomas medicamentos, habla con un profesional de la salud antes de cambiar tu dieta.",
+   "faqs": [
+    {
+     "q": "¿Qué curso de masajes elijo si empiezo desde cero?",
+     "a": "El de masajes o el de masajes terapéuticos y relajantes. El primero es más ancho y suma estética corporal; el segundo va directo a la técnica, las precauciones y la preparación del espacio. Deja el descontracturante para después, porque trabaja con más presión y supone que ya controlas las maniobras básicas."
+    },
+    {
+     "q": "¿Puedo aprender a dar masajes con videos?",
+     "a": "Puedes aprender el orden, la posición de las manos y las precauciones. La presión correcta se afina con personas: pide a varias que te digan qué sienten y anota lo que cambia de un cuerpo a otro. Practicar con quien te corrija en voz alta vale más que repetir en silencio."
+    },
+    {
+     "q": "¿Necesito camilla para empezar?",
+     "a": "Para las primeras prácticas basta una superficie firme a la altura de tus caderas, con toallas y aceite. Si vas a atender a otras personas, una camilla plegable protege tu espalda y permite trabajar a domicilio. Cómprala cuando ya sepas qué masaje vas a ofrecer."
+    },
+    {
+     "q": "¿El certificado me permite ejercer como terapeuta?",
+     "a": "Acredita que terminaste el curso, y con eso puedes mostrar tu formación. No equivale a un título de fisioterapia ni de kinesiología, como se llama en Argentina y Chile. Para abrir un local o anunciar servicios de salud, revisa qué exige la autoridad sanitaria donde vives."
+    }
+   ]
+  },
+  "cuidado-animal": {
+   "title": "Cursos de mascotas: peluquería canina y primeros auxilios",
+   "description": "Cursos online para trabajar con mascotas: estética y peluquería canina, primeros auxilios para perros y gatos, y repostería con ingredientes caseros.",
+   "h1": "Cursos para cuidar mascotas y trabajar con ellas",
+   "intro": "Bañar un perro que tiembla, reconocer un golpe de calor o preparar un snack que no le haga daño son tareas distintas y cada una tiene su curso. Aquí encuentras dos de peluquería canina, uno de primeros auxilios y otro de repostería para perros y gatos, todos aptos para principiantes.",
+   "cuerpo_md": "## Dos cursos de peluquería canina, ¿en qué se diferencian?\n\nLos nombres se parecen, pero el énfasis cambia.\n\n**Estética canina** sigue el orden de una sesión: conocer las herramientas, bañar, cepillar, cortar uñas, secar y planear el corte. Va bien si quieres arreglar a tu propio perro o probar el oficio antes de invertir en equipo.\n\n**Peluquería canina profesional** entra más en el manto. Enseña a distinguir texturas de pelo, a escoger la herramienta según la raza, a desenredar y a cortar con máquina y tijera, además del manejo del animal durante la visita. Encaja con quien piensa atender perros ajenos.\n\nEn ambos casos la práctica manda. Comienza con un perro tranquilo que te conozca, en sesiones cortas, y deja las tijeras cerca de ojos y orejas para cuando tengas el pulso seguro. En España y México también verás el oficio anunciado como grooming.\n\n## Primeros auxilios: útil para cualquiera que viva con animales\n\nAtropellos, intoxicaciones, heridas, golpe de calor, un botiquín bien armado. El curso explica cómo estabilizar a un perro o a un gato hasta llegar a la clínica. Para un peluquero o un paseador es casi una obligación, porque el animal está a su cargo cuando algo ocurre. La atención veterinaria sigue siendo el paso siguiente, siempre.\n\n## Repostería para mascotas\n\nTrata de snacks y pasteles con ingredientes caseros, y de cómo leer la etiqueta de un concentrado. Sirve para consentir al tuyo o para preparar encargos de cumpleaños. Ten presente que el chocolate, las uvas, la cebolla y el xilitol son tóxicos para los perros, y que vender alimento para animales puede requerir registro en tu país.",
+   "faqs": [
+    {
+     "q": "¿Cuál curso de peluquería canina me conviene?",
+     "a": "Estética canina si vas a empezar con tu mascota; peluquería canina profesional si quieres dedicarte a ello. El segundo profundiza en tipos de pelo, desenredado y corte con máquina y tijera. Tomar ambos solo tiene sentido si ya decidiste trabajar en esto y quieres ver dos maneras de hacerlo."
+    },
+    {
+     "q": "¿Qué necesito comprar para bañar y cortar?",
+     "a": "Para practicar en casa alcanza con champú para perros, cepillo, peine metálico, cortaúñas y toallas. La máquina de corte, las cuchillas y el secador de velocidad son la inversión fuerte del oficio. Antes de comprarlos, define si atenderás perros pequeños de compañía o razas grandes de pelo denso."
+    },
+    {
+     "q": "¿El curso de primeros auxilios reemplaza al veterinario?",
+     "a": "No. Enseña qué hacer en los minutos previos: contener una hemorragia, inmovilizar una pata, bajar la temperatura o reconocer una intoxicación. Después toca la clínica. Guarda en el teléfono el número de una que atienda urgencias, porque buscarlo en medio del susto quita tiempo."
+    },
+    {
+     "q": "¿Puedo atender perros en mi casa?",
+     "a": "Depende de las normas locales y de tu espacio. Hace falta agua caliente, una mesa estable, buena ventilación y una puerta que cierre. Los municipios suelen pedir permisos para negocios con animales, y conviene solicitar el carné de vacunas de cada perro antes de recibirlo."
+    }
+   ]
+  },
+  "emprendimiento": {
+   "title": "Cursos para emprendedores: ventas, finanzas y marketing",
+   "description": "Cursos online para emprendedores: marketing digital, ventas por WhatsApp, contabilidad, finanzas, Excel y fotografía. Elige según lo que frena tu negocio.",
+   "h1": "Cursos de emprendimiento para un negocio pequeño",
+   "intro": "Un negocio pequeño suele atascarse en un punto concreto: no llegan clientes, llegan y no compran, o venden y el dinero no aparece. Busca aquí el curso que ataca tu atasco. También hay dos ideas completas para arrancar, desayunos sorpresa y barbería, y dos de fotografía.",
+   "cuerpo_md": "## «Nadie me conoce»\n\nMarketing digital recorre la presencia de un negocio en internet, desde el contenido hasta la captación automatizada. Community manager es más operativo: planear el mes, editar, programar publicaciones y leer estadísticas en Instagram y Facebook. Toma el primero si el negocio es tuyo y necesitas el panorama; el segundo, si vas a llevar las cuentas de otros.\n\n## «Me escriben, pero no compran»\n\nVentas por WhatsApp y redes trabaja el tramo que va del anuncio a la conversación: campañas en Facebook e Instagram, páginas que reciben mensajes, respuestas automáticas y chats reunidos en un solo lugar. Exige algo de paciencia con la configuración y un presupuesto para anuncios, aunque sea modesto.\n\n## «Vendo y no sé cuánto gano»\n\nTres cursos tocan los números desde ángulos distintos:\n\n- **Finanzas para tu negocio** enseña el cuadre diario, el flujo de caja y el presupuesto de ventas.\n- **Contabilidad para no expertos** llega a la partida doble, el balance y el estado de resultados.\n- **Excel para principiantes** usa ejemplos del hogar, como presupuesto, deudas e inventario. Aprendes la herramienta y luego la llevas a tu negocio.\n\nSi solo vas a hacer uno, que sea el de finanzas. Los impuestos y las facturas cambian de un país a otro y eso lo resuelve un contador local.\n\n## «Mis fotos no venden»\n\nEl celular basta para mostrar platos, uñas o prendas, y hay un curso para eso, con planificación de la sesión y edición. El de fotografía de novato a profesional va de cámara, exposición, lentes e iluminación: elígelo si la foto será tu servicio.\n\n## Dos negocios explicados por dentro\n\nDesayunos sorpresa cubre opciones por fecha, marca y costos. Barbería como negocio habla de local, sillas, equipo de barberos y clientes que vuelven.",
+   "faqs": [
+    {
+     "q": "¿Por cuál empiezo si todavía no tengo negocio?",
+     "a": "Por el oficio o el servicio que vas a vender. Un curso de marketing sin nada que ofrecer se olvida rápido. Cuando ya tengas algo que mostrar, haz el de finanzas para fijar tus costos y después el de ventas por WhatsApp o el de marketing para conseguir los primeros clientes."
+    },
+    {
+     "q": "¿Marketing digital y community manager son lo mismo?",
+     "a": "Se cruzan, pero no son iguales. Marketing digital mira el negocio entero: marca, contenido, estrategia y captación. El community manager se ocupa del día a día de las redes y de su comunidad. Quien busca empleo o clientes en ese puesto debería mirar el segundo; un dueño de negocio, el primero."
+    },
+    {
+     "q": "¿Sirven si mi negocio está en otro país que el docente?",
+     "a": "Sí, porque los principios son comunes: costos, flujo de caja, contenido, conversación con el cliente. Lo que debes adaptar es la moneda, los impuestos, los medios de cobro y las fechas fuertes. El Día de la Madre, sin ir más lejos, se celebra en España con una regla distinta a la de México o Colombia."
+    },
+    {
+     "q": "¿Necesito saber de computadores?",
+     "a": "Lo básico: abrir archivos, instalar una aplicación y usar el correo. El curso de Excel parte desde cero. Los de redes y ventas se siguen con un celular, aunque la configuración de anuncios y automatizaciones resulta más cómoda en una pantalla grande."
+    }
+   ]
+  },
+  "gastronomia": {
+   "title": "Cursos de gastronomía online: cocina, sushi, pizza y más",
+   "description": "Cursos de gastronomía online para cocinar en casa o vender: cocina desde cero, ceviche, sushi, pizza, hamburguesas, pollo broaster y cerveza artesanal.",
+   "h1": "Cursos de gastronomía: elige un plato y domínalo",
+   "intro": "Nadie aprende a cocinar todo de una vez. Los cursos de esta área se dividen entre uno general, que enseña a usar el cuchillo y el fuego, y varios dedicados a una sola preparación. Hay también uno de administración para quien ya piensa en abrir un local de comida rápida.",
+   "cuerpo_md": "## La pregunta que ordena todo: ¿sabes picar una cebolla sin mirar?\n\nSi la respuesta es no, empieza por el curso de cocina de cero a profesional. Trata utensilios, diez tipos de corte, manipulación de alimentos y formas de cocción, con recetas de desayuno para aplicar lo visto. Son cosas que después cualquier otro curso da por entendidas.\n\nSi ya te defiendes, ve directo a la especialidad.\n\n- **Ceviche peruano:** cortes de pescado, influencia nikkei, emplatado y costos. Exige pescado muy fresco y siempre frío.\n- **Sushi:** rollos crudos y tempurizados. Lo difícil es el arroz y apretar lo justo.\n- **Pizza artesanal:** masa madurada, salsa, carnes y horneado. Sirve un horno doméstico bien caliente.\n- **Hamburguesas gourmet:** tipos de carne, quesos, toppings y versión vegana, con una sartén pesada o una plancha.\n- **Pollo broaster:** pollo crujiente, alitas, salchipapas y salsas. Hay aceite muy caliente: trabaja sin prisa.\n- **Cerveza artesanal:** estilos Lager y Ale, equipos y costos. Pide limpieza extrema y semanas de espera.\n\n## Cocinar bien y tener un local son dos aprendizajes\n\nEl curso del negocio de las comidas rápidas no es de recetas. Habla de propuesta de valor, proveedores, costos, inversionistas y franquicias. Combínalo con el de hamburguesas o el de pollo si vas a montar un puesto, o déjalo para más adelante si solo cocinas en casa.\n\nVender comida requiere cumplir normas de higiene. En unos países se pide un carné de manipulador de alimentos, en otros una inspección del lugar, y la cerveza suele tener reglas e impuestos propios. Averígualo antes de aceptar el primer pedido.\n\nUn último consejo de cocina: repite el mismo plato cinco veces, cambia una sola cosa en cada intento y anótala.",
+   "faqs": [
+    {
+     "q": "¿Qué curso de cocina es mejor para principiantes?",
+     "a": "El de cocina de cero a profesional, porque enseña cortes, cocciones y manejo de alimentos antes de pasar a las recetas. Pizza y hamburguesas también son amables con quien empieza. Ceviche y sushi se disfrutan más con algo de práctica de cuchillo y un proveedor de pescado en el que confíes."
+    },
+    {
+     "q": "¿Es lo mismo que estudiar gastronomía?",
+     "a": "No. Una carrera de gastronomía dura años, tiene prácticas en cocinas reales y entrega un título. Estos cursos enseñan una preparación o unas bases, a tu ritmo, y dan un certificado de finalización. Muchos los usan para probar si les gusta el oficio antes de matricularse en una escuela."
+    },
+    {
+     "q": "¿Encontraré los ingredientes donde vivo?",
+     "a": "La mayoría sí, a veces con otro nombre: el ají es chile en México y guindilla en España, y la palta peruana es el aguacate de Colombia. Para el sushi busca arroz de grano corto y alga nori en tiendas asiáticas. Si un corte de carne no existe en tu carnicería, pide uno con grasa parecida."
+    },
+    {
+     "q": "¿Qué es el pollo broaster?",
+     "a": "Es pollo apanado y frito a presión, crujiente por fuera y jugoso por dentro, muy popular en Colombia, Perú y Bolivia. El curso enseña esa preparación junto con alitas, sándwiches, salchipapas y salsas. Si vas a usar una freidora a presión, lee el manual de tu equipo y respeta sus límites."
+    }
+   ]
+  },
+  "hospitalidad": {
+   "title": "Cursos de barista, bartender, bodas y Airbnb online",
+   "description": "Cursos online de hospitalidad: barista, bartender, coctelería, organización de bodas y alquiler por Airbnb. Compara qué enseña cada uno y a quién le sirve.",
+   "h1": "Cursos de hospitalidad: barra, café, bodas y hospedaje",
+   "intro": "Recibir gente también es un oficio. Puede ser detrás de una barra, con una jarra de leche en la mano, coordinando una boda o preparando un apartamento para un huésped. Los cursos del área comparten el trato con el público y se separan en casi todo lo demás.",
+   "cuerpo_md": "## Piensa en tu horario ideal\n\nEs el filtro más sincero. El café se trabaja de mañana, el bar de noche, las bodas en fin de semana y el hospedaje a cualquier hora en que llegue un mensaje.\n\n### Mañanas: barista\n\nGranos, molienda, filtrado, extracción, temperatura y espuma de leche. Se puede empezar en casa con una cafetera sencilla, aunque para dominar la leche ayuda tener acceso a un vaporizador. No abarca tueste ni cata profesional.\n\n### Noches: dos cursos de barra\n\nEl de bartender internacional repasa los licores, el equipo, los tragos más pedidos en bares y el show flameado. El de coctelería profesional, pese al nombre, es de nivel básico y se fija en combinar sabores, en la presentación y en el lenguaje de barra. Para buscar turno en un bar, el primero resulta más directo. Para crear bebidas y recibir invitados, el segundo.\n\nCon fuego o alcohol hay reglas: el flameado se ensaya sin público y sin telas cerca, y solo se sirve a mayores de edad.\n\n### Fines de semana: bodas\n\nWedding planner enseña a entrevistar a la pareja, presupuestar, armar la agenda desde un año antes, contratar proveedores y coordinar el día. Las costumbres varían: en México habrá lazo y arras, en Colombia hora loca, en España un banquete larguísimo. El método de planificación es el mismo.\n\n### Sin horario: alquiler en Airbnb\n\nDirigido a quien tiene una habitación o un inmueble disponible. Aborda decoración, atención al huésped, reputación y posición del anuncio. Antes de publicar, confirma si tu municipio y tu edificio permiten el alquiler turístico, porque muchas ciudades lo limitan o piden registro.",
+   "faqs": [
+    {
+     "q": "¿Hay algún curso de hotelería?",
+     "a": "No de administración hotelera ni de recepción. Lo más próximo es el de Airbnb, que enseña a preparar un alojamiento y atender huéspedes a pequeña escala. Si tu meta es trabajar en un hotel, los cursos de barista o de bartender apuntan a puestos concretos de alimentos y bebidas."
+    },
+    {
+     "q": "¿Barista y bartender se diferencian en qué?",
+     "a": "El barista prepara café y bebidas con leche; el bartender, cócteles y tragos con o sin alcohol. En España al segundo le dicen barman o coctelero. Algunos locales piden las dos habilidades, y en ese caso conviene aprender primero la que más se sirva donde quieres trabajar."
+    },
+    {
+     "q": "¿Qué compro para practicar coctelería en casa?",
+     "a": "Coctelera, medidor, colador, cuchara larga y hielo abundante. Practica las proporciones y el vertido con agua y jugos antes de gastar licor. Dos o tres destilados bastan para muchos clásicos, y las botellas especiales pueden esperar a que tengas una carta propia."
+    },
+    {
+     "q": "¿Puedo ser wedding planner sin haber organizado bodas?",
+     "a": "Puedes aprender el método y estrenarlo en algo pequeño: un bautizo, un aniversario, la boda de alguien cercano como asistente. Lleva por escrito el cronograma y los contactos de proveedores. Esos primeros eventos, con fotos autorizadas, serán lo que mires con tu siguiente pareja de clientes."
+    }
+   ]
+  },
+  "idiomas": {
+   "title": "Cursos de idiomas online explicados en español",
+   "description": "Aprende idiomas online desde cero con clases explicadas en español: inglés para adultos y niños, francés, portugués, coreano y japonés. Elige tu curso.",
+   "h1": "Cursos de idiomas para hispanohablantes que empiezan",
+   "intro": "Todos los cursos de idiomas de esta página parten de cero y se explican en español. Eso ayuda al principio, cuando todavía no entiendes una instrucción en la lengua nueva. Te llevan hasta presentarte, preguntar y leer lo básico; la conversación fluida viene después, con horas de escucha y de hablar.",
+   "cuerpo_md": "## ¿Cuánto se parece al español?\n\n**Portugués.** Es el más cercano. Leerás bastante desde la primera semana, y la dificultad estará en los sonidos nasales y en palabras que engañan: «esquisito» significa raro. El curso se orienta a Brasil, con fonética, rutina diaria y comidas del país.\n\n**Francés.** Comparte raíces, pero se escribe de una forma y se pronuncia de otra. Por eso el curso empieza por los sonidos que nos cuestan a quienes hablamos español y termina con una presentación personal.\n\n**Inglés.** Gramática inicial sencilla y vocabulario conocido por canciones y series. Hay dos cursos. El de principiantes está pensado para adultos y jóvenes: conversación simple, familia, objetos cotidianos. El de niños usa retos hablados, movimiento y actividades con las manos, y funciona mejor con un adulto al lado.\n\n**Coreano.** Su alfabeto se aprende en pocos días. Lo que toma tiempo es el orden de la frase y los niveles de cortesía, que el curso trata al distinguir registro formal e informal.\n\n**Japonés.** Dos silabarios, hiragana y katakana, y además los kanji. El curso cubre los silabarios, los números, presentaciones de negocios y lectura de manga. Es el que más paciencia pide.\n\n## Un plan que se sostiene\n\nVeinte minutos diarios rinden más que tres horas el domingo. Alterna un día de lección con otro de repaso, repite en voz alta y grábate una vez por semana. Escribir a mano ayuda mucho con el hangul y los silabarios japoneses.\n\nSi tienes un examen o una visa por delante, revisa qué nivel te exigen. Estos cursos son un comienzo y no preparan para certificaciones como TOEFL, DELF o JLPT.",
+   "faqs": [
+    {
+     "q": "¿Qué idioma es más fácil para un hispanohablante?",
+     "a": "El portugués, por vocabulario y gramática. Le siguen el francés, que se complica al pronunciar, y el inglés, que tiene la ventaja de oírse en todas partes. Coreano y japonés piden un alfabeto nuevo y otra manera de armar la frase. La motivación pesa tanto como el parecido."
+    },
+    {
+     "q": "¿Desde qué edad sirve el curso de inglés para niños?",
+     "a": "La ficha no fija una edad. El contenido trata alfabeto, cuerpo, animales y gustos con frases cortas, así que encaja con quien está aprendiendo a leer o ya lee. Los más pequeños necesitarán que un adulto conduzca la actividad. Si dudas por la edad de tu hijo, pregúntanos por WhatsApp antes de comprar."
+    },
+    {
+     "q": "¿Llegaré a hablar con soltura?",
+     "a": "Con un curso inicial aprenderás a saludar, presentarte y sostener intercambios sencillos. La soltura necesita práctica con personas: intercambios de conversación, clubes en línea o viajes. Cuando termines, busca contenidos fáciles en ese idioma, como cuentos o pódcast lentos, para no perder lo aprendido."
+    },
+    {
+     "q": "¿Qué portugués se enseña, el de Brasil o el de Portugal?",
+     "a": "El de Brasil, que es el que más oirás en Sudamérica. Con él te entenderán en Portugal, aunque allá la pronunciación es más cerrada y cambian algunas palabras. Si vives en España y tu interés es Lisboa u Oporto, acostumbra también el oído a medios portugueses."
+    }
+   ]
+  },
+  "manualidades": {
+   "title": "Cursos de manualidades online: globos, velas, crochet y más",
+   "description": "Cursos de manualidades online para hacer en casa o vender: decoración con globos, velas, jabones, crochet, amigurumi, macramé, sublimación y serigrafía.",
+   "h1": "Cursos de manualidades para hacer con tus manos",
+   "intro": "Una mesa, buena luz y el material adecuado: con eso arranca casi cualquier manualidad. Lo que cambia es el espacio, el ruido, el olor y cuánto tarda cada pieza. Un llavero tejido se hace en el sofá; un arco de globos ocupa la sala entera. Usa esas diferencias para elegir.",
+   "cuerpo_md": "## Según el espacio y el tiempo que tengas\n\n**Poco espacio y ratos cortos.** El tejido es lo más portátil. Crochet empieza con un muestrario de puntos, sigue con la lectura de diagramas y llega a unos guantes y un crop top. Amigurumi se concentra en llaveros de personajes. El macramé cambia la aguja por nudos y sirve para piezas de pared o plantas. La porcelana fría pide apenas una mesa despejada para modelar rostros y figuras.\n\n**Una cocina o un taller ventilado.** Velas y jabones se trabajan con calor y mezclas. En jabones verás glicerina y también saponificación en frío, que usa soda cáustica: guantes, gafas y niños lejos.\n\n**Un rincón con máquinas.** Sublimación personaliza tazas y termos con plancha e impresora. Serigrafía estampa camisetas, papel, vidrio o madera a partir de un diseño vectorial, y enseña a montar un taller modesto. Son las dos opciones que mejor responden a pedidos repetidos, como los de una empresa o un equipo deportivo.\n\n**Fiestas y montajes fuera de casa.** Aquí mandan los globos, llamados bombas en Colombia.\n\n## Cinco cursos de globos, cinco usos\n\n- Decoración con globos: inflado, calibrado, atado y encintado para montajes. Es la puerta de entrada.\n- Bouquets: bases estables y estructuras altas.\n- Flores con globos: combinación de colores y formas.\n- Globos burbuja: esferas transparentes con pintura, confeti o vinil.\n- Globoflexia: figuras torcidas a mano y animación de fiestas.\n\n## Si piensas vender\n\nJoyería artesanal es el curso que más se ocupa de la marca, el precio y el empaque. Antes de poner precio a cualquier pieza, cronométrate: el material se calcula fácil y las horas se olvidan casi siempre.",
+   "faqs": [
+    {
+     "q": "¿Qué manualidad es buena para vender desde casa?",
+     "a": "La que puedas repetir con la misma calidad y enviar sin que se rompa. Velas, jabones y tazas sublimadas viajan bien y se regalan todo el año. Los globos se venden por evento, en tu zona. El tejido gusta mucho, pero lleva horas, así que conviene empezar por piezas pequeñas."
+    },
+    {
+     "q": "¿Con qué curso de globos empiezo?",
+     "a": "Con el de decoración, porque enseña a inflar al mismo tamaño, atar y armar tiras, que es la base de los demás. Después elige según tus pedidos: bouquets para regalos grandes, burbuja para mensajes personalizados, flores para arreglos y globoflexia si te gusta trabajar con niños."
+    },
+    {
+     "q": "¿Crochet y amigurumi son lo mismo?",
+     "a": "El amigurumi es una aplicación del crochet: muñecos tejidos en espiral y rellenos. El curso de crochet da una base más amplia, con diagramas y prendas. Si solo te interesan los personajes, puedes entrar por amigurumi, que comienza en los puntos básicos. En España y Argentina también se le dice ganchillo o tejido a crochet."
+    },
+    {
+     "q": "¿Cuesta mucho el material para empezar?",
+     "a": "Tejido, macramé y porcelana fría son los de menor gasto. Velas y jabones quedan en un punto medio, porque se compran insumos por kilo y moldes. Sublimación y serigrafía necesitan equipo. Consigue primero lo de una sola pieza y espera a terminarla antes de comprar al por mayor."
+    },
+    {
+     "q": "¿Encuentro los mismos insumos en mi país?",
+     "a": "Casi siempre, con otro nombre. El vinil es vinilo en España y Argentina, el icopor colombiano es unicel en México y tecnopor en Perú, y la porcelana fría se vende como pasta flexible en algunas tiendas. Busca por uso además de por nombre y pide muestras pequeñas al cambiar de proveedor."
+    }
+   ]
+  },
+  "moda-y-confeccion": {
+   "title": "Cursos de costura y confección online desde cero",
+   "description": "Cursos de costura y confección online: corte y confección, modistería, moldería, ropa interior y costura industrial. Mira cuál va con tu máquina y tu meta.",
+   "h1": "Cursos de costura, moldería y confección de ropa",
+   "intro": "Coser tiene dos mitades: dibujar el molde y unir la tela. Unos cursos reparten el tiempo entre las dos y otros se inclinan por una. Antes de elegir, mira qué máquina tienes, qué prenda te gustaría terminar primero y si coses para ti, para clientas o para producir en serie.",
+   "cuerpo_md": "## Nunca he usado una máquina\n\nCorte y confección desde cero es el recorrido más completo para arrancar: ordenar el puesto, conocer la máquina, tomar medidas, trazar y coser faldas, blusas, pantalones y shorts, con cierres y pretinas. Modistería en casa cubre un terreno parecido con pocos implementos y pone la atención en entender lo que pide cada clienta.\n\nEntre los dos, el primero se queda más tiempo en las técnicas de costura; el segundo te sirve si imaginas un cuarto pequeño y encargos de vecinas.\n\n## Coso, pero dependo de moldes ajenos\n\nVe a moldería y confección. Enseña a sacar el corpiño base, la falda y el vestido a partir de medidas, a mover pinzas y a corregir sobre el cuerpo o el maniquí. Es el paso que permite cambiar un diseño en vez de copiarlo. Según el país oirás moldería, patronaje o patrones: hablan de lo mismo.\n\n## Quiero especializarme\n\nLa ropa interior se cose con telas elásticas, encajes y avíos pequeños. El curso está planteado para máquina familiar y revisa medidas, tallas, puntadas y terminaciones. Las primeras prendas gastan poca tela, y eso perdona los errores.\n\n## Quiero producir\n\nCostura industrial habla de otro ritmo. Instalar el taller, reconocer las partes de las máquinas, trazar en todas las tallas y armar polos, buzos, leggins, chamarras o chalecos. También orienta a quien busca empleo en una fábrica. No enseña a reparar maquinaria.\n\n## Antes de la primera tela buena\n\nCose líneas rectas y curvas sobre retazos hasta que la puntada salga pareja. Lava y plancha la tela antes de cortarla, porque el algodón encoge. Y marca siempre el margen de costura en el molde, un olvido que cuesta más de una prenda.",
+   "faqs": [
+    {
+     "q": "¿Qué máquina de coser necesito?",
+     "a": "Una familiar con puntada recta y zigzag alcanza para corte y confección, modistería, moldería y ropa interior. La industrial es más rápida y resistente, pero ocupa espacio y cose sobre todo recto. Cómprala cuando tengas producción constante; antes, una buena máquina doméstica y agujas nuevas resuelven casi todo."
+    },
+    {
+     "q": "¿Corte y confección o modistería, cuál elijo?",
+     "a": "Corte y confección si quieres más prendas y técnicas detalladas, como falsos, sesgos y pretinas. Modistería si prefieres un comienzo sencillo en casa y te interesa atender encargos. Ambos son para principiantes, así que basta uno; lo que sigue después es moldería."
+    },
+    {
+     "q": "¿Las tallas son iguales en todos los países?",
+     "a": "No. Una 40 española no equivale a una 40 de otro mercado, y en México o Estados Unidos se numera distinto. Por eso los cursos trabajan con medidas del cuerpo. Anota busto, cintura, cadera y largos en centímetros y arma tu propia tabla con las personas para las que coses."
+    },
+    {
+     "q": "¿En cuánto tiempo haré mi primera prenda?",
+     "a": "Depende de cuánto practiques. Una falda recta o un short con elástico son buenos primeros proyectos, porque tienen pocas piezas. Deja camisas y pantalones con cierre para después. Hacer dos veces la misma prenda enseña más que saltar a otra cuando la primera queda torcida."
+    }
+   ]
+  },
+  "musica": {
+   "title": "Clases de música online: guitarra, piano, canto y beats",
+   "description": "Clases de música online para empezar en casa: guitarra acústica, piano, canto y creación de beats. Conoce qué necesitas y qué enseña cada curso.",
+   "h1": "Clases de música para aprender en casa",
+   "intro": "Guitarra, piano, voz o computador. Cada curso de música de esta sección toma uno de esos caminos y empieza desde el principio. Si no tienes instrumento todavía, lee la comparación de abajo antes de comprar uno: hay gastos que pueden esperar y otros que evitan frustraciones.",
+   "cuerpo_md": "## Tres preguntas para decidir\n\n**¿Qué suena en tu casa?** La mejor pista es la música que ya escuchas. Si cantas encima de baladas y rancheras, la guitarra te acompaña pronto. Si te fijas en los instrumentales de rap y trap, lo tuyo es producir.\n\n**¿Con qué cuentas?** Una guitarra acústica económica y bien afinada es suficiente. Para piano sirve un teclado, idealmente de 61 teclas o más y con sensibilidad. Para hacer beats necesitas computador, un programa de audio y audífonos decentes. Para cantar, tu voz y un lugar donde no te dé pena equivocarte.\n\n**¿Cuánto ruido puedes hacer?** Teclado y beats se practican con audífonos a medianoche. La guitarra y la voz, no.\n\n## Lo que hace cada curso\n\n**Guitarra acústica desde cero.** Rasgueos de distintos géneros, lectura de tablaturas y primeras canciones. Los dedos duelen las primeras semanas y luego se acostumbran.\n\n**Piano para principiantes.** Coordinación de las dos manos, oído para sacar canciones y riffs. Va hacia tocar temas que te gusten.\n\n**DJ desde cero.** Atención al nombre: enseña a crear instrumentales de rap, trap y hip hop en un software, con baterías, estructura y texturas. Para mezclar en vivo con controladora o tornamesas tendrás que buscar otra formación.\n\n**Canto.** Para quien quiere trabajar la voz. Revisa en su ficha lo que enseña y, si te quedan dudas sobre el nivel, escríbenos antes de pagar. Si al cantar sientes dolor o ronquera que no pasa, detente y consulta a un médico o a un fonoaudiólogo.\n\n## Cómo practicar\n\nQuince minutos con metrónomo valen más que una hora tocando siempre la parte que ya sale. Baja la velocidad hasta que no haya errores y súbela poco a poco. Grábate: el oído es más honesto cuando no está ocupado tocando.",
+   "faqs": [
+    {
+     "q": "¿Es mejor empezar por piano o por guitarra?",
+     "a": "La guitarra te deja acompañar canciones pronto y se lleva a cualquier parte. El piano muestra las notas en orden y facilita entender la armonía, además de que no lastima los dedos. Elige el instrumento cuyo sonido te haga querer sentarte a practicar mañana, porque de eso depende que sigas."
+    },
+    {
+     "q": "¿Tengo que saber leer partituras?",
+     "a": "No para empezar. El curso de guitarra usa tablaturas, que indican cuerda y traste, y el de piano trabaja mucho de oído. La partitura se vuelve útil si después quieres tocar música clásica, entrar a un conservatorio o leer arreglos con otros músicos."
+    },
+    {
+     "q": "¿El curso de DJ enseña a mezclar en fiestas?",
+     "a": "No. Su tema es la producción de beats: elegir sonidos, diseñar baterías, estructurar y terminar un instrumental de rap, trap o hip hop. Si buscas controladora, sincronización de pistas y sesiones en vivo, este curso no lo cubre, y es mejor saberlo antes de pagarlo."
+    },
+    {
+     "q": "¿Aprendo igual sin un profesor que me escuche?",
+     "a": "Aprendes la técnica y el repertorio inicial, y te falta la corrección al momento. Para compensarlo, grábate, compara con el video y pide opinión a alguien que toque. Una clase presencial de vez en cuando, para revisar postura y tensión, completa bien un curso en línea."
+    }
+   ]
+  },
+  "oficios": {
+   "title": "Cursos de oficios online: electricidad, celulares, motos",
+   "description": "Cursos de oficios online para aprender a instalar y reparar: electricidad, celulares, lavadoras, motos, aire acondicionado, paneles solares y carpintería.",
+   "h1": "Cursos de oficios técnicos: instalar, reparar y construir",
+   "intro": "Esta sección es para quien prefiere un destornillador a una hoja de cálculo. Reúne cursos para trabajar en instalaciones de la casa, electrodomésticos, equipos electrónicos, vehículos y obra. En todos vale la misma regla: primero la seguridad, después el diagnóstico y solo entonces la herramienta.",
+   "cuerpo_md": "## Electricidad y energía\n\nDos cursos comparten el tema y apuntan a personas distintas. **Electricidad residencial** va a lo cotidiano de una vivienda: medir con voltímetro, reconocer cables, cambiar tomas, interruptores, plafones y timbres. **Electricista como negocio** añade planos, un tablero didáctico y cotizaciones, para quien piensa ofrecer el servicio.\n\n**Paneles solares** se limita a sistemas aislados, los que funcionan sin conectarse a la red. Es útil en fincas y zonas sin suministro. Llega con nociones eléctricas: te será más fácil.\n\n## Aparatos que entran al taller\n\nCelulares se centra en hardware: diagnóstico, desarme y cambio de piezas. Computadoras trata equipos de escritorio, desde escoger componentes hasta armar la torre; las portátiles quedan fuera. Lavadoras trabaja con modelos de carga superior, convencionales y digitales. Aires acondicionados enseña mantenimiento en hogares, con equipos inverter y tipos de gas.\n\nDe los cuatro, el de celulares ocupa menos espacio y el de lavadoras exige fuerza y transporte.\n\n## Ruedas y carrocería\n\nMecánica de bicicletas es la entrada más económica al mundo de la grasa. Motos cubre mantenimiento preventivo y arreglos cotidianos. El curso de soldadura está orientado a enderezado y pintura automotriz; si buscas estructuras o rejas, no es el indicado.\n\n## Casa y obra\n\nCarpintería enseña a diseñar y montar muebles con materiales de bajo costo. Remodelación de baños y cocinas mira la obra desde la planeación, con presupuesto, tiempos y contratistas. Cámaras de seguridad combina instalación, fallas y cotizaciones.\n\n## La parte legal\n\nAprender a hacerlo no siempre autoriza a cobrarlo. Las instalaciones eléctricas y los gases refrigerantes suelen requerir licencia o matrícula. Pregunta en tu país antes de firmar un trabajo.",
+   "faqs": [
+    {
+     "q": "¿Qué oficio técnico se aprende con menos herramienta?",
+     "a": "Bicicletas y celulares. Con un juego de llaves, un extractor y desmontadores haces mucho en una bici; en celulares bastan destornilladores de precisión, pinzas, ventosa y una alfombrilla antiestática. Practica con equipos propios o dañados que ya nadie use, nunca con el de un cliente en tu primera semana."
+    },
+    {
+     "q": "¿El voltaje cambia lo que enseñan los cursos?",
+     "a": "Los principios son iguales, pero los valores no. En Colombia, México, Ecuador y Estados Unidos las tomas domésticas rondan los 110 a 127 voltios; en España, Argentina, Chile y Perú, los 220 a 230. Cambian también los enchufes, los colores del cableado y la norma técnica. Consulta siempre la de tu país."
+    },
+    {
+     "q": "¿Puedo trabajar como electricista con el certificado?",
+     "a": "El certificado prueba que terminaste el curso, no te habilita como instalador. Muchos países exigen matrícula, licencia o carné para firmar una instalación. Puedes usar lo aprendido para entender tu casa o ayudar a un profesional matriculado mientras reúnes ese requisito."
+    },
+    {
+     "q": "¿Electricidad residencial o electricista como negocio?",
+     "a": "Residencial, si quieres resolver arreglos de tu casa y cambiar tomas o interruptores con seguridad. Electricista como negocio, si además necesitas leer planos, montar un tablero de práctica y presentar cotizaciones. Los dos admiten principiantes y comparten temas, así que con uno basta para empezar."
+    },
+    {
+     "q": "¿Hay curso de plomería?",
+     "a": "Por ahora no hay uno dedicado a plomería, o fontanería, como se dice en España. El de remodelación de baños y cocinas aborda la planeación de la obra y el trabajo con contratistas, pero no enseña a instalar tuberías. Escríbenos por WhatsApp si ese es el oficio que buscas."
+    }
+   ]
+  },
+  "panaderia-y-pasteleria": {
+   "title": "Cursos de panadería y pastelería online desde cero",
+   "description": "Cursos de panadería y pastelería online: pan casero, tortas con fondant, cupcakes, galletas, postres y bombones. Mira cuál va con lo que quieres hornear.",
+   "h1": "Cursos de panadería, pastelería y repostería",
+   "intro": "La masa de pan se trabaja con las manos y con tiempo; un bizcocho, con balanza y sin abrir el horno. Son oficios vecinos que piden temperamentos distintos. Esta página te ayuda a separar los cursos de hornear de los de decorar, que es donde más gente se equivoca al escoger.",
+   "cuerpo_md": "## Hornear\n\n**Pan.** El curso de panadería artesanal trabaja el amasado con levadura y llega a piezas concretas: pan de hamburguesa, roles de canela, conchas mexicanas y panes con relleno.\n\n**Bizcochos, postres fríos y galletas.** Es el terreno de pastelería desde cero, que además ofrece una clase en vivo al mes. Para una primera vez suele ser la opción más equilibrada.\n\n**Postres de vitrina.** Repostería fina reúne tortas, cremas, tres leches, macarrones y trufas. Admite cualquier nivel, aunque los macarrones ponen a prueba a todo el mundo.\n\n**Un solo producto.** Galletas artesanales y cupcakes se quedan en su tema y suman la parte de organizar una venta. El de galletas se ocupa de masas y variedades, no del glaseado real detallado.\n\n## Decorar\n\nLos dos cursos de fondant enseñan a cubrir y adornar, y dan por hecho que el bizcocho ya está. El de fondant y pastelería artística introduce la pasta laminada y el pastillaje. El de tortas decoradas desde cero se dirige a diseños finos y de dibujos animados. Si tu bizcocho todavía se hunde en el centro, resuelve eso primero.\n\n## Chocolate\n\nChocolatería usa cobertura con sabor a chocolate, que se funde y se moldea sin atemperar. Harás bombones, trufas, fresas bañadas y cajas de regalo. Requiere moldes, un termómetro sencillo y una cocina fresca.\n\n## Un mismo dulce con varios nombres\n\nLo que en Colombia es torta o ponqué, en México es pastel, en España tarta y en Perú o Chile puede ser queque si va sin relleno. El merengue y la crema batida también cambian de nombre. Guíate por la foto y los ingredientes.\n\n## Tres compras que sí valen la pena\n\nUna balanza digital, un termómetro de horno y moldes del tamaño que indique la receta. El termómetro sorprende: muchos hornos domésticos marcan una temperatura y tienen otra.",
+   "faqs": [
+    {
+     "q": "¿Qué diferencia hay entre pastelería y repostería?",
+     "a": "En el uso diario se mezclan. Pastelería suele referirse a masas, bizcochos y tortas; repostería abarca además cremas, postres fríos, dulces y chocolates. Al elegir, mira las preparaciones: pastelería desde cero va por bizcochos, postres fríos y galletas, y repostería fina por tortas, macarrones y trufas."
+    },
+    {
+     "q": "¿Puedo hacer los cursos con un horno casero?",
+     "a": "Sí, están pensados para trabajar en casa. Hornea en la parrilla del medio, precalienta con tiempo y comprueba la temperatura con un termómetro. Si tu horno es pequeño, divide la masa en dos tandas. Chocolatería y los postres fríos apenas lo necesitan."
+    },
+    {
+     "q": "¿Empiezo por el fondant o por los bizcochos?",
+     "a": "Por los bizcochos. El fondant pesa, y sobre una torta blanda o húmeda se agrieta o se desliza. Cuando logres capas parejas y firmes, pasa al curso de decoración. También puedes ensayar el cubrimiento sobre una base de poliestireno para soltar la mano sin gastar ingredientes."
+    },
+    {
+     "q": "¿Se consiguen los ingredientes en cualquier país?",
+     "a": "Los principales, sí. Vigila la harina: la de fuerza de España se parece a la harina panadera de Latinoamérica, y la de repostería tiene menos proteína. La crema para batir es nata en España, y en Argentina, crema de leche. Fíjate en el porcentaje de grasa, que debe rondar el 35 %."
+    },
+    {
+     "q": "¿Puedo vender lo que hornee en casa?",
+     "a": "Depende de las normas de alimentos del lugar donde vives. Algunos sitios permiten la venta casera con registro y curso de manipulación; otros exigen una cocina inspeccionada. Infórmate antes de aceptar encargos, etiqueta los alérgenos y calcula costos con gas, empaque y tu tiempo incluidos."
+    }
+   ]
+  }
+ },
+ "nosotros": {
+  "title": "Quiénes somos: Sably, una plataforma para aprender oficios",
+  "description": "Sably es una plataforma de educación online nacida en Colombia. Aquí te contamos quién dicta los cursos, quién los cobra y qué hacemos nosotros.",
+  "h1": "Una plataforma para aprender a trabajar con lo que sabes hacer",
+  "cuerpo_md": "Sably empezó a principios de 2021, en plena pandemia, cuando el trabajo de mucha gente estaba cambiando a la fuerza. Es un proyecto colombiano de Connexis, una agencia de desarrollo web y marketing digital, y hoy se puede estudiar aquí desde cualquier lugar donde se hable español.\n\n## En qué creemos\n\nLos programas de inteligencia artificial redactan, calculan y resumen. Cortar el cabello de un cliente nervioso, encontrar la avería de una lavadora o ajustar un vestido sobre el cuerpo sigue dependiendo de una persona con criterio y buenas manos. Por eso empezamos por los oficios. A su lado pusimos habilidades digitales que ayudan a sostenerlos: llevar las redes de un negocio, atender por WhatsApp, ordenar cuentas en Excel, tomar buenas fotos.\n\n## Qué hacemos nosotros y qué hacen otros\n\nConviene tenerlo claro antes de comprar:\n\n- **Los docentes** crean y dictan los cursos. Son profesionales o escuelas independientes, y su nombre aparece en la ficha cuando lo han publicado.\n- **Hotmart** cobra, entrega el acceso, emite el certificado de finalización y tramita los reembolsos.\n- **Sably** elige qué cursos mostrar, los ordena por área, publica guías gratuitas y responde tus dudas por WhatsApp.\n\n## Cómo contamos un curso\n\nUna ficha tiene que servir también para descartar. Por eso buscamos que diga qué enseña el curso, qué necesitas tener en casa y a quién no le conviene. El precio se muestra en tu moneda si Hotmart cobra en ella, o en dólares, y el certificado se describe como lo que es: un documento digital que acredita que terminaste, distinto de un título oficial.\n\n## Después de inscribirte\n\nEl acceso llega al correo que usaste al pagar. Las lecciones quedan contigo de por vida. Si el curso no era lo que buscabas, tienes al menos 7 días para pedir la devolución en Hotmart, según sus condiciones. Si algo no llega o no sabes dónde pedirlo, escríbenos y te indicamos el camino.\n\n## Hacia dónde queremos ir\n\nQueremos ser el lugar al que acude quien habla español y quiere aprender un oficio por internet. Para eso seguiremos sumando cursos bien explicados y más habilidades digitales, con programación y SEO entre las próximas."
+ },
+ "paises": {
+  "titulo": "Estudia en español desde el país en el que estés",
+  "texto": "Los cursos son los mismos en toda Latinoamérica, España y Estados Unidos: mismas clases, mismo docente y mismo certificado. Cambian dos cosas, la moneda en la que ves el precio y los medios con los que puedes pagar. Reconocemos tu país al entrar y, si no acertamos, lo cambias en el selector de moneda. Tarjeta y PayPal funcionan en todos; las demás opciones dependen del curso y aparecen en la página de pago de Hotmart antes de confirmar.",
+  "lista": [
+   "Colombia: pesos colombianos. También PSE, Nequi, Bancolombia y efectivo en Efecty.",
+   "México: pesos mexicanos. También OXXO, SPEI, Mercado Pago y Kueski.",
+   "Perú: soles. También Yape y PagoEfectivo.",
+   "Chile: pesos chilenos. También Sencillito, MACH y Servipag.",
+   "Argentina: pesos argentinos. También Mercado Pago.",
+   "Ecuador: dólares, con tarjeta o PayPal.",
+   "España: euros. También Klarna y débito SEPA.",
+   "Estados Unidos: dólares. También Klarna y Google Pay.",
+   "Centroamérica, el Caribe y el resto de Sudamérica: precio en dólares, con tarjeta o PayPal."
+  ]
+ },
+ "pie": {
+  "texto": "Cursos online de oficios y habilidades prácticas, en español. Las clases son de docentes independientes; el pago, el acceso y la garantía de 7 días van por Hotmart.",
+  "disponible": "Estudia en español desde Argentina, Bolivia, Chile, Colombia, Costa Rica, Ecuador, El Salvador, España, Estados Unidos, Guatemala, Honduras, México, Nicaragua, Panamá, Paraguay, Perú, Puerto Rico, República Dominicana, Uruguay y Venezuela."
+ },
+ "blog": {
+  "title": "Guías prácticas de oficios, paso a paso | Blog de Sably",
+  "description": "Guías gratis para practicar un oficio en casa: materiales, medidas, errores comunes y cómo corregirlos. Las primeras son de pastelería, en gramos.",
+  "h1": "Guías para practicar un oficio en casa",
+  "intro": "Cada guía resuelve una tarea concreta: qué comprar, en qué orden trabajar y cómo saber si salió bien. Las primeras son de pastelería, con cantidades en gramos y los nombres que recibe cada preparación en los distintos países. Se leen gratis y sin registro."
+ },
+ "menu": {
+  "cursos": "Cursos",
+  "belleza-online": "Belleza",
+  "panaderia-y-pasteleria": "Pan y pastelería",
+  "gastronomia": "Cocina",
+  "oficios": "Oficios técnicos",
+  "moda-y-confeccion": "Costura y moda",
+  "bienestar": "Masajes y bienestar",
+  "manualidades": "Manualidades",
+  "emprendimiento": "Negocio y ventas",
+  "cuidado-animal": "Mascotas",
+  "idiomas": "Idiomas",
+  "musica": "Música",
+  "hospitalidad": "Bar, café y eventos",
+  "blog": "Guías",
+  "nosotros": "Quiénes somos",
+  "contacto": "Escríbenos"
+ }
+}

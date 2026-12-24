@@ -1,3 +1,4 @@
+import { HOST_SITIO, MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
 import { getLiveSiteSettings } from './live-site-settings';
 import { env } from 'virtual:sably-runtime';
 import { DEFAULT_COUNTRY, type Country } from './countries';
@@ -23,11 +24,12 @@ export interface HreflangAlternate {
  * Las city landings no llevan hreflang (no mapean 1:1 entre países).
  */
 export async function countryAlternates(pathAfterCountry: string): Promise<HreflangAlternate[]> {
+  if (MODO_GLOBAL) return []; // una sola URL por página: no hay versiones por país
   const COUNTRIES = await getCountries();
   const clean = pathAfterCountry.startsWith('/') ? pathAfterCountry : `/${pathAfterCountry}`;
   const alternates: HreflangAlternate[] = COUNTRIES.map((c) => ({
     hreflang: c.hreflang,
-    href: `${SITE.url}/${c.code}${clean}`,
+    href: `${SITE.url}${basePais(c.code)}${clean}`,
   }));
   if (COUNTRIES.some(c => c.code === DEFAULT_COUNTRY)) alternates.push({
     hreflang: 'x-default',
@@ -317,7 +319,7 @@ export async function cursosParaListado(cursos: readonly Course[], country: Coun
     if (!cotizacion.sinProducto && !enPausa) enVenta.add(course.id);
     return {
       name: course.data.title,
-      url: `${SITE.url}/${country.code}/${course.id}/`,
+      url: `${SITE.url}${basePais(country.code)}/${course.id}/`,
       description: course.data.shortDescription,
       price: oferta?.precio.hoy ?? null,
       priceCurrency: cotizacion.currency,
@@ -418,7 +420,7 @@ export function websiteSchema() {
     '@type': 'WebSite',
     '@id': `${SITE.url}/#website`,
     name: SITE.name,
-    alternateName: ['Sably Cursos Online', 'Sably Academy', 'sably.co'],
+    alternateName: ['Sably Cursos Online', 'Sably Academy', HOST_SITIO],
     url: `${SITE.url}/`,
     description: SITE.description,
     inLanguage: 'es',

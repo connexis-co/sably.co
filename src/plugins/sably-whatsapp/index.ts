@@ -1,3 +1,4 @@
+import { rutaVisible } from '@/lib/modo-sitio';
 import { definePlugin, PluginRouteError } from 'emdash';
 import { escapeHtmlAttr } from 'emdash/page';
 import { courseSlugFromPage, resolveWhatsApp, validateSettings, withDefaults, type WhatsAppSettings } from './model';
@@ -117,7 +118,7 @@ export function createPlugin() {
         const [requestedCountry, course]=await Promise.all([getCountry(segments[0] ?? ''), courseSlug ? getCourse(courseSlug) : Promise.resolve(null)]);
         const country=requestedCountry ?? await getCountry('co');
         if (!country) return null;
-        const resolved=resolveWhatsApp(config, {path:url.pathname,course:courseSlug,title:course?.data.title ?? page.pageTitle ?? page.title ?? 'los cursos de Sably',category:course?.data.category ?? '',country:country.code,countryName:country.name,countryNumber:country.whatsapp,url:url.origin+url.pathname});
+        const resolved=resolveWhatsApp(config, {path:rutaVisible(url.pathname),course:courseSlug,title:course?.data.title ?? page.pageTitle ?? page.title ?? 'los cursos de Sably',category:course?.data.category ?? '',country:country.code,countryName:country.name,countryNumber:country.whatsapp,url:url.origin+rutaVisible(url.pathname)});
         if(!resolved)return null;
         return [{kind:'html',placement:'body:end',key:'sably-whatsapp',html:renderButton(config,resolved)},{kind:'inline-script',placement:'body:end',key:'sably-whatsapp-events',code:SCRIPT}];
       },

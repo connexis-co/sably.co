@@ -1,3 +1,4 @@
+import { MODO_GLOBAL } from './modo-sitio';
 import type {BlogPost,RichBlock} from './emdash-content';
 import {indexableAtPath} from './cms-indexability';
 
@@ -10,6 +11,7 @@ export function mercadoDeGuia(
  post: Pick<BlogPost, 'richBody'>, siteUrl: string,
  countries: readonly {code: string}[], fallback: string,
 ): string {
+ if (MODO_GLOBAL) return fallback; // manda el país de la visita
  const markets = new Set<string>();
  const origin = new URL(siteUrl).origin;
  for (const block of post.richBody ?? []) {
@@ -35,7 +37,9 @@ function linkedCourses(blocks:RichBlock[]|null,siteUrl:string):Set<string> {
   const marks=Array.isArray(block.markDefs)?block.markDefs:[];
   for(const mark of marks as Record<string,unknown>[]){
    if(mark._type!=='link'||typeof mark.href!=='string')continue;
-   try{const link=new URL(mark.href,siteUrl);const parts=link.pathname.split('/').filter(Boolean);if(origins.includes(link.origin)&&parts.length===2&&/^[a-z]{2}$/.test(parts[0]??''))slugs.add(parts[1]!);}catch{/* not a URL */}
+   try{const link=new URL(mark.href,siteUrl);const parts=link.pathname.split('/').filter(Boolean);if(!origins.includes(link.origin))continue;if(parts.length===2&&/^[a-z]{2}$/.test(parts[0]??''))slugs.add(parts[1]!);
+    // Modo global: la ficha es `/{curso}/`.
+    else if(MODO_GLOBAL&&parts.length===1)slugs.add(parts[0]!);}catch{/* not a URL */}
   }
  }
  return slugs;

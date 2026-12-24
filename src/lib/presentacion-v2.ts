@@ -1,3 +1,5 @@
+import { HOST_SITIO } from './modo-sitio';
+
 /** Pequeñas reglas de presentación del tema V2, compartidas por la ficha y la caja. */
 
 /**
@@ -9,7 +11,7 @@
 export function fotoPropia(url: string | null | undefined): url is string {
   if (!url) return false;
   if (url.startsWith('/') && !url.startsWith('//')) return true;
-  try { return new URL(url).hostname === 'sably.co'; } catch { return false; }
+  try { return new URL(url).hostname === HOST_SITIO; } catch { return false; }
 }
 
 /** «MasterClasses.La®» → «MC»; «Mauricio Duque Zuluaga» → «MD». */

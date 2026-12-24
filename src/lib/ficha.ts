@@ -4,6 +4,7 @@
  * tal cual: precio, cupón, atribución, FAQ, títulos y JSON-LD salen de un solo
  * sitio, así un tema nunca puede afirmar algo distinto que el otro.
  */
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
 import {readVerifiedCourseReviews} from '@/lib/verified-course-reviews';
 import { duracionCurso } from '@/lib/duracion';
 import {courseWatch} from '@/lib/course-watch';
@@ -33,6 +34,8 @@ import { readUpcomingPromos } from '@/plugins/sably-operations/public';
 import { env } from 'virtual:sably-runtime';
 import { countryAlternates, breadcrumbSchema, conMarca, faqSchema, courseSchema } from '@/lib/seo';
 import { SITE, CDN_URL } from '@/lib/site';
+import { PARAMETRO_PAIS, paisDelComprador } from '@/lib/pais-visita';
+import { FAQ_PAGO_GLOBAL, RESPUESTA_PRECIO_GLOBAL } from '@/lib/textos-globales';
 import { conciseTitle } from '@/lib/seo-title';
 
 export interface FichaProps {
@@ -55,7 +58,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
   ctx.headers.set('X-Sably-Content-Source', content.source);
   ctx.headers.set('X-Sably-Locale-Source', content.localeSource);
   const category = (await cms.getCategory(course.data.category))!;
-  const base = `/${country.code}`;
+  const base = basePais(country.code);
   const coursePath = city ? `${base}/${city.slug}/${course.id}/` : `${base}/${course.id}/`;
 
 
@@ -81,7 +84,8 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
   const localesDelCurso = (await cms.getCourseLocales(course.id)).filter(
     (l) => l.data.course === course.id,
   );
-  const tituloColisiona = locale
+  /* Modo global: una sola URL por curso, no hay con quién colisionar. */
+  const tituloColisiona = MODO_GLOBAL ? false : locale
     ? localesDelCurso.filter((l) => l.data.meta_title === locale.data.meta_title).length > 1
     : localesDelCurso.length < COUNTRIES.length - 1;
 
@@ -93,11 +97,12 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
      banner y el repintado de precio apliquen solo las promociones dirigidas a él. */
   const proveedor = proveedorDe(course.data.proveedor);
 
+  const comprador = paisDelComprador(ctx.locals as App.Locals, country.code);
   const ctaUrl = buildHotmartUrl({
     baseUrl: course.data.hotmartUrl,
     aceptaCupon: conCupon,
     courseSlug: course.id,
-    countryCode: country.code,
+    countryCode: comprador,
     citySlug: city?.slug,
   });
 
@@ -206,13 +211,18 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
   /* Los enlaces a otros países conservan los parámetros que cambian la página (`promo`…), no los de
      seguimiento: la ficha con `utm_*`/`fbclid` es la misma copia que la limpia (public-delivery). */
   const marketQuery = new URLSearchParams([...new URLSearchParams(ctx.url.search)].filter(([name]) => !isIgnoredOriginParam(name)));
+  const enlaceMercado = (codigo: string): string => {
+    const query = new URLSearchParams(marketQuery);
+    if (MODO_GLOBAL) query.set(PARAMETRO_PAIS, codigo);
+    return `${basePais(codigo)}/${course.id}/${query.size ? `?${query}` : ''}#compra`;
+  };
   const marketLinks = COUNTRIES.filter(item => item.code !== country.code).map(item => ({
     label: item.name,
-    href: '/' + item.code + '/' + course.id + '/' + (marketQuery.size ? '?' + marketQuery : '') + '#compra'
+    href: enlaceMercado(item.code)
   }));
   /* Atribución completa siempre, aunque falle la cotización: país del checkout y, si la campaña
      aplica a este creador y no está confirmada como rebaja visible, su cupón (cotizarCurso). */
-  const localCheckout = enlaceDeCompra(ctaUrl, country.code, offer ? null : cuponEnEnlace);
+  const localCheckout = enlaceDeCompra(ctaUrl, comprador, offer ? null : cuponEnEnlace);
 
   /* Video de presentación: vive en R2 (cdn.sably.co). Sin CDN configurado no se
      pinta el reproductor, así el entorno local no queda con un <video> roto. */
@@ -228,7 +238,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
 
   /* FAQs: las del curso + banco estándar (garantiza ≥8 por página, con FAQPage schema). */
   /* Con la venta en pausa no se afirma con qué se paga ESTE curso: queda la respuesta general del país. */
-  const FAQ_PAGO = faqPagoPais(country, ventaPausada ? undefined : medios);
+  const FAQ_PAGO = MODO_GLOBAL ? FAQ_PAGO_GLOBAL : faqPagoPais(country, ventaPausada ? undefined : medios);
   const STANDARD_FAQS = [
     FAQ_PAGO,
     {
@@ -265,7 +275,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
     : /* Las variantes de país traen precios, descuentos y medios de pago que no
          coinciden con el checkout: se quitan, el precio sale de esta ficha y los
          medios de pago de la lista verificada del país. */
-      faqsHonestas(baseFaqsRaw, { precioTexto, oferta: offer && { precio: offer.price, cupon: offer.coupon, hasta: offer.end }, faqPago: FAQ_PAGO, cuotas, ventaPausada });
+      faqsHonestas(baseFaqsRaw, { precioTexto, oferta: offer && { precio: offer.price, cupon: offer.coupon, hasta: offer.end }, faqPago: FAQ_PAGO, cuotas, ventaPausada, respuestaPrecio: MODO_GLOBAL ? RESPUESTA_PRECIO_GLOBAL : undefined });
   const faqs = city
     ? [
         {
@@ -310,7 +320,10 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
             : tituloPais,
         ),
       );
-  const title = conciseTitle(generatedTitle, [
+  const title = conciseTitle(generatedTitle, MODO_GLOBAL ? [
+    `${course.data.title} online`,
+    course.data.title,
+  ] : [
     `${course.data.title} en ${city?.name ?? country.name}`,
     `${course.data.title.replace(/^Curso de /i, '')} | ${city?.name ?? country.name}`,
   ]);
@@ -327,7 +340,7 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
   };
 
   const descPais = locale?.data.meta_description ?? course.data.shortDescription;
-  const descColisiona = locale
+  const descColisiona = MODO_GLOBAL ? false : locale
     ? localesDelCurso.filter((l) => l.data.meta_description === locale.data.meta_description).length > 1
     : localesDelCurso.length < COUNTRIES.length - 1;
   /* Sin producto, la descripción y el subtítulo no pueden prometer certificado,
@@ -369,10 +382,10 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
       comprable: !sinProducto,
       category: category.name,
       workload: duracionCurso.iso(course.id),
-      teaches: course.data.learnings,
+      teaches: MODO_GLOBAL ? learnings : course.data.learnings,
       level: course.data.level,
       // Un solo grupo: el creador no publica módulos; el temario son sus puntos.
-      syllabus: course.data.modules.length === 1 ? course.data.modules[0]!.lessons : course.data.modules.map((m) => m.title),
+      syllabus: MODO_GLOBAL && !course.data.modules.some((m) => m.lessons.length) ? [] : course.data.modules.length === 1 ? course.data.modules[0]!.lessons : course.data.modules.map((m) => m.title),
       datePublished: course.data.publishedAt.toISOString(),
       // Same first-party data as the visible VerifiedReviews section below.
       verifiedReviews,

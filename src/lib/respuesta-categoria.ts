@@ -6,6 +6,8 @@
  * países solo cambian el nombre, el precio y la moneda, porque es lo único que
  * cambia de verdad.
  */
+import { sinVideo } from './formato-curso';
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
 import type { Course } from './emdash-content';
 import type { Country } from './countries';
 import { duracionCurso } from './duracion';
@@ -55,12 +57,13 @@ export function enumerar(partes: readonly string[]): string {
 export function respuestaDeCategoria({ area, pais, cursos, subcategorias, precios }: Entrada): RespuestaCategoria | null {
   if (!cursos.length) return null;
   const nombre = area.toLocaleLowerCase('es');
+  const desde = MODO_GLOBAL ? 'desde cualquier país' : `desde ${pais.name}`;
   const texto = (valor: number, moneda: string) => importe(valor, moneda, pais.hreflang).texto;
 
   const temas = subcategorias.filter((s) => cursos.some((c) => c.data.subcategory === s.slug)).map((s) => enFrase(s.name));
   const que = cursos.length === 1
-    ? `En Sably hay un curso de ${nombre} online que puedes tomar desde ${pais.name}: ${cursos[0]!.data.title}.`
-    : `En Sably hay ${cursos.length} cursos de ${nombre} online que puedes tomar desde ${pais.name}${temas.length > 1 ? `: ${enumerar(temas)}` : ''}.`;
+    ? `En Sably hay un curso de ${nombre} online que puedes tomar ${desde}: ${cursos[0]!.data.title}.`
+    : `En Sably hay ${cursos.length} cursos de ${nombre} online que puedes tomar ${desde}${temas.length > 1 ? `: ${enumerar(temas)}` : ''}.`;
 
   const conPrecio = cursos.map((c) => precios.get(c.id)).filter((p): p is PrecioTarjeta => !!p);
   const menor = conPrecio.reduce<PrecioTarjeta | null>((min, p) =>
@@ -70,17 +73,17 @@ export function respuestaDeCategoria({ area, pais, cursos, subcategorias, precio
       ? ` con el cupón ${menor.cupon}, que se aplica al inscribirte desde Sably; sin el cupón, ese curso cuesta ${texto(menor.normal, menor.moneda)}` : ''}.`;
 
   return {
-    pregunta: `¿Dónde hacer cursos de ${nombre} online en ${pais.name}?`,
+    pregunta: `¿Dónde hacer cursos de ${nombre} online${MODO_GLOBAL ? ' en español' : ` en ${pais.name}`}?`,
     respuesta: [
       que, cuanto,
-      'Las clases son en video, las ves a tu ritmo y el acceso es de por vida.',
+      cursos.some((c) => sinVideo(c.id)) ? 'Se estudian online, a tu ritmo, y el acceso es de por vida.' : 'Las clases son en video, las ves a tu ritmo y el acceso es de por vida.',
       'Al terminar, Hotmart emite un certificado digital de finalización.',
     ].filter(Boolean).join(' '),
-    tituloTabla: `Precios de los cursos de ${nombre} en ${pais.name}`,
+    tituloTabla: `Precios de los cursos de ${nombre}${MODO_GLOBAL ? '' : ` en ${pais.name}`}`,
     filas: cursos.map((c) => ({
       id: c.id,
       titulo: c.data.title,
-      href: `/${pais.code}/${c.id}/`,
+      href: `${basePais(pais.code)}/${c.id}/`,
       descripcion: c.data.shortDescription,
       detalle: [c.data.level, duracionCurso.larga(c.id)].filter(Boolean).join(' · '),
       precio: precios.get(c.id) ?? null,

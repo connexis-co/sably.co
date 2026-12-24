@@ -4,8 +4,10 @@
  * Solo avisa: no cambia URL, canónicas ni contenido. La clave es pública por diseño (public/<clave>.txt,
  * la misma que usa scripts/indexar.mjs). Solo corre en producción: dev.sably.co nunca avisa.
  */
+import { HOST_SITIO, ORIGEN_SITIO, rutaPais } from './modo-sitio';
+
 export const CLAVE_INDEXNOW = '60efb6327213c3f264d445b5357cb63d';
-const SITIO_PRODUCCION = 'https://sably.co';
+const SITIO_PRODUCCION = ORIGEN_SITIO;
 
 interface Entrada { slug?: unknown; data?: unknown; [campo: string]: unknown }
 
@@ -26,7 +28,7 @@ export function urlsAlPublicar(coleccion: string, entrada: Entrada, paises: read
   if (coleccion !== 'courses') return [];
   const hotmart = String(datos.hotmart_url ?? datos.hotmartUrl ?? '');
   if (!hotmart || /PENDIENTE/i.test(hotmart)) return [];
-  return paises.map((pais) => `${sitio}/${pais}/${slug}/`);
+  return [...new Set(paises.map((pais) => `${sitio}${rutaPais(pais, `/${slug}/`)}`))];
 }
 
 export const esProduccion = (sitio: string): boolean => sitio.replace(/\/+$/, '') === SITIO_PRODUCCION;
@@ -38,7 +40,7 @@ export async function avisarIndexNow(urls: string[], registro: { info: (m: strin
     const r = await pedir('https://api.indexnow.org/indexnow', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify({ host: 'sably.co', key: CLAVE_INDEXNOW, keyLocation: `${SITIO_PRODUCCION}/${CLAVE_INDEXNOW}.txt`, urlList: urls }),
+      body: JSON.stringify({ host: HOST_SITIO, key: CLAVE_INDEXNOW, keyLocation: `${SITIO_PRODUCCION}/${CLAVE_INDEXNOW}.txt`, urlList: urls }),
       signal: AbortSignal.timeout(8000),
     });
     registro.info('IndexNow', { urls: urls.length, estado: r.status });

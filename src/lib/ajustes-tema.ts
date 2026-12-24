@@ -4,6 +4,7 @@
  * caché, así que es una consulta por render, no por visita), y guardarlos
  * invalida las páginas (ver `invalidatedTags` en public-delivery.ts).
  */
+import { MODO_GLOBAL } from './modo-sitio';
 import { DISENOS_FICHA, resolverTema, temaPorDefecto, type DisenoFicha, type Tema, type TemaResuelto } from './tema';
 import { SUBTITULO_SABLY, TITULO_SABLY } from './caja/sably';
 import { bloquesVisibles, listaDeTexto, type BloquePortada } from './portada-bloques';
@@ -312,7 +313,11 @@ export async function temaDeLaPeticion(astro: { url: URL; locals: App.Locals }):
   const { env } = await import('virtual:sably-runtime');
   const entorno = (env as unknown as { SABLY_TEMA_POR_DEFECTO?: string }).SABLY_TEMA_POR_DEFECTO;
   const ajustes = leerAjustesV2(await leerFilas(), entorno);
-  const resuelto = { ...resolverTema(astro.url, ajustes.temaPorDefecto), ajustes };
+  /* sably.academy solo existe en V2: el clásico enlaza por país y no se compila para él. */
+  const resuelto = MODO_GLOBAL
+    ? { tema: 'v2' as const, forzado: false, ajustes: { ...ajustes, temaPorDefecto: 'v2' as const, mostrarCiudades: false, selectorCiudad: false,
+      fichaTema: ajustes.fichaTema === 'v2' ? 'v2' as const : 'v2b' as const } }
+    : { ...resolverTema(astro.url, ajustes.temaPorDefecto), ajustes };
   astro.locals.sablyTema = resuelto;
   return resuelto;
 }
