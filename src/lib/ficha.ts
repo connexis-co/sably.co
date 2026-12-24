@@ -371,7 +371,8 @@ export async function cargarFicha({ country, city, content }: FichaProps, ctx: F
       workload: duracionCurso.iso(course.id),
       teaches: course.data.learnings,
       level: course.data.level,
-      syllabus: course.data.modules.map((m) => m.title),
+      // Un solo grupo: el creador no publica módulos; el temario son sus puntos.
+      syllabus: course.data.modules.length === 1 ? course.data.modules[0]!.lessons : course.data.modules.map((m) => m.title),
       datePublished: course.data.publishedAt.toISOString(),
       // Same first-party data as the visible VerifiedReviews section below.
       verifiedReviews,

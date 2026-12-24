@@ -6,7 +6,9 @@
  * va una sola vez fuera de la caja (`seo-test`, `v2-hecho-repetido`) y ya los dicen «Cómo funciona Sably» y «Cómo se
  * estudia». Una `<dl>`: cada cifra es un `<dt>` y su explicación un `<dd>`; todo en el HTML inicial, 0 KB de JS.
  * La lámina monta una «placa de fotogramas» sobre la foto: no hay fotogramas reales de las lecciones, así que no se
- * pinta (nada de relleno). La foto es la del oficio si existe y si no, una de estudiar con el celular; el pie lo dice.
+ * pinta (nada de relleno). Con el temario en un solo grupo (el creador no publica módulos ni número de lecciones) no hay
+ * cifras: `lecciones` llega en 0, `modulos` vacío y las filas llevan icono. La foto es la del oficio si existe y si no,
+ * una de estudiar con el celular; el pie lo dice.
  */
 import Icono from '@/components/v2/Icono.astro';
 interface Props {
@@ -29,6 +31,18 @@ const n = modulos.length;
           <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
             <dt><span class="v2-incluye-cifra v2-num">{lecciones}</span><span class="v2-incluye-hecho">Lecciones en vídeo</span></dt>
             <dd>Las ves desde el celular o el computador, a tu ritmo.</dd>
+          </div>
+        )}
+        {lecciones === 0 && (
+          <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
+            <dt><span class="v2-incluye-cifra"><Icono nombre="circle-play" tamano={32} /></span><span class="v2-incluye-hecho">Lecciones en vídeo</span></dt>
+            <dd>Las ves desde el celular o el computador, a tu ritmo.</dd>
+          </div>
+        )}
+        {lecciones === 0 && !minutos && (
+          <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
+            <dt><span class="v2-incluye-cifra"><Icono nombre="clock" tamano={32} /></span><span class="v2-incluye-hecho">Sin horarios</span></dt>
+            <dd>No hay fecha de inicio: avanzas cuando puedes.</dd>
           </div>
         )}
         {minutos != null && minutos > 0 && (

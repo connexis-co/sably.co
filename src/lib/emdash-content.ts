@@ -178,6 +178,9 @@ function courseData(value: unknown, context: string): { data: Course['data']; so
       lessons: strings(module.lessons, context, 'modules.lessons'),
     };
   });
+  // Temario en un solo grupo: el creador no publica módulos ni número de lecciones. La ficha enseña los puntos en una
+  // lista y ninguna cifra. En el CMS `lessons_count` es obligatorio, así que lo que traiga aquí no se usa.
+  if ((data.modules as unknown[]).length === 1) data.lessonsCount = undefined;
   if (data.instructor !== undefined) {
     const instructor = record(data.instructor, context, 'instructor');
     for (const field of ['name', 'title', 'bio']) text(instructor[field], context, `instructor.${field}`, field !== 'name');

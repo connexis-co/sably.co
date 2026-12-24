@@ -116,7 +116,7 @@ const indiceTexto = texto ? texto.titulos : titulosPanel;
 /* Duración real de vídeo (src/lib/duracion.ts); sin medición, la ficha no muestra duración. */
 const duracion = duracionCurso.larga(course.id);
 const datos = [
-  { icono: 'circle-play' as const, etiqueta: 'Lecciones', valor: `${course.data.lessonsCount} en vídeo` },
+  { icono: 'circle-play' as const, etiqueta: 'Lecciones', valor: course.data.lessonsCount ? `${course.data.lessonsCount} en vídeo` : 'En vídeo' },
   ...(duracion ? [{ icono: 'clock' as const, etiqueta: 'Duración del vídeo', valor: duracionCurso.corta(course.id) }] : []),
   { icono: 'signal' as const, etiqueta: 'Nivel', valor: course.data.level },
   { icono: 'infinity' as const, etiqueta: 'Ritmo', valor: 'A tu ritmo' },
@@ -137,6 +137,8 @@ const fotoIncluyeAlt = fotoOficio ? '' : FOTOS['foto-portada-aprende-1'].alt;
 const fotoIncluyePie = fotoOficio ? `${category.name}. Foto ilustrativa del oficio.` : 'Las lecciones se ven desde el celular o el computador. Foto ilustrativa.';
 /* C7: temario que enfoca (panel: temarioEnfoque). Con «enfoca», `<details name>` deja un solo módulo abierto aun sin JS. */
 const modoTemario = ajustes.bloquesFicha.temario;
+/* Un solo grupo: el creador no publica módulos ni número de lecciones. Puntos en una lista, sin cifras. */
+const temarioEnLista = course.data.modules.length === 1;
 const candidatasSobre = [...new Set([
   fotoTarjeta && fotoTarjeta !== portada ? fotoTarjeta : null,
   fotoOficio ? srcFoto(fotoOficio) : null,
@@ -311,7 +313,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
             <div id="panel-estudia" class="v2-panel" role="region" aria-labelledby="titulo-estudia">
               <h3 id="titulo-estudia" class="font-display text-d28">Cómo se estudia</h3>
               <ul class="mt-6 divide-y divide-navy-100 border-y border-navy-100 text-t17 text-navy-950">
-                <li class="flex gap-4 py-4"><Icono nombre="circle-play" class="mt-1 flex-none text-navy-500" />{course.data.lessonsCount} lecciones en vídeo{duracion ? ` (${duracion} en total)` : ''}, que ves a tu ritmo desde el celular o el computador.</li>
+                <li class="flex gap-4 py-4"><Icono nombre="circle-play" class="mt-1 flex-none text-navy-500" />{course.data.lessonsCount ? `${course.data.lessonsCount} lecciones` : 'Lecciones'} en vídeo{duracion ? ` (${duracion} en total)` : ''}, que ves a tu ritmo desde el celular o el computador.</li>
                 {!sinProducto && <li class="flex gap-4 py-4"><Icono nombre="infinity" class="mt-1 flex-none text-navy-500" />Acceso de por vida, 24/7.</li>}
                 {!sinProducto && <li class="flex gap-4 py-4" data-constancia><Icono nombre="award" class="mt-1 flex-none text-navy-500" /><span><strong class="font-semibold">Certificado.</strong> Al completar el 100 % de las lecciones, Hotmart emite un certificado digital de finalización con tu nombre y el del curso.</span></li>}
               </ul>
@@ -342,7 +344,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
     </section>
 
     {ajustes.bloquesFicha.queIncluye && (
-      <QueIncluye lecciones={course.data.lessonsCount} minutos={minutosRedondeados(segundosDeVideo(course.id))} modulos={course.data.modules}
+      <QueIncluye lecciones={course.data.lessonsCount ?? 0} minutos={minutosRedondeados(segundosDeVideo(course.id))} modulos={temarioEnLista ? [] : course.data.modules}
         foto={fotoIncluye} fotoAlt={fotoIncluyeAlt} fotoPie={fotoIncluyePie} {cascada} {aparece} />
     )}
 
@@ -353,8 +355,15 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
         <div class="max-w-[880px]">
           <div class="flex flex-wrap items-end justify-between gap-3 border-b border-navy-100 pb-6">
             <h2 id="titulo-temario" class="font-display text-d28 lg:text-d40">{`Temario ${deNombre}`}</h2>
-            <p class="v2-num text-t15 text-navy-700">{[`${course.data.modules.length} módulos`, `${course.data.lessonsCount} lecciones`, duracion].filter(Boolean).join(' · ')}</p>
+            {(!temarioEnLista || duracion) && <p class="v2-num text-t15 text-navy-700">{[!temarioEnLista && `${course.data.modules.length} módulos`, !temarioEnLista && `${course.data.lessonsCount} lecciones`, duracion].filter(Boolean).join(' · ')}</p>}
           </div>
+          {temarioEnLista ? (
+            <ul class="divide-y divide-navy-100 border-b border-navy-100" data-temario="lista">
+              {course.data.modules[0]!.lessons.map(punto => (
+                <li class:list={['flex items-center gap-4 py-5 text-t17 text-navy-950', cascada && 'v2-cascada']}><Icono nombre="check" class="flex-none text-v2-ok" />{punto}</li>
+              ))}
+            </ul>
+          ) : (
           <div class="divide-y divide-navy-100 border-b border-navy-100" data-temario={modoTemario}>
             {course.data.modules.map((mod, i) => (
               <details class:list={['v2-acordeon v2-modulo group', cascada && 'v2-cascada']} open={i === 0} name={modoTemario === 'enfoca' ? 'temario' : undefined}>
@@ -370,6 +379,7 @@ const botonSinHablado = offer ? `Inscribirme, ${precio(baseAmount).hablado}` : u
               </details>
             ))}
           </div>
+          )}
         </div>
       </div>
     </section>

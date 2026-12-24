@@ -105,7 +105,7 @@ const avisame = ventaPausada ? 'Avísame cuando vuelva' : 'Avísame cuando abra'
             />
           )}
           {duracionCurso.larga(course.id) && <span>{duracionCurso.larga(course.id)}</span>}
-          <span>{course.data.lessonsCount} lecciones</span>
+          {course.data.lessonsCount && <span>{course.data.lessonsCount} lecciones</span>}
           <span>{course.data.level}</span>
         </div>
         </div>
@@ -232,8 +232,13 @@ const avisame = ventaPausada ? 'Avísame cuando vuelva' : 'Avísame cuando abra'
       <section aria-labelledby="program-title">
         <h2 id="program-title" class="text-2xl font-bold">{`Temario ${deNombre}`}</h2>
         <div class="mt-5 divide-y divide-surface-200 rounded-lg border border-surface-200">
+          {/* Un solo grupo: el creador no publica módulos; los puntos van en una lista, sin «Módulo 1». */}
           {
-            course.data.modules.map((mod, i) => (
+            course.data.modules.length === 1 ? (
+              <ul class="space-y-2 p-5" role="list">
+                {course.data.modules[0]!.lessons.map((punto) => <li class="text-sm text-body">{punto}</li>)}
+              </ul>
+            ) : course.data.modules.map((mod, i) => (
               <details class="group p-5" open={i === 0}>
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-heading">
                   <span>
