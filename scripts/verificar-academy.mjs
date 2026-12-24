@@ -63,7 +63,7 @@ export function ficha(html) {
 
 /** Solo se admite el contenedor propio; ni el de sably.co ni píxeles de publicidad. */
 const CONTENEDOR = 'GTM-M84T8KWZ';
-const MEDICION = /\bG-RZF4MSX5B7\b|\bGTM-(?!M84T8KWZ\b)[A-Z0-9]{4,}|\bfbq\(\s*['"]init|<script[^>]+connect\.facebook|\boaiq\(|clarity\.ms|hotjar|adsbygoogle|analytics\.tiktok/i;
+const MEDICION = /\bG-RZF4MSX5B7\b|\bGTM-(?!M84T8KWZ\b)[A-Z0-9]{4,}|\bfbq\(\s*['"]init|connect\.facebook|\boaiq\(|clarity\.ms|hotjar|adsbygoogle|analytics\.tiktok/i;
 const RUTA_CON_PAIS = new RegExp(`^/(?:${PAISES.join('|')})(?:/|$)`, 'i');
 const SECCION_FUERA = /^\/(?:homologaciones|videos|ingresar|mi-cuenta|narraciones|api\/cuenta)(?:\/|$)/;
 /** Webs del mismo dueño. Los archivos de cdn.sably.co y media.sably.co sí pueden usarse. */

@@ -1,7 +1,12 @@
+import { MODO_GLOBAL } from '../modo-sitio';
 import {
   CONSENT_COOKIE, CONSENT_MAX_AGE_S, CONSENT_OPTIONS_DEFAULT, CONSENT_STRICT_REGIONS, CONSENT_VERSION, consentModeDefaults,
   type ConsentOptions,
 } from './format';
+
+/** Solo en sably.co: sably.academy no lleva píxel de Meta y no debe descargar su script. */
+const COLA_META = `if(!w.fbq){var n=w.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!w._fbq)w._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];n.held=1}`;
+const META = `function meta(on){if(!C.t||!w.fbq)return;if(on){if(!metaOn&&w.fbq.held){metaOn=1;var s=d.createElement('script');s.async=1;s.src='https://connect.facebook.net/en_US/fbevents.js';d.head.appendChild(s)}else if(metaOn)w.fbq('consent','grant')}else if(metaOn)w.fbq('consent','revoke')}`;
 
 /**
  * Script en línea del `<head>` (el primero, antes de cualquier etiqueta): Consent Mode v2 por defecto, lectura de la
@@ -44,13 +49,13 @@ if(ch)gtag('consent','update',upd(ch));
 if(strict===null){try{cc=sessionStorage.getItem('sably_pais')}catch(e){}if(cc&&/^[A-Z]{2}$/.test(cc))strict=C.r.indexOf(cc)>-1}
 var e0=eff();
 if(C.t){
-if(!w.fbq){var n=w.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!w._fbq)w._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];n.held=1}
+${MODO_GLOBAL ? '' : COLA_META}
 if(!w.clarity)w.clarity=function(){(w.clarity.q=w.clarity.q||[]).push(arguments)};
 w.clarity('consentv2',{ad_Storage:sig(e0&&e0.m),analytics_Storage:sig(e0&&e0.a)});
 if(!(e0&&e0.a)){var held=[],ins=Node.prototype.insertBefore,app=Node.prototype.appendChild,hold=function(f){return function(el){if(el&&el.tagName==='SCRIPT'&&/clarity\\.ms\\/tag\\//.test(el.src||'')){held.push([f,this,arguments]);return el}return f.apply(this,arguments)}};
 Node.prototype.insertBefore=hold(ins);Node.prototype.appendChild=hold(app);
 w.sablyReleaseClarity=function(){Node.prototype.insertBefore=ins;Node.prototype.appendChild=app;w.sablyReleaseClarity=null;held.splice(0).forEach(function(h){h[0].apply(h[1],h[2])})}}}
-function meta(on){if(!C.t||!w.fbq)return;if(on){if(!metaOn&&w.fbq.held){metaOn=1;var s=d.createElement('script');s.async=1;s.src='https://connect.facebook.net/en_US/fbevents.js';d.head.appendChild(s)}else if(metaOn)w.fbq('consent','grant')}else if(metaOn)w.fbq('consent','revoke')}
+${MODO_GLOBAL ? 'function meta(){}' : META}
 function tags(c){if(!C.t)return;w.clarity('consentv2',{ad_Storage:sig(c.m),analytics_Storage:sig(c.a)});if(c.a&&w.sablyReleaseClarity)w.sablyReleaseClarity();meta(c.m)}
 function wipe(re){var h=location.hostname.split('.'),ds=[''];for(var i=0;i<h.length-1;i++)ds.push('; Domain='+(i?'.':'')+h.slice(i).join('.'));
 d.cookie.split(';').forEach(function(x){var k=x.split('=')[0].trim();if(re.test(k))ds.forEach(function(dm){d.cookie=k+'=; Max-Age=0; Path=/'+dm})})}
