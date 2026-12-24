@@ -1,11 +1,17 @@
 import { gateEnvironment, protectEnvironmentResponse, type RuntimeEnvironment } from '../runtime-environment';
 import { parseLegacyRedirects, productionOriginRedirect, publicCanonicalRedirect, resolveLegacyRedirect, rootCountryRedirect, crawlerArtifactRedirect } from '../legacy-redirects';
 import { PARAMETRO_TEMA } from '../tema';
+import { MODO_GLOBAL } from '../modo-sitio';
+import { cookiePais, detectarVisita, paisElegido } from '../pais-visita';
+import { resolverRutaGlobal } from '../rutas-globales';
 import { canCachePublicPage, FRESH_UNTIL_HEADER, invalidatedTags, isCrawlFile, nodeEdgePolicy, ORIGIN_EDGE_FRESH, originCacheRequest, protectDeliveryResponse } from '../public-delivery';
 
 /** Preserve the Worker boundary while keeping all execution at the Node origin. */
 /** `Astro.locals` interno con la ruta pedida cuando se reescribe a la página 404 (la plantilla elige el país con ella). */
 export const RUTA_PEDIDA_404 = 'rutaPedida404';
+
+/** Marca de una ruta que este sitio no tiene (modo global): 404 sin pasar por ninguna página. */
+const RUTA_FUERA = '!fuera';
 
 /** Rutas que no son una página que ve un visitante: su 404 se queda como está. */
 const SIN_PLANTILLA_404 = /^\/(api|_emdash|_astro|cdn-cgi|sitemaps|admin)(\/|$)|\.[a-z0-9]{2,5}$/i;
@@ -47,6 +53,11 @@ export function createNodeRequestHandler(options: {
       // ?tema=v2 / ?tema=clasico: vista de revisión del rediseño (src/lib/tema.ts). Nunca se indexa;
       // la página ya lleva canónica limpia y no entra en caché (tiene query).
       if (html && new URL(request.url).searchParams.has(PARAMETRO_TEMA)) headers.set('X-Robots-Tag', 'noindex, follow');
+      if (MODO_GLOBAL && html) {
+        // La elección del selector de moneda (`?pais=xx`) se recuerda; la página que la lleva no entra en ninguna caché.
+        const elegido = paisElegido(request);
+        if (elegido) headers.append('Set-Cookie', cookiePais(elegido));
+      }
       headers.set('X-Sably-Runtime', 'node');
       headers.set('X-Sably-Environment', options.env.SABLY_ENVIRONMENT ?? 'unconfigured');
       return new Response(protectedResponse.body, { status: protectedResponse.status, statusText: protectedResponse.statusText, headers });
@@ -58,7 +69,16 @@ export function createNodeRequestHandler(options: {
       if (denied) return finish(denied);
       const redirect = crawlerArtifactRedirect(request) ?? rootCountryRedirect(request) ?? resolveLegacyRedirect(request, legacy) ?? publicCanonicalRedirect(request);
       if (redirect) return finish(redirect, true);
-      let response = await next();
+      let ruta: string | undefined;
+      if (MODO_GLOBAL) {
+        const { pais, comprador } = detectarVisita(request);
+        if (locals) Object.assign(locals, { sablyPais: pais, sablyComprador: comprador } satisfies Partial<App.Locals>);
+        const url = new URL(request.url);
+        const global = resolverRutaGlobal(url.pathname, pais);
+        if (global.tipo === 'pais') ruta = global.destino + url.search;
+        if (global.tipo === 'fuera') ruta = RUTA_FUERA;
+      }
+      let response = ruta === RUTA_FUERA ? new Response('Not found', { status: 404 }) : await next(ruta);
       if (necesitaPagina404(request, response)) {
         // Plantilla del sitio (cabecera, pie, buscador) con estado 404 real, sin caché y sin indexar.
         try {
