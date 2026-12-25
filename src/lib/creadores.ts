@@ -12,6 +12,8 @@
  * entre dos fuentes que nadie comparaba.
  */
 
+import { rutaPais } from './modo-sitio';
+
 export type TipoCreador = 'Person' | 'Organization';
 
 export interface PerfilCreador {
@@ -38,7 +40,7 @@ export function tipoDeCreador(creador: Pick<PerfilCreador, 'nombre' | 'bio'>): T
 
 /** Página del creador en el país de la ficha: misma URL que su ProfilePage. */
 export function urlCreador(siteUrl: string, countryCode: string, slug: string): string {
-  return `${siteUrl.replace(/\/$/, '')}/${countryCode}/creadores/${slug}/`;
+  return `${siteUrl.replace(/\/$/, '')}${rutaPais(countryCode, `/creadores/${slug}/`)}`;
 }
 
 /**

@@ -1,9 +1,12 @@
+import { MODO_GLOBAL, NOMBRE_SITIO, ORIGEN_SITIO } from './modo-sitio';
+
 export const SITE = {
-  name: 'Sably',
+  name: NOMBRE_SITIO,
   url: import.meta.env.PUBLIC_SITE_URL || 'https://dev.sably.co',
   tagline: 'Aprende un oficio real. Emprende tu futuro.',
-  description:
-    'Plataforma de educación online para aprender oficios en español en Latinoamérica: cursos seleccionados de creadores independientes, guías y vídeos gratuitos, y homologación de saberes con instituciones aliadas en Colombia.',
+  description: MODO_GLOBAL
+    ? 'Plataforma de educación online en español para aprender oficios: cursos en video de creadores independientes, con certificado de finalización y acceso de por vida, para Latinoamérica, España y Estados Unidos.'
+    : 'Plataforma de educación online para aprender oficios en español en Latinoamérica: cursos seleccionados de creadores independientes, guías y vídeos gratuitos, y homologación de saberes con instituciones aliadas en Colombia.',
   /**
    * Las promociones NO viven aquí: están en `src/lib/promo.ts`, con ventana de
    * fechas, países y activación por URL. Antes había un `defaultCoupon: 'SABLY40'`
@@ -32,7 +35,8 @@ export const SITE = {
     facebook: 'https://www.facebook.com/sably.academy',
     youtube: 'https://www.youtube.com/@sably.academy',
   },
-  filiales: [
+  /* sably.academy no enlaza a ninguna otra web del mismo dueño. */
+  filiales: MODO_GLOBAL ? [] : [
     {
       name: 'Academia de Belleza',
       url: 'https://academiadebelleza.edu.co',
@@ -58,7 +62,7 @@ export const LEADS_ENDPOINT = import.meta.env.PUBLIC_LEADS_ENDPOINT ?? '';
 /** CDN de assets (Cloudflare R2). Vacío en dev → sirve desde /public. */
 export const CDN_URL = import.meta.env.PUBLIC_CDN_URL ?? '';
 
-const isDevelopmentSite = import.meta.env.SITE?.replace(/\/+$/, '') !== 'https://sably.co';
+const isDevelopmentSite = import.meta.env.SITE?.replace(/\/+$/, '') !== ORIGEN_SITIO;
 export const GTM_ID = isDevelopmentSite ? '' : import.meta.env.PUBLIC_GTM_ID ?? '';
 export const GA4_ID = isDevelopmentSite ? '' : import.meta.env.PUBLIC_GA4_ID ?? '';
 export const META_PIXEL_ID = isDevelopmentSite ? '' : import.meta.env.PUBLIC_META_PIXEL_ID ?? '';

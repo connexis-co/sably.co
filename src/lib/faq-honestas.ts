@@ -43,6 +43,14 @@ const DESCUENTO =
 const MEDIO_DE_PAGO =
   /\b(?:Nequi|Daviplata|PSE|Efecty|Baloto|Bizum|OXXO|Yape|Plin|PagoEfectivo|Mercado\s?Pago|Rapipago|Pago\s?F[aá]cil|Webpay|Khipu|SPEI|PayPal|Discover|American Express|Amex|transferencia bancaria|criptomonedas?)\b/i;
 
+/** «Pago único», «sin mensualidades»: falso en un curso que con tarjeta solo se paga en cuotas (peluquería). */
+const SIN_CUOTAS = /\bpago único\b|\bun solo pago\b|\bsin (?:mensualidades|cuotas)\b/i;
+
+const PREGUNTA_PRECIO = '¿Cuánto cuesta el curso?';
+/** ¿La pregunta ya es la del precio del curso? «¿Cuánto cuesta montar un taller?» no lo es. */
+const PREGUNTA_POR_EL_PRECIO = /\b(?:cu[aá]nto (?:cuesta|vale|sale)|precio|valor)\b.*\b(?:curso|programa|formaci[oó]n|inscripci[oó]n)\b/i;
+const PREGUNTA_DE_PAGO = /\bpag(?:o|ar|as)\b|\bmoneda\b/i;
+
 type Motivo = 'precio' | 'descuento' | 'medio-de-pago';
 
 /** Por qué una FAQ no se puede publicar, o null si se puede. */
@@ -71,11 +79,20 @@ interface Contexto {
   oferta?: { precio: string; cupon: string; hasta: number | null } | null;
   /** La FAQ de pago con los medios verificados del país; nunca se filtra. */
   faqPago: Faq;
+  /** Cuotas con las que Hotmart cobra siempre este curso con tarjeta (medios-de-pago.ts, `cuotasObligatorias`). */
+  cuotas?: number | null;
+  /** Venta en pausa (venta-pausada.ts): no hay precio que dar ni pago al que mandar. */
+  ventaPausada?: boolean;
+  /** Respuesta fija a «¿Cuánto cuesta?», sin cifra (modo global: las preguntas no cambian con el país de la visita). */
+  respuestaPrecio?: string;
 }
 
+export const RESPUESTA_EN_PAUSA = 'Las inscripciones de este curso están en pausa. Escríbenos por WhatsApp o déjanos tus datos y te avisamos cuando se pueda comprar.';
+
 /** Respuesta de precio: el de lista y, aparte, lo que queda con el cupón vigente. */
-export function respuestaPrecio(precioTexto: string | null, oferta?: Contexto['oferta']): string {
+export function respuestaPrecio(precioTexto: string | null, oferta?: Contexto['oferta'], cuotas?: number | null): string {
   if (precioTexto === null) return 'El precio en tu moneda lo ves en Hotmart antes de pagar: esta página no lo muestra porque no pudo leerlo en Hotmart en este momento.';
+  if (cuotas) return `El precio total es ${precioTexto}. Con tarjeta, Hotmart lo cobra en ${cuotas} cuotas mensuales; el importe de cada una lo ves antes de pagar.`;
   if (!oferta) {
     return `El precio de lista es ${precioTexto}. Si hay una promoción vigente, el precio con descuento aparece en esta página antes de pagar.`;
   }
@@ -83,29 +100,41 @@ export function respuestaPrecio(precioTexto: string | null, oferta?: Contexto['o
   return `El precio de lista es ${precioTexto}. Con el cupón ${oferta.cupon}, que esta página aplica al enlace de pago, queda en ${oferta.precio}${vigencia}. El importe final lo confirma Hotmart antes de pagar.`;
 }
 
+/** La respuesta «es de pago único, sin mensualidades» de un curso que Hotmart cobra en cuotas: cambia solo esas frases. */
+function conCuotas(faq: Faq, cuotas: number): Faq {
+  const frases = faq.a.split(/(?<=[.?!])\s+/).filter((f) => !SIN_CUOTAS.test(f));
+  return { q: faq.q, a: [`No es gratis ni es una suscripción: con tarjeta, Hotmart divide el precio total en ${cuotas} cuotas mensuales y no cobra nada más al terminarlas.`, ...frases].join(' ') };
+}
+
 /**
  * Quita las FAQ con precio, descuento o medio de pago inventados. La primera
  * que se cae deja su sitio a una de precio con la cifra de la ficha; si con
  * ella se fue la única pregunta de pago, se añade la verificada del país.
+ * Si no se cae ninguna y nadie responde cuánto cuesta el curso, la de precio
+ * se añade antes de la pregunta de pago (o al final): 224 fichas no la tenían.
  */
-export function faqsHonestas(faqs: Faq[], { precioTexto, oferta, faqPago }: Contexto): Faq[] {
+export function faqsHonestas(faqs: Faq[], { precioTexto, oferta, faqPago, cuotas = null, ventaPausada = false, respuestaPrecio: fija }: Contexto): Faq[] {
   const faqPrecio: Faq = {
-    q: '¿Cuánto cuesta el curso?',
-    a: respuestaPrecio(precioTexto, oferta),
+    q: PREGUNTA_PRECIO,
+    a: ventaPausada ? RESPUESTA_EN_PAUSA : fija ?? respuestaPrecio(precioTexto, oferta, cuotas),
   };
   const salida: Faq[] = [];
   let cayoAlguna = false;
   for (const faq of faqs) {
     if (faq === faqPago || !motivoFaqFalsa(faq)) {
-      salida.push(faq);
+      salida.push(cuotas && SIN_CUOTAS.test(faq.a) ? conCuotas(faq, cuotas) : faq);
     } else if (!cayoAlguna) {
       cayoAlguna = true;
       salida.push(faqPrecio);
     }
   }
+  if (!cayoAlguna && !ventaPausada && !salida.some((f) => PREGUNTA_POR_EL_PRECIO.test(f.q))) {
+    const pago = salida.findIndex((f) => PREGUNTA_DE_PAGO.test(f.q));
+    salida.splice(pago < 0 ? salida.length : pago, 0, faqPrecio);
+  }
   /* Basta con mirar las preguntas: «una vez completado el pago» en otra
      respuesta no explica cómo se paga. */
-  if (cayoAlguna && !salida.some((f) => f !== faqPrecio && /\bpag(?:o|ar|as)\b|\bmoneda\b/i.test(f.q))) {
+  if (cayoAlguna && !ventaPausada && !salida.some((f) => f !== faqPrecio && PREGUNTA_DE_PAGO.test(f.q))) {
     salida.splice(salida.indexOf(faqPrecio) + 1, 0, faqPago);
   }
   return salida;

@@ -1,4 +1,5 @@
 import type { PromoCampaign } from './promo';
+import { ORIGEN_VENTA } from './modo-sitio';
 
 interface HotmartUrlParams {
   /** URL base del checkout Hotmart del curso (frontmatter `hotmartUrl`). */
@@ -47,8 +48,8 @@ export function buildHotmartUrl({
   const url = new URL(baseUrl);
   if (ref) url.searchParams.set('ref', ref);
   if (promo && aceptaCupon) url.searchParams.set('offDiscount', promo.couponCode);
-  url.searchParams.set('src', 'sably');
-  url.searchParams.set('utm_source', 'sably.co');
+  url.searchParams.set('src', ORIGEN_VENTA.src);
+  url.searchParams.set('utm_source', ORIGEN_VENTA.utmSource);
   url.searchParams.set('utm_medium', 'web');
   url.searchParams.set('utm_campaign', `course_${courseSlug}`);
   url.searchParams.set('utm_content', citySlug ?? countryCode);

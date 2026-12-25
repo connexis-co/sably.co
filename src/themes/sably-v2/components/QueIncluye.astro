@@ -6,14 +6,17 @@
  * va una sola vez fuera de la caja (`seo-test`, `v2-hecho-repetido`) y ya los dicen «Cómo funciona Sably» y «Cómo se
  * estudia». Una `<dl>`: cada cifra es un `<dt>` y su explicación un `<dd>`; todo en el HTML inicial, 0 KB de JS.
  * La lámina monta una «placa de fotogramas» sobre la foto: no hay fotogramas reales de las lecciones, así que no se
- * pinta (nada de relleno). La foto es la del oficio si existe y si no, una de estudiar con el celular; el pie lo dice.
+ * pinta (nada de relleno). Con el temario en un solo grupo (el creador no publica módulos ni número de lecciones) no hay
+ * cifras: `lecciones` llega en 0, `modulos` vacío y las filas llevan icono. La foto es la del oficio si existe y si no,
+ * una de estudiar con el celular; el pie lo dice.
  */
 import Icono from '@/components/v2/Icono.astro';
 interface Props {
+  /** El curso se entrega para leer, sin lecciones en vídeo (src/lib/formato-curso.ts). */ lectura?: boolean;
   lecciones: number; /** Minutos reales de vídeo, ya redondeados (src/lib/duracion.ts); `null` sin medición. */ minutos: number | null; modulos: { title: string }[]; foto: string; fotoAlt: string; fotoPie: string;
   cascada?: boolean; aparece?: string;
 }
-const { lecciones, minutos, modulos, foto, fotoAlt, fotoPie, cascada = false, aparece } = Astro.props;
+const { lecciones, minutos, modulos, foto, fotoAlt, fotoPie, cascada = false, aparece, lectura = false } = Astro.props;
 const n = modulos.length;
 ---
 <section id="incluye" class="scroll-mt-36" aria-labelledby="titulo-incluye" data-aparece={aparece} data-que-incluye>
@@ -25,10 +28,28 @@ const n = modulos.length;
     </figure>
     <div class="v2-incluye-cuerpo min-w-0">
       <dl class="v2-incluye">
-        {lecciones > 0 && (
+        {lectura && (
+          <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
+            <dt><span class="v2-incluye-cifra"><Icono nombre="book-open" tamano={32} /></span><span class="v2-incluye-hecho">Material para leer</span></dt>
+            <dd>Lo abres en el celular o el computador, a tu ritmo.</dd>
+          </div>
+        )}
+        {!lectura && lecciones > 0 && (
           <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
             <dt><span class="v2-incluye-cifra v2-num">{lecciones}</span><span class="v2-incluye-hecho">Lecciones en vídeo</span></dt>
             <dd>Las ves desde el celular o el computador, a tu ritmo.</dd>
+          </div>
+        )}
+        {!lectura && lecciones === 0 && (
+          <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
+            <dt><span class="v2-incluye-cifra"><Icono nombre="circle-play" tamano={32} /></span><span class="v2-incluye-hecho">Lecciones en vídeo</span></dt>
+            <dd>Las ves desde el celular o el computador, a tu ritmo.</dd>
+          </div>
+        )}
+        {(lectura || lecciones === 0) && !minutos && (
+          <div class:list={['v2-incluye-fila', cascada && 'v2-cascada']}>
+            <dt><span class="v2-incluye-cifra"><Icono nombre="clock" tamano={32} /></span><span class="v2-incluye-hecho">Sin horarios</span></dt>
+            <dd>No hay fecha de inicio: avanzas cuando puedes.</dd>
           </div>
         )}
         {minutos != null && minutos > 0 && (

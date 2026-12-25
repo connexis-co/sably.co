@@ -242,7 +242,7 @@ test('production price refresh retains the registered-product gate and webhook s
   assert.equal(outbound.mock.callCount(), 0);
   const legacy = database();
   const response = await dispatchLegacyApi(productionRequest('hotmart-webhook', 'POST', {
-    event: 'PURCHASE_APPROVED', data: { purchase: { transaction: 'test-transaction', status: 'APPROVED' } },
+    event: 'PURCHASE_APPROVED', data: { purchase: { transaction: 'test-transaction', status: 'APPROVED', tracking: { source: 'sably' }, price: { value: 25, currency_code: 'USD' } } },
   }, { 'x-hotmart-hottok': 'hottok-fixture' }), {
     ...productionBindings(legacy.db), SABLY_HOTMART_HOTTOK: 'hottok-fixture', SABLY_GA4_API_SECRET: 'private-fixture', SABLY_GA4_MEASUREMENT_ID: 'G-FIXTURE',
   }, 'hotmart-webhook');
@@ -264,7 +264,7 @@ test('production tracking never uses fallback properties and requires each confi
       { SABLY_META_CAPI_PIXEL_ID: 'test-pixel', SABLY_GA4_MEASUREMENT_ID: 'G-FIXTURE' },
     ]) {
       const response = await dispatchLegacyApi(productionRequest('hotmart-webhook', 'POST', {
-        event, data: { purchase: { transaction: 'test-transaction', status: 'APPROVED' } },
+        event, data: { purchase: { transaction: 'test-transaction', status: 'APPROVED', tracking: { source: 'sably' }, price: { value: 25, currency_code: 'USD' } } },
       }, { 'x-hotmart-hottok': 'hottok-fixture' }), {
         ...productionBindings(db), SABLY_HOTMART_HOTTOK: 'hottok-fixture', ...extra,
       }, 'hotmart-webhook');
@@ -289,7 +289,7 @@ test('configured production tracking uses the Sably origin and recovery links st
     SABLY_SNAPSHOT_TOKEN: 'snapshot-fixture', SABLY_BREVO_API_KEY: 'mail-fixture', SABLY_NOTIFY_FROM: 'site@example.invalid',
   };
   assert.equal((await dispatchLegacyApi(productionRequest('hotmart-webhook', 'POST', {
-    event: 'PURCHASE_APPROVED', data: { purchase: { transaction: 'test-transaction', status: 'APPROVED' } },
+    event: 'PURCHASE_APPROVED', data: { purchase: { transaction: 'test-transaction', status: 'APPROVED', tracking: { source: 'sably' }, price: { value: 25, currency_code: 'USD' } } },
   }, { 'x-hotmart-hottok': 'hottok-fixture' }), env, 'hotmart-webhook')).status, 200);
   assert.equal(requests[0]?.body.data[0].event_source_url, 'https://sably.co/');
   assert.equal(new URL(requests[0]!.url).pathname, '/v23.0/test-pixel/events');
@@ -316,7 +316,7 @@ test('approved purchases reach the OpenAI Conversions API with the ChatGPT click
       purchase: {
         transaction: 'HP-FIXTURE', status: 'APPROVED', approved_date: Date.now() - 60_000,
         price: { value: 187430, currency_value: 'COP' }, checkout_country: { iso: 'CO', name: 'Colombia' },
-        tracking: { source_sck: 'opp~oppref_fixture|obr~obref-fixture|cid~1.2' },
+        tracking: { source: 'sably', source_sck: 'opp~oppref_fixture|obr~obref-fixture|cid~1.2' },
       },
     },
   }, { 'x-hotmart-hottok': 'hottok-fixture' }), {
@@ -378,8 +378,49 @@ test('affiliate webhook without price or sck is completed from the Hotmart sales
   const stored = legacy.calls.find(q => q.sql.includes('INTO hotmart_eventos'));
   assert.ok(stored?.values?.includes(187430), 'the purchase row keeps the value');
   const shape = legacy.calls.find(q => q.sql.includes('INSERT INTO hotmart_atribucion'));
-  assert.ok(String(shape?.values?.at(-1)).includes('data.purchase.transaction'));
-  assert.doesNotMatch(String(shape?.values?.at(-1)), /HP0000000001/, 'only key paths, never values');
+  assert.ok(String(shape?.values?.[5]).includes('data.purchase.transaction'));
+  assert.doesNotMatch(String(shape?.values?.[5]), /HP0000000001/, 'only key paths, never values');
+});
+
+test('the attribution row keeps the sale channel (src) and what each platform received, without error details', async (t) => {
+  const approved = Date.now() - 45_000;
+  let ga4Body: any;
+  t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.includes('/security/oauth/token')) return Response.json({ access_token: 'hm-token' });
+    if (url.includes('/sales/history')) return Response.json({ items: [{ purchase: {
+      transaction: 'HP0000000004', approved_date: approved, price: { value: 25, currency_code: 'USD' },
+      tracking: { source: 'sbl|wa|co', source_sck: 'wa26159' },
+    } }] });
+    if (url.startsWith('https://bzr.openai.com/')) return Response.json({ error: 'secret-ish detail' }, { status: 403 });
+    if (url.includes('google-analytics.com/mp/collect')) { ga4Body = JSON.parse(init!.body as string); return new Response(null, { status: 204 }); }
+    throw new Error(`unexpected ${url}`);
+  });
+  const legacy = database();
+  const response = await dispatchLegacyApi(productionRequest('hotmart-webhook', 'POST', {
+    event: 'PURCHASE_APPROVED', data: { product: { id: 1540395, name: 'Curso' }, purchase: { transaction: 'HP0000000004', status: 'APPROVED' } },
+  }, { 'x-hotmart-hottok': 'hottok-fixture' }), { ...productionBindings(legacy.db), SABLY_HOTMART_HOTTOK: 'hottok-fixture',
+    SABLY_OPENAI_PIXEL_ID: 'Q4xWyKhiMTwnc1PFCmKg7q', SABLY_OPENAI_CAPI_KEY: 'capi-fixture',
+    SABLY_GA4_API_SECRET: 'ga4-fixture', SABLY_GA4_MEASUREMENT_ID: 'G-FIXTURE',
+    SABLY_HOTMART_CLIENT_ID: 'hm-id', SABLY_HOTMART_CLIENT_SECRET: 'hm-secret' }, 'hotmart-webhook');
+  assert.equal(response.status, 200);
+  assert.equal(ga4Body.timestamp_micros, approved * 1000, 'GA4 gets the real purchase time');
+  const row = legacy.calls.find(q => q.sql.includes('INSERT INTO hotmart_atribucion'));
+  assert.ok(row?.values?.includes('sbl|wa|co'), 'the channel is stored');
+  assert.ok(row?.values?.includes('wa26159'), 'the chat sck is stored');
+  const envios = JSON.parse(String(row?.values?.at(-1)));
+  assert.deepEqual(envios, { hotmart: 'ok', ga4: 'ok', capi: 'skipped:missing-token-or-pixel', openai: 'error:403' });
+  assert.doesNotMatch(String(row?.values?.at(-1)), /secret-ish/, 'the send summary drops third-party error bodies');
+  assert.ok(legacy.calls.some(q => q.sql.includes('ADD COLUMN src')) && legacy.calls.some(q => q.sql.includes('ADD COLUMN envios')));
+});
+
+test('GA4 only gets a purchase time younger than 72 h', async () => {
+  const { ga4Timestamp } = await import('../../functions/api/hotmart-webhook.js');
+  const now = Date.UTC(2026, 10, 28, 12);
+  assert.deepEqual(ga4Timestamp(now - 3_600_000, now), { timestamp_micros: (now - 3_600_000) * 1000 });
+  assert.deepEqual(ga4Timestamp(now - 73 * 3_600_000, now), {});
+  assert.deepEqual(ga4Timestamp(now + 60_000, now), {});
+  assert.deepEqual(ga4Timestamp(null, now), {});
 });
 
 test('without the Hotmart sale the OpenAI purchase is deferred instead of locked in without value', async (t) => {
@@ -401,7 +442,7 @@ test('without the Hotmart sale the OpenAI purchase is deferred instead of locked
   assert.ok(!urls.some(u => u.includes('bzr.openai.com')));
 });
 
-test('without Hotmart API credentials the webhook keeps sending the purchase as before', async (t) => {
+test('without credentials an unverified purchase stays local', async (t) => {
   const urls: string[] = [];
   t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL) => { urls.push(String(input)); return Response.json({ accepted_events: 1 }); });
   const legacy = database();
@@ -411,6 +452,26 @@ test('without Hotmart API credentials the webhook keeps sending the purchase as 
     SABLY_OPENAI_PIXEL_ID: 'Q4xWyKhiMTwnc1PFCmKg7q', SABLY_OPENAI_CAPI_KEY: 'capi-fixture' }, 'hotmart-webhook');
   const payload = await response.json() as { results: Record<string, string> };
   assert.equal(payload.results.hotmart, 'no-credentials');
-  assert.equal(payload.results.openai, 'ok:1');
-  assert.deepEqual(urls.map(u => new URL(u).host), ['bzr.openai.com']);
+  assert.equal(payload.results.openai, 'skipped:unverified-source');
+  assert.deepEqual(urls, []);
+});
+
+test('other brands, pending prices and already delivered purchases do not reach marketing platforms', async (t) => {
+  const outbound = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Unexpected request'); });
+  for (const [source, value, event, delivered] of [
+    ['ab|wa|co', 25, 'PURCHASE_APPROVED', false], ['ab|wa|co', 25, 'PURCHASE_REFUNDED', false],
+    ['sably', 0, 'PURCHASE_APPROVED', false], ['sably', 25, 'PURCHASE_COMPLETE', true],
+  ] as const) {
+    const legacy = database(q => delivered && q.sql.includes('SELECT src, envios') ? { src: 'sably',
+      envios: JSON.stringify({ ga4:'ok', capi:'ok:1', openai:'ok:1:oppref' }) } : null);
+    const response = await dispatchLegacyApi(productionRequest('hotmart-webhook', 'POST', {
+      event, data: { purchase: { transaction: 'HP-SHARED', status: delivered ? 'COMPLETE' : 'APPROVED',
+        tracking: { source }, price: { value, currency_code: 'USD' } } },
+    }, { 'x-hotmart-hottok': 'hottok-fixture' }), { ...productionBindings(legacy.db), SABLY_HOTMART_HOTTOK: 'hottok-fixture',
+      SABLY_META_CAPI_TOKEN: 'fixture', SABLY_META_CAPI_PIXEL_ID: 'fixture', SABLY_GA4_API_SECRET: 'fixture',
+      SABLY_GA4_MEASUREMENT_ID: 'G-FIXTURE', SABLY_OPENAI_PIXEL_ID: 'Q4xWyKhiMTwnc1PFCmKg7q', SABLY_OPENAI_CAPI_KEY: 'fixture' }, 'hotmart-webhook');
+    assert.equal(response.status, 200);
+    assert.ok(legacy.calls.some(q => q.sql.includes('INTO hotmart_eventos')));
+  }
+  assert.equal(outbound.mock.callCount(), 0);
 });

@@ -28,8 +28,11 @@ type Props = FichaProps;
 
 const { country, city, content } = Astro.props;
 const {
-  course, locale, category, base, canonicalUrl, localeHtml, courseHtml, learnings, audience, proveedor, pillar, satellites, guides, related, sinProducto, creadoresVisibles, verifiedReviews, valoracion, quote, freshUntil, currency, displayMoney, baseAmount, offer, marketLinks, localCheckout, videoSrc, watch, faqs, h1, nombreEnFrase, deNombre, title, description, subtitulo, schemas, alternates,
+  course, locale, category, base, canonicalUrl, localeHtml, courseHtml, learnings, audience, proveedor, pillar, satellites, guides, related, sinProducto, ventaPausada, creadoresVisibles, verifiedReviews, valoracion, quote, freshUntil, currency, displayMoney, baseAmount, offer, marketLinks, localCheckout, videoSrc, watch, faqs, h1, nombreEnFrase, deNombre, title, description, subtitulo, schemas, alternates,
 } = await cargarFicha(Astro.props, { url: Astro.url, locals: Astro.locals, headers: Astro.response.headers });
+/* Sin producto (`noindex`) o con la venta en pausa (misma ficha, indexable): formulario en vez de botón de pago. */
+const sinCompra = sinProducto || ventaPausada;
+const avisame = ventaPausada ? 'Avísame cuando vuelva' : 'Avísame cuando abra';
 ---
 
 <BaseLayout
@@ -85,7 +88,7 @@ const {
             Creado por <span class="font-semibold text-white">{nombresCreadores(creadoresVisibles.map((c) => c.nombre))}</span>
           </p>
         )}
-        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/80">
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/20 pt-3 text-sm text-white/90">
           {/* Interactivo en el hero: las estrellas muestran la nota de compradores
               y además se pueden pulsar para dejar la propia. El componente ya
               existía desde el PR #67 pero no estaba montado en ninguna página,
@@ -101,12 +104,12 @@ const {
               count={valoracion.total}
             />
           )}
-          {duracionCurso.larga(course.id) && <span>🕐 {duracionCurso.larga(course.id)}</span>}
-          <span>📚 {course.data.lessonsCount} lecciones</span>
-          <span>📈 {course.data.level}</span>
+          {duracionCurso.larga(course.id) && <span>{duracionCurso.larga(course.id)}</span>}
+          {course.data.lessonsCount && <span>{course.data.lessonsCount} lecciones</span>}
+          <span>{course.data.level}</span>
         </div>
         </div>
-        {!sinProducto && <a href="#compra" class="order-2 flex flex-wrap justify-between gap-2 rounded-md bg-white p-3 font-bold text-primary lg:hidden"><span>Opciones de compra ↓</span><span data-purchase-summary>{offer?.price ?? displayMoney(baseAmount)}</span></a>}
+        {!sinCompra && <a href="#compra" class="order-2 flex flex-wrap justify-between gap-2 rounded-md bg-white p-3 font-bold text-primary lg:hidden"><span>Ver inscripción ↓</span><span data-purchase-summary>{offer?.price ?? displayMoney(baseAmount)}</span></a>}
       </div>
 
       <!-- Card de compra -->
@@ -119,7 +122,7 @@ const {
               poster={cmsImageUrl(course.coverImage) ?? courseCover(course.id, category.slug)}
               title={course.data.title}
               courseId={course.id}
-            />{watch&&<a href={watch.path} class="mt-3 block text-sm font-semibold text-white underline lg:text-accent">Ver la presentación en su página de vídeo →</a>}</Fragment>
+            />{watch&&<a href={watch.path} class="mt-3 block text-sm font-semibold text-white underline lg:text-accent">Abrir página del vídeo →</a>}</Fragment>
           ) : (
             /* Sin video, la portada manda la misma relación de aspecto que el
                reproductor, así la tarjeta no cambia de alto entre cursos. */
@@ -141,7 +144,7 @@ const {
         }
         </div>
         <div class="order-5 rounded-lg bg-white p-4 lg:p-0">
-        {sinProducto ? <p class="mt-5 font-bold">Próximamente</p> : <PurchasePanel markets={marketLinks} country={country.name} price={displayMoney(baseAmount)} checkout={localCheckout.href} {offer}
+        {sinCompra ? <p class="mt-5 font-bold">{ventaPausada ? 'Inscripciones en pausa' : 'Próximamente'}</p> : <PurchasePanel markets={marketLinks} country={country.name} price={displayMoney(baseAmount)} checkout={localCheckout.href} {offer}
           evidence={{currency, base:baseAmount, reduced:offer && quote?.reduced ? quote.reduced : null, source:quote?.fuente ?? 'respaldo', at:quote?.at ?? null}}>
           <EnlaceWhatsAppFicha {course} {country} {deNombre} tema="clasico" class="mt-1" />
         </PurchasePanel>}
@@ -151,13 +154,13 @@ const {
              página de error de Hotmart (errorMessage=008). Quien pulsaba
              «Inscribirme» se estrellaba. Aquí el botón principal es el de
              dejar los datos, que es lo que la ficha puede cumplir hoy. */
-          sinProducto ? (
+          sinCompra ? (
             <button
               type="button"
               data-lead-open
               class="mt-5 block w-full rounded-md bg-accent px-6 py-4 text-center font-bold text-white transition hover:bg-accent-hover"
             >
-              Avísame cuando abra
+              {avisame}
             </button>
           ) : (
             <>
@@ -182,7 +185,7 @@ const {
         {/* Acceso, certificado, garantía y pago solo existen si hay checkout: en
             «Próximamente» la lista entera prometía algo que todavía no se
             puede comprar (tatuaje anunciaba acceso de por vida y certificado). */}
-        {!sinProducto && (
+        {!sinCompra && (
           <ul class="mt-5 space-y-2 text-sm text-body" role="list">
             <li>✅ Acceso de por vida, 24/7</li>
             <li>✅ Certificado digital de finalización</li>
@@ -226,11 +229,16 @@ const {
       </section>
 
       <!-- Programa -->
-      <section aria-labelledby="program-title">
+      {course.data.modules.length > 0 && <section aria-labelledby="program-title">
         <h2 id="program-title" class="text-2xl font-bold">{`Temario ${deNombre}`}</h2>
         <div class="mt-5 divide-y divide-surface-200 rounded-lg border border-surface-200">
+          {/* Un solo grupo: el creador no publica módulos; los puntos van en una lista, sin «Módulo 1». */}
           {
-            course.data.modules.map((mod, i) => (
+            course.data.modules.length === 1 ? (
+              <ul class="space-y-2 p-5" role="list">
+                {course.data.modules[0]!.lessons.map((punto) => <li class="text-sm text-body">{punto}</li>)}
+              </ul>
+            ) : course.data.modules.map((mod, i) => (
               <details class="group p-5" open={i === 0}>
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-heading">
                   <span>
@@ -253,7 +261,7 @@ const {
             ))
           }
         </div>
-      </section>
+      </section>}
 
       {/* Certificado: una línea de texto. Aquí había una sección entera con la
           imagen /certificado-sably.jpg, un «diploma» generado («Nivel Avanzado ·
@@ -447,19 +455,19 @@ const {
       </h2>
       <p class="mx-auto mt-3 max-w-xl text-white/80">
         {
-          sinProducto
+          sinCompra
             ? 'Déjanos tus datos y te avisamos en cuanto abramos las inscripciones.'
             : 'Empieza hoy y aprende a tu ritmo, con acceso de por vida.'
         }
       </p>
       {
-        sinProducto ? (
+        sinCompra ? (
           <button
             type="button"
             data-lead-open
             class="mt-7 inline-block rounded-md bg-accent px-8 py-4 font-bold text-white transition hover:bg-accent-hover"
           >
-            Avísame cuando abra
+            {avisame}
           </button>
         ) : (
           <a
@@ -471,7 +479,7 @@ const {
         )
       }
       {
-        !sinProducto && (
+        !sinCompra && (
           <p class="mt-4 text-sm text-white/60">
             Garantía de 7 días · Acceso de por vida · Certificado de finalización
           </p>
@@ -480,7 +488,7 @@ const {
       {
         /* El mismo aviso de comisión del hero, junto al CTA final. text-white/50
            es el tono atenuado del footer, que pasa el AA sobre bg-primary. */
-        !sinProducto && (
+        !sinCompra && (
           <p class="mt-1.5 text-[11px] leading-snug text-white/50">
             Si te inscribes desde este enlace, Sably recibe una comisión sin costo extra para ti.
           </p>
@@ -496,13 +504,28 @@ const {
 </BaseLayout>
 
 <script>
-  import { trackEvent } from '@/lib/analytics';
+  import { trackEvent } from '@/lib/medicion-opcional';
 
   const body = document.body;
-  trackEvent('view_course', { page: location.pathname });
+  const theme = 'clasico';
+  trackEvent('view_course', { page: location.pathname, theme });
+  document.querySelectorAll('a[href="#compra"]').forEach(a => a.addEventListener('click', () =>
+    trackEvent('open_purchase_panel', { page: location.pathname, theme, position: a.querySelector('[data-purchase-summary]') ? 'hero' : 'footer' })));
+  const panel = document.querySelector('[data-purchase-panel]');
+  if (panel && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting && e.intersectionRatio >= 0.5)) {
+        observer.disconnect();
+        trackEvent('view_purchase_button', { page: location.pathname, theme, cta_position: 'panel' });
+      }
+    }, { threshold: 0.5 });
+    const button = panel.querySelector('a[data-cta-hotmart]');
+    if (button) observer.observe(button);
+  }
   document.querySelectorAll<HTMLAnchorElement>('[data-cta-hotmart]').forEach((cta) =>
     cta.addEventListener('click', () => {
       trackEvent('click_cta_hotmart', {
+        theme,
         page: location.pathname,
         cta_position: cta.dataset.ctaPosition ?? 'unknown',
       });

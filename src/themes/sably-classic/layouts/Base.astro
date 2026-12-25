@@ -1,4 +1,5 @@
 ---
+import { MODO_GLOBAL, ORIGEN_SITIO, basePais, enlaceDelSitio, rutaVisible, tituloFirmado } from '@/lib/modo-sitio';
 import '@/styles/global.css';
 import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import outfitFont from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
@@ -19,7 +20,7 @@ import GeoDialog from '@/components/GeoDialog.astro';
 import SearchModal from '@/components/SearchModal.astro';
 import type { Country, City } from '@/lib/countries';
 import type { HreflangAlternate } from '@/lib/seo';
-import { organizationSchema } from '@/lib/seo';
+import { organizationSchema, websiteSchema } from '@/lib/seo';
 import { ogGenerica, ogPorPagina, type OgImagen } from '@/lib/og';
 import { temaDeLaPeticion } from '@/lib/ajustes-tema';
 import CabeceraV2 from '@/themes/sably-v2/components/Cabecera.astro';
@@ -134,27 +135,30 @@ const allSchemas = [organization, ...schemas];
    `documentElement.lang` («es-MX» → mx) para elegir la promoción y el cupón de
    los CTA, y hoy, con «es», resuelve siempre Colombia. Cambiarlo movería qué
    promoción ve cada país, que es una decisión de negocio y no de SEO. */
-const dePais = Astro.url.pathname.startsWith(`/${country.code}/`);
-const ogLocale = dePais ? country.hreflang.replace('-', '_') : 'es_CO';
+const dePais = Astro.url.pathname.startsWith(`${basePais(country.code)}/`);
+/* Modo global: español de Latinoamérica, sin mercado (la página es la misma para todos los países). */
+const ruta = rutaVisible(Astro.url.pathname);
+const ogLocale = MODO_GLOBAL ? 'es_LA' : dePais ? country.hreflang.replace('-', '_') : 'es_CO';
 /* Imagen para compartir. Prioridad: SEO propio de la entrada (lo resuelve getSeoMeta) > imagen de la
    página (ficha, artículo) > imagen de su tipo de página > ajuste global del panel > genérica de Sably. */
 const ajusteGlobal = settings.seo?.defaultOgImage;
 const ogElegida: OgImagen = ogImagen
   ?? (image ? { url: image, alt: title } : undefined)
-  ?? ogPorPagina(pageType, country.code, Astro.url.pathname)
+  ?? ogPorPagina(pageType, country.code, ruta)
   ?? (ajusteGlobal?.url ? { url: ajusteGlobal.url, ancho: ajusteGlobal.width, alto: ajusteGlobal.height, tipo: ajusteGlobal.contentType, alt: ajusteGlobal.alt || title } : undefined)
   ?? ogGenerica();
-const seo = getSeoMeta({ data: { seo: Astro.locals.sablySeo } }, {
+const seoLeido = getSeoMeta({ data: { seo: Astro.locals.sablySeo } }, {
   siteUrl: SITE.url, defaultTitle: title, defaultDescription: description,
   defaultOgImage: new URL(ogElegida.url, SITE.url).href,
-  path: Astro.url.pathname,
+  path: ruta,
 });
+const seo = { ...seoLeido, title: tituloFirmado(seoLeido.title) };
 /* Si el editor fijó otra imagen en el SEO de la entrada, no se le atribuyen medidas ni alt que no son suyos. */
 const ogUrl = seo.ogImage ? new URL(seo.ogImage, SITE.url).href : undefined;
 const ogFinal: OgImagen | undefined = ogUrl
   ? ogUrl === new URL(ogElegida.url, SITE.url).href ? ogElegida : { url: ogUrl, alt: title }
   : undefined;
-const development = import.meta.env.SITE?.replace(/\/+$/, '') !== 'https://sably.co';
+const development = import.meta.env.SITE?.replace(/\/+$/, '') !== ORIGEN_SITIO;
 const entornoCache = development ? 'development' : 'production';
 // Con solo parámetros de seguimiento (utm_*, fbclid…) la página es la misma que la limpia y entra en su copia.
 if (canCachePublicPage(originCacheRequest(Astro.request, entornoCache), entornoCache)) {
@@ -173,7 +177,9 @@ const [navV2, promoV2] = temaV2
 const ajBoton = temaPeticion.ajustes.barraCampana.boton;
 const botonBarra = (() => {
   if (!promoV2 || !ajBoton.activo || (pageType === 'course' && ajBoton.ficha === 'nada')) return undefined;
-  const destino = new URL((ajBoton.destino || '/{pais}/cursos/?oferta=1').replaceAll('{pais}', country.code), SITE.url);
+  const destino = new URL(MODO_GLOBAL
+    ? enlaceDelSitio((ajBoton.destino || '/cursos/?oferta=1').replaceAll('/{pais}', '')) ?? '/cursos/?oferta=1'
+    : (ajBoton.destino || '/{pais}/cursos/?oferta=1').replaceAll('{pais}', country.code), SITE.url);
   const clave = Astro.url.searchParams.get('promo');
   if (clave && !destino.searchParams.has('promo')) destino.searchParams.set('promo', clave);
   return { texto: ajBoton.texto, href: destino.pathname + destino.search + destino.hash, discreto: pageType === 'course' };
@@ -183,11 +189,11 @@ const pageContext = { ...createPublicPageContext({
   Astro, kind: Astro.locals.sablyContent ? 'content' : 'custom',
   content: Astro.locals.sablyContent, pageType, title: seo.title,
   pageTitle: seo.title, description: seo.description,
-  canonical: seo.canonical && Astro.locals.sablySeo?.canonical ? seo.canonical : canonical ?? new URL(Astro.url.pathname, SITE.url).href,
+  canonical: seo.canonical && Astro.locals.sablySeo?.canonical ? seo.canonical : canonical ?? new URL(ruta, SITE.url).href,
   image: ogUrl, siteName: settings.title || SITE.name, siteUrl: SITE.url,
   articleMeta,
   seo: { robots: development ? 'noindex, nofollow, noarchive' : noindex || temaForzado ? 'noindex, follow' : seo.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' },
-}), ...(articleSchema ? { sablyArticle: articleSchema } : {}) };
+}), ...(articleSchema ? { sablyArticle: articleSchema } : {}), ...(pageType === 'home' ? { sablyWebsite: websiteSchema() } : {}) };
 /* CSS del contador de campaña (contador.css): una vez y solo si algún aviso de la campaña lleva contador. */
 const cssReloj = promoV2?.finMs && Object.values(promoV2.muestra).some(m => m === 'contador' || m === 'ambos') ? minificar(cssContador) : '';
 /* CSS de la barra de campaña (posición y modo fijo, barra-campana.css): solo si hay campaña. */
@@ -247,7 +253,7 @@ const cssBarra = promoV2 ? minificar(cssBarraCampana) : '';
     </a>
     {navV2 ? (
       <>
-        <BarraCampanaV2 promo={promoV2} cierre={temaPeticion.ajustes.barraCampana.cierre} sinReloj={pageType === 'course'} fija={temaPeticion.ajustes.barraCampana.fija} boton={botonBarra} />
+        <BarraCampanaV2 promo={promoV2} cierre={temaPeticion.ajustes.barraCampana.cierre} fija={temaPeticion.ajustes.barraCampana.fija} boton={botonBarra} />
         <CabeceraV2 {country} {pathAfterCountry} nav={navV2} promo={promoV2} />
       </>
     ) : (
@@ -262,8 +268,9 @@ const cssBarra = promoV2 ? minificar(cssBarraCampana) : '';
     </main>
     {navV2 ? <PieV2 {country} nav={navV2} variante={pieV2} {pathAfterCountry} /> : <Footer {country} />}
     <WidgetArea name="footer_after" />
-    <PruebaSocial temaV2={!!navV2} />
-    {navV2 && <SeguirEscuchando />}
+    {/* sably.academy no lo lleva: sus avisos nombran el país de ventas hechas en sably.co. */}
+    {!MODO_GLOBAL && <PruebaSocial temaV2={!!navV2} />}
+    {navV2 && !MODO_GLOBAL && <SeguirEscuchando />}
     {navV2 && <BotonSubirV2 />}
     {navV2 ? <BuscadorV2 nav={navV2} /> : (
       <>

@@ -51,3 +51,13 @@
 }
 @keyframes v2-contador-late { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.18) rotate(-8deg); } 30% { transform: scale(1) rotate(0); } }
 @keyframes v2-contador-brillo { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+/* V2 mejorada (`v2b`, 9-dic-2026). En el celular la caja deja de adelantar el botón: va la cuenta entera (precio
+   normal tachado, cupón y ahorro), «Hoy pagas», el contador y después el botón, como la clásica, que explicaba el
+   precio antes de pedir el clic. El acceso rápido ya está junto al título (ResumenCompra). El docente no se repite
+   aquí: está en la cabeza, una pantalla más arriba. */
+@media (width < 1024px) {
+  [data-ficha='v2b'] .v2-caja-cuerpo > * { order: 0; }
+  [data-ficha='v2b'] .v2-caja-cuerpo > [data-bloque='precio'] { margin-top: 0; border-top: 0; padding-top: 0; }
+  [data-ficha='v2b'] .v2-caja-cuerpo > [data-bloque='docente'] { display: none; }
+}

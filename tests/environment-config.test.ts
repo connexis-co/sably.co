@@ -39,3 +39,9 @@ test('production requires explicit cache isolation so new deployments cannot reu
  }
  assert.equal(validateTarget('production',readTarget('production')).worker,'sably-emdash-production');
 });
+test('academy is the global-mode site: Node only, its own domain and no Worker',()=>{
+ const academy=targetConfig('academy');
+ assert.deepEqual([academy.siteUrl,academy.global,academy.runtime],['https://sably.academy',true,'node']);
+ assert.throws(()=>readTarget('academy'),/no Cloudflare Worker/);
+ assert.equal(targetConfig('production').global,undefined);
+});

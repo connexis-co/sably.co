@@ -9,6 +9,8 @@
  * No lleva precio a propósito (la lámina lo dice: el precio vive en la caja y en la tarjeta de listado); la otra
  * opción del panel (`relacionadosTarjeta`) vuelve a la tarjeta con precio.
  */
+import { sinVideo } from '@/lib/formato-curso';
+import { basePais } from '@/lib/modo-sitio';
 import { Image as OptimizedImage } from 'astro:assets';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { courseCover } from '@/lib/categories';
@@ -20,10 +22,10 @@ import Icono from '@/components/v2/Icono.astro';
 interface Props { course: Course; country: Country }
 const { course, country } = Astro.props;
 const cat = (await getCategory(course.data.category))!;
-const url = `/${country.code}/${course.id}/`;
+const url = `${basePais(country.code)}/${course.id}/`;
 const promesa = resumenTarjeta(course.data.shortDescription, 120);
 const datos = [
-  course.data.lessonsCount ? `${course.data.lessonsCount} lecciones` : null,
+  course.data.lessonsCount && !sinVideo(course.id) ? `${course.data.lessonsCount} lecciones` : null,
   duracionCurso.corta(course.id) || null,
   course.data.level || null,
 ].filter(Boolean).join(' · ');

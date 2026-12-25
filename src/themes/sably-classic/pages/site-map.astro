@@ -1,4 +1,5 @@
 ---
+import { basePais } from '@/lib/modo-sitio';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { load } from '@/lib/page-loaders/site-map';
 type Props = Exclude<Awaited<ReturnType<typeof load>>, Response>;
@@ -21,12 +22,12 @@ const {country, COUNTRIES, PROGRAMAS, courses, comprables, posts, byCategory, ti
         {
           COUNTRIES.map((c) => (
             <li>
-              <a href={`/${c.code}/`} class="font-semibold text-accent hover:underline">
+              <a href={`${basePais(c.code)}/`} class="font-semibold text-accent hover:underline">
                 {c.flag} Cursos online en {c.name}
               </a>
               <ul class="mt-1.5 pl-5" role="list">
                 <li>
-                  <a href={`/${c.code}/cursos/`} class="text-sm text-body hover:text-accent">
+                  <a href={`${basePais(c.code)}/cursos/`} class="text-sm text-body hover:text-accent">
                     Catálogo de cursos en {c.name}
                   </a>
                 </li>
@@ -44,13 +45,13 @@ const {country, COUNTRIES, PROGRAMAS, courses, comprables, posts, byCategory, ti
         {
           byCategory.map(({ cat, courses: enCategoria }) => (
             <li>
-              <a href={`/${country.code}/cursos/${cat.slug}/`} class="font-semibold text-accent hover:underline">
+              <a href={`${basePais(country.code)}/cursos/${cat.slug}/`} class="font-semibold text-accent hover:underline">
                 {cat.emoji} {cat.name} ({enCategoria.length})
               </a>
               <ul class="mt-1.5 space-y-1 pl-5" role="list">
                 {enCategoria.map((c) => (
                   <li>
-                    <a href={`/${country.code}/${c.id}/`} class="text-sm text-body hover:text-accent">
+                    <a href={`${basePais(country.code)}/${c.id}/`} class="text-sm text-body hover:text-accent">
                       {c.data.title}
                     </a>
                   </li>

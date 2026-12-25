@@ -132,13 +132,14 @@ export function AjustesPage() {
         {cambiaTema && <label className="so-row"><input type="checkbox" checked={confirmado} onChange={e => setConfirmado(e.target.checked)} /> Entiendo que pasar a «{textoDeValor(tema, borrador[tema])}» cambia lo que ven todos los visitantes.</label>}
         <p><button className="so-primary" disabled={ocupado || !cambiaTema || !confirmado} onClick={() => void guardar([tema])}>Cambiar el tema del sitio</button></p>
       </section>
+      {seccion(['fichaTema'], 'Diseño de la ficha de curso', <p>Cambia solo la página de cada curso, para comparar la ficha clásica, la V2 y la V2 mejorada. Portada, listados y blog siguen con el tema del sitio. Para mirar una sin cambiársela a nadie: <code>?tema=clasico</code>, <code>?tema=v2</code> o <code>?tema=v2b</code>.</p>)}
       {seccion(['estiloCampo'], 'Formularios')}
       {seccion(['tarjetasColumnasMedio'], 'Tarjetas de cursos')}
       {seccion(['pieBorde'], 'Pie')}
       {seccion(['selectorCiudad'], 'País, moneda y ciudad')}
     </>; break;
     case 'campanas': cuerpo = <>{seccion(['barraCampanaCierre', 'barraCampanaFicha', 'barraCampanaFija', 'barraCampanaBoton', 'barraCampanaBotonTexto', 'barraCampanaBotonDestino', 'barraCampanaBotonFicha'], 'Barra de campaña')}{seccion(CAMPANA_CLAVES, 'Qué enseña cada aviso de campaña')}<Promotions /></>; break;
-    case 'caja': cuerpo = <>{seccion(['cajaVariante', 'cajaContador', 'cajaTitulo', 'cajaSubtitulo', 'cajaTituloCentrado', 'cajaResaltada', 'cajaPrecioNormal', 'cajaPais', 'cajaMovimiento', 'barraCompraEscritorio', 'menuInternoAlineacion', 'mostrarCreador', 'mostrarDocente', 'mostrarCiudades'], 'Caja de compra')}{seccion(['sobreFotosPestanas', 'opinionesEstilo', 'opinionesExtractosMinimo', 'opinionesExtractosMaximo', 'opinionesPerfilNombre', 'opinionesPerfilUrl'], 'Opiniones de la ficha')}{seccion(['fichaMovimiento', 'certificadoAnimacion'], 'Movimiento de la ficha')}{seccion(['temarioEnfoque', 'fichaQueIncluye', 'relacionadosTarjeta'], 'Temario y bloques de la ficha')}{seccion(['fichaCabezaMovil', 'fichaDescripcionLineas', 'fichaLeerMas'], 'Cabeza de la ficha en el celular')}<WidgetEditor only="social" /></>; break;
+    case 'caja': cuerpo = <>{seccion(['cajaVariante', 'cajaContador', 'cajaTitulo', 'cajaSubtitulo', 'cajaTituloCentrado', 'cajaResaltada', 'cajaPrecioNormal', 'cajaPais', 'cajaMovimiento', 'ventaPausada', 'barraCompraEscritorio', 'menuInternoAlineacion', 'mostrarCreador', 'mostrarDocente', 'mostrarCiudades'], 'Caja de compra')}{seccion(['sobreFotosPestanas', 'opinionesEstilo', 'opinionesExtractosMinimo', 'opinionesExtractosMaximo', 'opinionesPerfilNombre', 'opinionesPerfilUrl'], 'Opiniones de la ficha')}{seccion(['fichaMovimiento', 'certificadoAnimacion'], 'Movimiento de la ficha')}{seccion(['temarioEnfoque', 'fichaQueIncluye', 'relacionadosTarjeta'], 'Temario y bloques de la ficha')}{seccion(['fichaCabezaMovil', 'fichaDescripcionLineas', 'fichaLeerMas'], 'Cabeza de la ficha en el celular')}<WidgetEditor only="social" /></>; break;
     case 'portada': cuerpo = <>
       <section className="so-editor">
         <h3>Bloques</h3>

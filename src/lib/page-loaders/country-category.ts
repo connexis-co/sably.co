@@ -1,8 +1,11 @@
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { getContentRepository } from '@/lib/emdash-content';
 import { categoryCover } from '@/lib/categories';
-import { countryAlternates, breadcrumbSchema, faqSchema, courseListSchema, cursoParaListado } from '@/lib/seo';
+import { countryAlternates, breadcrumbSchema, faqSchema, courseListSchema, cursosParaListado } from '@/lib/seo';
+import { respuestaDeCategoria } from '@/lib/respuesta-categoria';
 import { SITE } from '@/lib/site';
+import { faqsDeAreaGlobal, textosDeArea } from '@/lib/textos-globales';
 import type { PublicPageContext } from './types';
 import { conciseTitle } from '../seo-title';
 import { monedasCobradas } from '@/lib/moneda-catalogo';
@@ -18,7 +21,8 @@ if (!country) return new Response('Not found', {status:404});
 
 Astro.locals.sablyContent = country.contentRef;
 
-Astro.locals.sablySeo = country.seo;
+// Una ficha de país de la base no manda en el título de una página para todos los países.
+Astro.locals.sablySeo = MODO_GLOBAL ? undefined : country.seo;
 
 const CATEGORIES = await cms.getCategories();
 
@@ -32,7 +36,7 @@ Astro.locals.sablyContent = category.contentRef;
 
 Astro.locals.sablySeo = category.seo;
 
-const base = `/${country.code}`;
+const base = basePais(country.code);
 
 
 /* El template añade "Online" al nombre; la categoría 'belleza-online' ya lo
@@ -56,7 +60,15 @@ const uncategorized = courses.filter(
 );
 
 
-const faqs = [
+/* Precio de cada curso, el mismo de su ficha: alimenta el JSON-LD, la respuesta directa y la tabla. */
+const listado = await cursosParaListado(courses, country, { url: Astro.url, locals: Astro.locals });
+
+const respuesta = respuestaDeCategoria({ area: catName, pais: country, cursos: courses.filter((c) => listado.enVenta.has(c.id)), subcategorias: category.subcategories, precios: listado.precios });
+
+
+const propio = textosDeArea(category.slug);
+
+const faqs = MODO_GLOBAL ? propio?.faqs ?? faqsDeAreaGlobal(catName.toLowerCase()) : [
   {
     q: `¿Puedo aprender ${catName.toLowerCase()} online desde ${country.name}?`,
     a: `Sí. Los cursos de ${catName.toLowerCase()} de Sably son 100% online, con clases en video paso a paso que puedes ver a tu ritmo desde cualquier ciudad de ${country.name}.`,
@@ -76,11 +88,11 @@ const faqs = [
 ];
 
 
-const title = conciseTitle(`Cursos de ${catName} Online en ${country.name}`, [
+const title = MODO_GLOBAL ? propio?.title ?? conciseTitle(`Cursos de ${catName} online en español`, [`Cursos de ${catName} online`]) : conciseTitle(`Cursos de ${catName} Online en ${country.name}`, [
   `Cursos de ${catName} en ${country.name}`,
 ]);
 
-const description = `${category.description} Cursos online con certificado de finalización para ${country.name}, con acceso de por vida.`;
+const description = MODO_GLOBAL ? propio?.description ?? `${category.description} Cursos online en español con certificado de finalización y acceso de por vida.` : `${category.description} Cursos online con certificado de finalización para ${country.name}, con acceso de por vida.`;
 
 
 const schemas = [
@@ -92,8 +104,8 @@ const schemas = [
   faqSchema(faqs),
   // Carrusel de cursos: cada elemento lleva la ficha mínima (precio, duración,
   // proveedor) que Google pide para mostrar el listado como resultado rico.
-  // Precio real (el de la tarjeta) y sin oferta en los cursos sin checkout.
-  courseListSchema(await Promise.all(courses.map((c) => cursoParaListado(c, country)))),
+  // Precio de la ficha y sin oferta en los cursos sin checkout.
+  courseListSchema(listado.entradas),
 ];
-return {cms,country,CATEGORIES,INTERNAL_CATEGORIES,category,base,catName,courses,bySubcategory,uncategorized,faqs,title,description,schemas};
+return {cms,country,CATEGORIES,INTERNAL_CATEGORIES,category,base,catName,courses,bySubcategory,uncategorized,propio,faqs,title,description,schemas,respuesta,freshUntil:listado.freshUntil};
 }

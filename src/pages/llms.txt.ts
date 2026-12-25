@@ -1,3 +1,4 @@
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import type { APIRoute } from 'astro';
 import { getContentRepository } from '@/lib/emdash-content';
 import { aiCatalogCourses } from '@/lib/ai-catalog';
@@ -5,9 +6,29 @@ export const prerender = false;
 
 
 import { SITE } from '@/lib/site';
+import { textosDeArea } from '@/lib/textos-globales';
+import { temaDeLaPeticion } from '@/lib/ajustes-tema';
+import { indexableAtPath } from '@/lib/cms-indexability';
+import { llmsBreve, type DatosLlms } from '@/lib/llms-global';
+
+/** Datos de los dos archivos de sably.academy: cursos en venta y en pausa por separado, y solo guías indexables. */
+export async function datosLlms(peticion: { url: URL; locals: App.Locals }): Promise<DatosLlms> {
+  const cms = await getContentRepository();
+  const [todos, areas, guias, { ajustes }] = await Promise.all([cms.getCourses(), cms.getCategories(), cms.getBlogPosts(), temaDeLaPeticion(peticion)]);
+  const cursos = aiCatalogCourses(todos);
+  const pausa = new Set(ajustes.ventaPausada);
+  return {
+    sitio: SITE.url,
+    cursos: cursos.filter((c) => !pausa.has(c.id)),
+    enPausa: cursos.filter((c) => pausa.has(c.id)),
+    areas: areas.filter((c) => !c.externalUrl).map((c) => ({ slug: c.slug, name: c.name, description: textosDeArea(c.slug)?.description ?? c.description })),
+    guias: guias.filter((g) => indexableAtPath(g.seo, `/blog/${g.id}/`, SITE.url)).sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()),
+  };
+}
 
 /** llms.txt — descripción del sitio para agentes/LLMs (llmstxt.org). */
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ url, locals }) => {
+  if (MODO_GLOBAL) return new Response(llmsBreve(await datosLlms({ url, locals })), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const cms = await getContentRepository();
   const [allCourses, categories, COUNTRIES] = await Promise.all([cms.getCourses(), cms.getCategories(), cms.getCountries()]);
   const courses = aiCatalogCourses(allCourses);

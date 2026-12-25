@@ -1,10 +1,12 @@
+import { LUGAR_GLOBAL, MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
 import { publicStats } from '@/lib/public-stats';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { getContentRepository } from '@/lib/emdash-content';
 import { readOperationalRatings } from '@/plugins/sably-operations/public';
 import { env } from 'virtual:sably-runtime';
-import { LIMITE_TITULO, countryAlternates, faqSchema, websiteSchema } from '@/lib/seo';
+import { LIMITE_TITULO, countryAlternates, faqSchema } from '@/lib/seo';
 import { SITE, CDN_URL } from '@/lib/site';
+import { FAQS_PORTADA_GLOBAL, textosGlobales } from '@/lib/textos-globales';
 import { HERO_ASSETS } from '@/lib/hero-assets';
 import { courseWatch } from '@/lib/course-watch';
 import { guiasDePortada } from '@/lib/related-guides';
@@ -20,7 +22,8 @@ if (!country) return new Response('Not found', {status:404});
 
 Astro.locals.sablyContent = country.contentRef;
 
-Astro.locals.sablySeo = country.seo;
+// Una ficha de país de la base no manda en el título de una página para todos los países.
+Astro.locals.sablySeo = MODO_GLOBAL ? undefined : country.seo;
 
 const [ratings, stats, CATEGORIES, allCourses, allPosts] = await Promise.all([
   readOperationalRatings((env as unknown as {SABLY_DB:D1Database}).SABLY_DB, Astro.locals).catch(() => ({} as Awaited<ReturnType<typeof readOperationalRatings>>)),
@@ -30,7 +33,7 @@ const valoracionReal = (slug:string) => ratings[slug] ?? null;
 
 const INTERNAL_CATEGORIES = CATEGORIES.filter(c => !c.externalUrl);
 
-const base = `/${country.code}`;
+const base = basePais(country.code);
 
 
 const featured = [...allCourses]
@@ -49,12 +52,13 @@ const featured = [...allCourses]
    son las páginas que Google más rastrea; desde agosto dejó de rastrear /blog/. */
 const posts = guiasDePortada(allPosts, SITE.url);
 
+/* Sin páginas de video en el modo global: el video sigue dentro de cada ficha. */
 /* Cada presentación en vídeo con su propia página, con las mismas reglas que
    /videos/ (courseWatch): solo cursos con producto, vídeo real y portada. */
 const videos = allCourses.map((course) => courseWatch(course, SITE.url, CDN_URL)).filter((video) => video !== null);
 
 
-const faqs = [
+const faqs = MODO_GLOBAL ? textosGlobales?.portada?.faqs ?? FAQS_PORTADA_GLOBAL : [
   {
     q: `¿Los cursos de Sably están disponibles en ${country.name}?`,
     a: `Sí. Todos nuestros cursos son 100% online y puedes tomarlos desde cualquier ciudad de ${country.name}, a tu ritmo y con acceso de por vida. Los precios se muestran en ${country.currency}.`,
@@ -83,8 +87,8 @@ const faqs = [
    (Estados Unidos) se cae a la variante corta sin «con certificado». */
 const tituloLargo = `Sably: cursos online de oficios con certificado en ${country.name}`;
 
-const title = tituloLargo.length <= LIMITE_TITULO ? tituloLargo : `Sably: cursos online de oficios en ${country.name}`;
+const title = MODO_GLOBAL ? textosGlobales?.portada?.title ?? 'Sably: cursos online de oficios en español con certificado' : tituloLargo.length <= LIMITE_TITULO ? tituloLargo : `Sably: cursos online de oficios en ${country.name}`;
 
-const description = `Aprende panadería, costura, electricidad, gastronomía y más oficios rentables desde ${country.name}. Cursos online con certificado de finalización y acceso de por vida.`;
+const description = MODO_GLOBAL ? textosGlobales?.portada?.description ?? `Aprende panadería, costura, electricidad, gastronomía y más oficios en español. Cursos online con certificado y acceso de por vida para ${LUGAR_GLOBAL}.` : `Aprende panadería, costura, electricidad, gastronomía y más oficios rentables desde ${country.name}. Cursos online con certificado de finalización y acceso de por vida.`;
 return {stats,cms,country,CATEGORIES,INTERNAL_CATEGORIES,base,allCourses,featured,posts,videos,faqs,tituloLargo,title,description};
 }

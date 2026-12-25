@@ -18,6 +18,16 @@ export const settingsSchema = {
     options: [{ value: 'clasico', label: 'Clásico' }, { value: 'v2', label: 'V2 (rediseño)' }],
     default: 'clasico',
   },
+  // Tema solo de la ficha de curso (9-dic-2026): para comparar la ficha clásica con la V2 sin tocar portada ni blog.
+  // `v2b` (9-dic-2026) es la V2 mejorada: valor nuevo al final, los anteriores no cambian.
+  fichaTema: {
+    type: 'select',
+    label: 'Sitio y tema · Diseño de la ficha de curso',
+    description:
+      'Solo cambia la página de cada curso; portada, listados y blog siguen con el tema del sitio. «Igual que el sitio»: la ficha usa el tema de arriba. «Clásica»: la ficha de siempre. «V2»: la ficha del rediseño. «V2 mejorada»: la ficha V2 con lo que la clásica hace mejor en el celular (precio y botón de pago junto al título, el ahorro explicado antes del botón, «Creado por» a la vista y una sola barra fija). Sirve para comparar cuál lleva más gente al pago. ?tema=clasico, ?tema=v2 y ?tema=v2b siguen mandando en la vista de revisión. Por defecto: Igual que el sitio.',
+    options: [{ value: 'sitio', label: 'Igual que el sitio' }, { value: 'clasico', label: 'Clásica' }, { value: 'v2', label: 'V2 (rediseño)' }, { value: 'v2b', label: 'V2 mejorada (precio arriba)' }],
+    default: 'sitio',
+  },
   estiloCampo: {
     type: 'select',
     label: 'Sitio y tema · Estilo de los campos de formulario',
@@ -161,6 +171,12 @@ export const settingsSchema = {
     label: 'Caja de compra · Fila «Precio para {país}»',
     description: 'La bandera y «Precio para Colombia» encima del precio. El país y la moneda siguen en el pie de la caja («País y moneda») y en la cabecera. Por defecto: oculta.',
     default: false,
+  },
+  ventaPausada: {
+    type: 'string',
+    label: 'Caja de compra · Cursos con la venta en pausa',
+    description: 'Slugs separados por comas (por ejemplo «curso-de-soldadura»). Para un curso cuyo enlace de pago dejó de funcionar: la ficha conserva su URL, sus textos y su indexación, pero sin precio ni botón de pago; en su lugar, WhatsApp y «Avísame cuando vuelva». Al borrar el slug vuelve a venderse con su enlace de siempre. Por defecto: curso-de-soldadura (su enlace de Hotmart daba 404 el 22-dic-2026).',
+    default: 'curso-de-soldadura',
   },
   cajaMovimiento: {
     type: 'boolean',
@@ -585,9 +601,9 @@ export const NOSOTROS_CLAVES: ClaveAjuste[] = ['nosotrosDiseno', 'nosotrosCifras
 
 /** Pestañas de «Ajustes del sitio», en orden, con los ajustes guardados que muestra cada una. */
 export const PESTANAS: { id: IdPestana; titulo: string; resumen: string; claves: ClaveAjuste[] }[] = [
-  { id: 'sitio', titulo: 'Sitio y tema', resumen: 'El diseño que ven todos y el estilo de los formularios.', claves: ['temaPorDefecto', 'estiloCampo', 'tarjetasColumnasMedio', 'pieBorde', 'selectorCiudad'] },
+  { id: 'sitio', titulo: 'Sitio y tema', resumen: 'El diseño que ven todos y el estilo de los formularios.', claves: ['temaPorDefecto', 'fichaTema', 'estiloCampo', 'tarjetasColumnasMedio', 'pieBorde', 'selectorCiudad'] },
   { id: 'campanas', titulo: 'Campañas y cupones', resumen: 'Calendario de campañas, cupón, países y cursos incluidos, la barra de arriba y qué enseña cada aviso (contador o cupón).', claves: ['barraCampanaCierre', 'barraCampanaFicha', 'barraCampanaFija', 'barraCampanaBoton', 'barraCampanaBotonTexto', 'barraCampanaBotonDestino', 'barraCampanaBotonFicha', ...CAMPANA_CLAVES] },
-  { id: 'caja', titulo: 'Caja de compra', resumen: 'Cómo se ve la caja de la ficha y el aviso de prueba social.', claves: ['cajaVariante', 'cajaContador', 'cajaTitulo', 'cajaSubtitulo', 'cajaTituloCentrado', 'cajaResaltada', 'cajaPrecioNormal', 'cajaPais', 'cajaMovimiento', 'barraCompraEscritorio', 'menuInternoAlineacion', 'mostrarCreador', 'mostrarDocente', 'mostrarCiudades', 'sobreFotosPestanas', 'fichaMovimiento', 'certificadoAnimacion', 'temarioEnfoque', 'fichaQueIncluye', 'relacionadosTarjeta', 'opinionesEstilo', 'opinionesExtractosMinimo', 'opinionesExtractosMaximo', 'opinionesPerfilNombre', 'opinionesPerfilUrl', 'fichaCabezaMovil', 'fichaDescripcionLineas', 'fichaLeerMas'] },
+  { id: 'caja', titulo: 'Caja de compra', resumen: 'Cómo se ve la caja de la ficha y el aviso de prueba social.', claves: ['cajaVariante', 'cajaContador', 'cajaTitulo', 'cajaSubtitulo', 'cajaTituloCentrado', 'cajaResaltada', 'cajaPrecioNormal', 'cajaPais', 'cajaMovimiento', 'ventaPausada', 'barraCompraEscritorio', 'menuInternoAlineacion', 'mostrarCreador', 'mostrarDocente', 'mostrarCiudades', 'sobreFotosPestanas', 'fichaMovimiento', 'certificadoAnimacion', 'temarioEnfoque', 'fichaQueIncluye', 'relacionadosTarjeta', 'opinionesEstilo', 'opinionesExtractosMinimo', 'opinionesExtractosMaximo', 'opinionesPerfilNombre', 'opinionesPerfilUrl', 'fichaCabezaMovil', 'fichaDescripcionLineas', 'fichaLeerMas'] },
   { id: 'portada', titulo: 'Portada', resumen: 'Orden y visibilidad de los bloques de la portada de cada país, y el movimiento del héroe. Los textos nuevos se editan en «Secciones».', claves: PORTADA_CLAVES },
   { id: 'contenido', titulo: 'Cursos y contenido', resumen: 'Accesos a las colecciones y a la moderación, y el diseño de la página «Nosotros».', claves: NOSOTROS_CLAVES },
   { id: 'blog', titulo: 'Blog', resumen: 'Cómo se ven la portada del blog y los artículos: cabecera, índice, compartir, cursos y tarjetas.', claves: BLOG_CLAVES },

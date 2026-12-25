@@ -16,6 +16,7 @@
  * de 112 px a la izquierda, sin placa ni descripción y sin marco (el separador
  * lo pone la lista).
  */
+import { basePais } from '@/lib/modo-sitio';
 import { Image as OptimizedImage } from 'astro:assets';
 import { env } from 'virtual:sably-runtime';
 import { cmsImageUrl } from '@/lib/cms-media';
@@ -36,7 +37,7 @@ const { course, country, precio, eager = false, filaEnMovil = false } = Astro.pr
 const cat = (await getCategory(course.data.category))!;
 const operationalDb = (env as unknown as { SABLY_DB: D1Database }).SABLY_DB;
 const valoracion = await readOperationalRating(operationalDb, course.id, Astro.locals).catch(() => null);
-const url = `/${country.code}/${course.id}/`;
+const url = `${basePais(country.code)}/${course.id}/`;
 const nota = notaHotmart(valoracion);
 const resumen = resumenTarjeta(course.data.shortDescription);
 /* Para las tarjetas más estrechas (cuatro columnas a 1024–1279 en la portada): dos líneas de ~18 a 24 caracteres (contenido de 178 a 250 px). */
@@ -66,7 +67,7 @@ const resumenCorto = resumenTarjeta(course.data.shortDescription, 34);
           <Precio valor={precio.hoy} moneda={precio.moneda} locale={country.hreflang} codigoClass="text-t13 font-medium" />
           {precio.normal !== null && <span class="v2-tc-normal text-t13 font-normal text-navy-500"><span class="sr-only">Precio normal: </span><Precio valor={precio.normal} moneda={precio.moneda} locale={country.hreflang} class="line-through decoration-[1.5px]" codigoClass="text-t13" /></span>}
         </span>
-      ) : <span />}
+      ) : /PENDIENTE/i.test(course.data.hotmartUrl) ? <span class="text-t15 font-semibold text-navy-700">Próximamente</span> : <span />}
       <span class="v2-tc-flecha" aria-hidden="true"><Icono nombre="arrow-right" tamano={18} /></span>
     </p>
   </div>

@@ -6,11 +6,12 @@
  * al scroll solo donde hay `animation-timeline` y sin «reducir movimiento».
  * Sin JavaScript, o con la animación apagada en el panel, todo se ve encendido y quieto.
  */
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import Foto from '../Foto.astro';
 interface Props { animado?: boolean }
 const { animado = true } = Astro.props;
 const COMO_FUNCIONA = [
-  { titulo: 'Eliges el curso', texto: 'Cada ficha muestra qué aprenderás, el temario, la duración y el precio para tu país.' },
+  { titulo: 'Eliges el curso', texto: MODO_GLOBAL ? 'Cada ficha muestra qué aprenderás, qué necesitas y el precio en tu moneda o en dólares.' : 'Cada ficha muestra qué aprenderás, el temario, la duración y el precio para tu país.' },
   { titulo: 'Te inscribes en Hotmart', texto: 'El pago se hace en Hotmart, la plataforma donde el creador publica su curso.' },
   { titulo: 'Estudias a tu ritmo', texto: 'Recibes el acceso por correo y ves las clases en video desde el celular o el computador.' },
   { titulo: 'Tienes 7 días de garantía', texto: 'Si no es lo que esperabas, pides el reembolso en Hotmart dentro de ese plazo.' },
@@ -20,7 +21,7 @@ const COMO_FUNCIONA = [
   <div>
     <p class="v2-antetitulo text-navy-700">Con transparencia</p>
     <h2 id="como-funciona-title" class="mt-3 font-display text-d28 lg:text-d40">Cómo funciona Sably</h2>
-    <p class="mt-4 max-w-[600px] text-t17 text-navy-700">Sably es una plataforma de educación online para aprender oficios en español. Reúne cursos seleccionados de creadores independientes, guías y vídeos gratuitos, ordenados por oficio y por país.</p>
+    <p class="mt-4 max-w-[600px] text-t17 text-navy-700">Sably es una plataforma de educación online para aprender oficios en español. {MODO_GLOBAL ? 'Reúne cursos seleccionados de creadores independientes y guías gratuitas, ordenados por oficio.' : 'Reúne cursos seleccionados de creadores independientes, guías y vídeos gratuitos, ordenados por oficio y por país.'}</p>
     <ol class="v2-pasos mt-8" role="list" data-pasos={animado ? '' : undefined} style={`--total: ${COMO_FUNCIONA.length}`}>
       {COMO_FUNCIONA.map((paso, i) => (
         <li class="v2-paso" data-paso={i}>
@@ -29,7 +30,7 @@ const COMO_FUNCIONA = [
         </li>
       ))}
     </ol>
-    <p class="mt-6 text-t15 text-navy-700">Sably es un proyecto de Connexis, agencia colombiana de desarrollo web y marketing digital. <a href="/nosotros/" class="font-semibold text-navy-950 underline underline-offset-4">Conoce quién está detrás</a></p>
+    <p class="mt-6 text-t15 text-navy-700">Sably es un proyecto de Connexis, {MODO_GLOBAL ? 'agencia' : 'agencia colombiana'} de desarrollo web y marketing digital. <a href="/nosotros/" class="font-semibold text-navy-950 underline underline-offset-4">Conoce quién está detrás</a></p>
   </div>
   <figure>
     <div class="overflow-hidden rounded-c-xl"><Foto nombre="foto-portada-practica-vertical-1" sizes="(min-width: 1024px) 480px, 100vw" class="aspect-[4/5] w-full object-cover" /></div>

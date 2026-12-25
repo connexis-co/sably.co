@@ -1,3 +1,4 @@
+import { basePais } from '@/lib/modo-sitio';
 import { getContentRepository } from '@/lib/emdash-content';
 import type { PublicPageContext } from './types';
 
@@ -35,7 +36,7 @@ export async function load(Astro: PublicPageContext, route: CityRoute): Promise<
   const item = country ? slugDeCiudad(country.code, Astro.params.item) : undefined;
   const city = country?.cities.find(c => c.slug === item);
   if (!country || !city) return new Response('Not found', { status: 404 });
-  const base = `/${country.code}`;
+  const base = basePais(country.code);
   if (route === 'catalog') return cityRedirect(Astro, `${base}/cursos/`, city.slug);
   if (route === 'category') {
     const category = await cms.getCategory(Astro.params.category ?? '');

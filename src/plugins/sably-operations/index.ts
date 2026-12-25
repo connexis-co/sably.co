@@ -2,6 +2,7 @@ import { definePlugin, PluginRouteError, type PluginRoute, type RouteContext } f
 import { getWidgets, listLeads, listPromos, listReviews, moderate, OperationsError, ratings, savePromo, saveWidget, summary } from './service';
 import { availableOperationalDatabase, type OperationalBindings } from '../../lib/operational-environment';
 import { reconcileCatalog } from './catalog';
+import { avisarIndexNow, esProduccion, urlsAlPublicar } from '../../lib/indexnow';
 import { settingsSchema, type ClaveAjuste } from './ajustes';
 
 /** Páginas del panel; las mismas que declara `astro.config.mjs`. «Ajustes del sitio» va primero. */
@@ -9,6 +10,16 @@ export const PAGINAS = [
   { path: '/ajustes', label: 'Ajustes del sitio', icon: 'settings' },
   { path: '/operations', label: 'Moderación y contactos', icon: 'sliders' },
 ];
+
+/* Al publicar un curso o una entrada: IndexNow (Bing, la fuente de búsqueda de ChatGPT). Solo producción; no bloquea. */
+async function avisarAlPublicar(event: { collection: string; content?: unknown }, ctx: { log: { info: (m: string, d?: object) => void; warn: (m: string, d?: object) => void } }) {
+  if (!['courses', 'blog'].includes(event.collection) || !event.content) return;
+  const { SITE } = await import('@/lib/site');
+  if (!esProduccion(SITE.url)) return;
+  const { getContentRepository } = await import('@/lib/emdash-content');
+  const paises = (await (await getContentRepository()).getCountries()).filter((c) => !c.seo?.noIndex).map((c) => c.code);
+  await avisarIndexNow(urlsAlPublicar(event.collection, event.content as Record<string, unknown>, paises), ctx.log);
+}
 
 async function catalogChanged(event: { collection: string }) {
   if (!['courses','blog'].includes(event.collection)) return;
@@ -43,7 +54,7 @@ export function createPlugin() {
     id: 'sably-operations', version: '1.0.0', capabilities: ['content:read','email:send'],
     hooks: {
       'content:afterSave': catalogChanged,
-      'content:afterPublish': catalogChanged,
+      'content:afterPublish': async (event, ctx) => { await catalogChanged(event); await avisarAlPublicar(event, ctx).catch(() => {}); },
       'content:afterUnpublish': catalogChanged,
       'content:afterDelete': catalogChanged,
       'content:afterRestore': catalogChanged,

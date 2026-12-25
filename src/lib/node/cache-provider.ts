@@ -1,7 +1,10 @@
 import memoryProvider from 'astro/cache/memory';
 import type { CacheProvider, CacheProviderFactory } from 'astro';
-import { canCachePublicPage, FRESH_UNTIL_HEADER, nodeEdgePolicy, originCacheRequest } from '../public-delivery';
+import { MODO_GLOBAL } from '../modo-sitio';
+import { canCachePublicPage, claveDeCopia, FRESH_UNTIL_HEADER, nodeEdgePolicy, originCacheRequest } from '../public-delivery';
 
+/** Páginas guardadas. En el modo global hay una copia por país: menos entradas para no comerse la RAM del servidor. */
+const MAX_COPIAS = MODO_GLOBAL ? 500 : 1000;
 const caches = new Set<() => void>();
 
 /** A new store also retires in-flight renders; they cannot repopulate it after a write. */
@@ -10,8 +13,8 @@ export function invalidateNodePages(): void {
 }
 
 const nodeCacheProvider: CacheProviderFactory = config => {
-  let cache: CacheProvider = memoryProvider({ max: 1000, ...config });
-  const reset = () => { cache = memoryProvider({ max: 1000, ...config }); };
+  let cache: CacheProvider = memoryProvider({ max: MAX_COPIAS, ...config });
+  const reset = () => { cache = memoryProvider({ max: MAX_COPIAS, ...config }); };
   caches.add(reset);
   return {
     name: 'sably-node',
@@ -36,7 +39,8 @@ const nodeCacheProvider: CacheProviderFactory = config => {
       // copia es la de la URL limpia (public-delivery `trackingFreeRequest`).
       const shared = originCacheRequest(context.request, process.env.SABLY_ENVIRONMENT);
       if (!canCachePublicPage(shared, process.env.SABLY_ENVIRONMENT)) return next();
-      const keyed = shared === context.request ? context : Object.create(context, { request: { value: shared } }) as typeof context;
+      const copia = claveDeCopia(shared, context.request);
+      const keyed = copia === context.request ? context : Object.create(context, { request: { value: copia } }) as typeof context;
       const response = await cache.onRequest!(keyed, async () => {
         const rendered = await next();
         if (rendered.status !== 200 || /private|no-store/i.test(rendered.headers.get('cache-control') ?? '')) {

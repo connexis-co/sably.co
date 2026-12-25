@@ -53,3 +53,33 @@ body:has(.v2-barra-campana[data-fija]:not([hidden])) .v2-cabecera { top: var(--v
   .v2-barra-ir { flex: 1 0 auto; max-width: 100%; gap: 4px; padding-inline: 12px 8px; }
   .v2-barra-campana [data-promo-cerrar] { top: 0; translate: none; }
 }
+
+/* Campaña activa. Conservar el espacio del reloj cuando cambian las cifras. */
+.v2-barra-campana:has(.v2-reloj:not([hidden])) {
+  background: linear-gradient(105deg, #181b37 8%, #382344 51%, #1b1d39 92%);
+  box-shadow: inset 0 -1px rgb(255 255 255 / 10%);
+}
+.v2-barra-campana .v2-reloj-u {
+  background: rgb(255 255 255 / 12%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+.v2-barra-campana .v2-reloj-u:last-child { background: var(--color-coral-700); }
+.v2-barra-campana .v2-reloj-u:last-child b { color: white; }
+.v2-barra-campana .v2-reloj-u small { opacity: .94; }
+.v2-barra-campana .v2-barra-titulo [data-promo-pct-v2] { color: #ffb3c4; font-weight: 700; }
+@media (width < 640px) {
+  .v2-barra-campana:has(.v2-reloj) > .v2-barra-fila.v2-contenedor {
+    gap: 5px 10px;
+    padding: 6px 12px 8px;
+  }
+  .v2-barra-fila:has(.v2-reloj) .v2-barra-titulo {
+    min-height: 22px;
+    padding-inline: 0 30px;
+    column-gap: 8px;
+    font-size: 13px;
+  }
+  .v2-barra-fila:has(.v2-reloj) .v2-barra-ir { flex: 0 1 auto; font-size: 13px; }
+  .v2-barra-fila:has(.v2-reloj) .v2-reloj-u { min-width: 33px; padding: 3px 2px; }
+  .v2-barra-fila:has(.v2-reloj) .v2-reloj-u small { font-size: 10px; }
+  .v2-barra-fila:has(.v2-reloj) .v2-reloj-u b { font-size: 15px; }
+}

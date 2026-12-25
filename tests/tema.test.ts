@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { normalizarTema, resolverTema, temaPorDefecto } from '../src/lib/tema';
-import { leerAjustesV2, rellenarPlantilla } from '../src/lib/ajustes-tema';
+import { normalizarFicha, normalizarTema, resolverTema, temaPorDefecto } from '../src/lib/tema';
+import { leerAjustesV2, rellenarPlantilla, temaDeLaFicha } from '../src/lib/ajustes-tema';
 import { canCachePublicPage, invalidatedTags, sharedPublicRequest } from '../src/lib/public-delivery';
 
 test('V2 nace apagado: sin ajuste ni variable, el tema es el clásico', () => {
@@ -52,6 +52,10 @@ test('ajustes del panel con sus valores por defecto', () => {
   assert.equal(vacios.mostrarCiudades, true, 'la lista de ciudades se ve por defecto');
   assert.equal(vacios.selectorCiudad, true, 'la ciudad en «País y moneda» está encendida por defecto');
   assert.equal(vacios.estiloCampo, 'outlined');
+  assert.deepEqual(vacios.ventaPausada, ['curso-de-soldadura'], 'su enlace de pago da 404');
+  const pausa = (valor: string) => leerAjustesV2([{ name: 'plugin:sably-operations:settings:ventaPausada', value: JSON.stringify(valor) }]).ventaPausada;
+  assert.deepEqual(pausa(''), [], 'al borrar el slug vuelve a venderse');
+  assert.deepEqual(pausa('curso-a, curso-b'), ['curso-a', 'curso-b']);
   const filas = [
     { name: 'plugin:sably-operations:settings:temaPorDefecto', value: '"v2"' },
     { name: 'plugin:sably-operations:settings:cajaVariante', value: '"cabecera-oscura"' },
@@ -78,4 +82,44 @@ test('plantillas de título y subtítulo', () => {
   assert.equal(rellenarPlantilla('Empieza {curso}', { curso: 'el Curso de masajes' }), 'Empieza el Curso de masajes');
   assert.equal(rellenarPlantilla('{lecciones} lecciones, {horas} horas.', { lecciones: 28, horas: 20 }), '28 lecciones, 20 horas.');
   assert.equal(rellenarPlantilla('Curso {desconocida}.', {}), 'Curso.');
+});
+
+test('la ficha de curso puede llevar un diseño distinto del sitio', () => {
+  const fila = (valor: string) => [{ name: 'plugin:sably-operations:settings:fichaTema', value: JSON.stringify(valor) }];
+  const peticion = (ruta: string, filas: { name: string; value: string }[], sitio: 'clasico' | 'v2' = 'v2') => {
+    const ajustes = leerAjustesV2([{ name: 'plugin:sably-operations:settings:temaPorDefecto', value: JSON.stringify(sitio) }, ...filas]);
+    return { ...resolverTema(new URL(`https://sably.co${ruta}`), ajustes.temaPorDefecto), ajustes };
+  };
+  assert.equal(leerAjustesV2([]).fichaTema, 'sitio', 'de fábrica la ficha sigue al sitio');
+  assert.equal(leerAjustesV2(fila('oscuro')).fichaTema, 'sitio', 'un valor fuera de la lista vuelve a «sitio»');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', [])), 'v2');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', fila('sitio'), 'clasico')), 'clasico');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', fila('clasico'))), 'clasico', 'ficha clásica con el sitio en V2');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', fila('v2'), 'clasico')), 'v2', 'ficha V2 con el sitio en clásico');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/?tema=v2', fila('clasico'))), 'v2', 'la vista de revisión manda');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/?tema=clasico', fila('v2'))), 'clasico', 'la vista de revisión manda');
+});
+
+test('la V2 mejorada (v2b) es un diseño más de la ficha, no un tema del sitio', () => {
+  const fila = (valor: string) => [{ name: 'plugin:sably-operations:settings:fichaTema', value: JSON.stringify(valor) }];
+  const peticion = (ruta: string, filas: { name: string; value: string }[], sitio: 'clasico' | 'v2' = 'v2') => {
+    const ajustes = leerAjustesV2([{ name: 'plugin:sably-operations:settings:temaPorDefecto', value: JSON.stringify(sitio) }, ...filas]);
+    return { ...resolverTema(new URL(`https://sably.co${ruta}`), ajustes.temaPorDefecto), ajustes };
+  };
+  assert.equal(leerAjustesV2(fila('v2b')).fichaTema, 'v2b');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', fila('v2b'))), 'v2b');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/', fila('v2b'), 'clasico')), 'v2b', 'ficha mejorada con el sitio en clásico');
+  // Como tema del sitio no existe: no se puede guardar ni llega por la variable de entorno.
+  assert.equal(normalizarTema('v2b'), null);
+  assert.equal(temaPorDefecto('v2b', 'v2b'), 'clasico');
+  assert.equal(leerAjustesV2([{ name: 'plugin:sably-operations:settings:temaPorDefecto', value: JSON.stringify('v2b') }]).temaPorDefecto, 'clasico');
+  assert.equal(normalizarFicha('V2B'), 'v2b');
+  assert.equal(normalizarFicha('v2-mejorada'), 'v2b');
+  assert.equal(normalizarFicha('clásico'), 'clasico');
+  // La vista de revisión: `?tema=v2b` pinta la ficha mejorada sobre el tema V2, sin caché ni indexación.
+  assert.deepEqual(resolverTema(new URL('https://sably.co/co/curso-de-masajes/?tema=v2b'), 'clasico'), { tema: 'v2', forzado: true, ficha: 'v2b' });
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/?tema=v2b', fila('clasico'))), 'v2b', 'la vista de revisión manda');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/?tema=v2', fila('v2b'))), 'v2', 'la vista de revisión manda');
+  assert.equal(temaDeLaFicha(peticion('/co/curso-de-masajes/?tema=clasico', fila('v2b'))), 'clasico', 'la vista de revisión manda');
+  assert.equal(canCachePublicPage(new Request('https://sably.co/co/curso-de-masajes/?tema=v2b'), 'production'), false);
 });

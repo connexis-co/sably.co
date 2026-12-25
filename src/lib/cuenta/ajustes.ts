@@ -4,6 +4,8 @@
  * el entorno, la cuenta no existe para el público aunque el panel la tenga
  * encendida: el HTML queda igual que sin cuenta.
  */
+import { MODO_GLOBAL } from '../modo-sitio';
+
 const PREFIJO = 'plugin:sably-operations:settings:';
 export const CLAVES_CUENTA = { activa: 'cuentaActiva', google: 'cuentaGoogle', correo: 'cuentaCorreo', clave: 'cuentaClave', acceso: 'cuentaAcceso' } as const;
 
@@ -66,6 +68,7 @@ export async function entornoCuenta(): Promise<EntornoCuenta> {
 /** Estado de esta petición, guardado en `locals` para no leerlo dos veces. */
 export async function estadoCuenta(locals?: App.Locals): Promise<EstadoCuenta> {
   if (locals?.sablyCuenta) return locals.sablyCuenta;
+  if (MODO_GLOBAL) return leerEstadoCuenta([], {}); // sably.academy no tiene cuentas
   const estado = leerEstadoCuenta(await filasCuenta(), await entornoCuenta());
   if (locals) locals.sablyCuenta = estado;
   return estado;

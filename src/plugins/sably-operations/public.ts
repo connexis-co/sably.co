@@ -10,7 +10,7 @@ export async function readActivePromos(db: D1Database, now = Math.floor(Date.now
 function toPromocion(p: ReturnType<typeof decodePromo>): Promocion {
   return { id:p.id, nombre:p.nombre, pct:p.pct, cupon:p.cupon, titular:p.titular, proveedores:p.proveedores,
     incluir:p.incluir, excluir:p.excluir, paises:p.paises, desde:p.desde === null ? null : p.desde*1000,
-    hasta:p.hasta === null ? null : p.hasta*1000, prioridad:p.prioridad, urlKey:p.url_key || null, tema:p.tema, etiqueta:p.etiqueta };
+    hasta:p.hasta === null ? null : p.hasta*1000, prioridad:p.prioridad, urlKey:p.url_key || null, tema:p.tema, etiqueta:p.etiqueta, mostrarReloj:p.mostrar_reloj !== 0 };
 }
 
 /** Active and scheduled promotions that have not ended yet (to know which one follows the current one). */
@@ -35,9 +35,20 @@ export function readActivePromosForRequest(db:D1Database,scope:object):Promise<P
   return result;
 }
 
-/** Preserves /api/v1/promo while making the EmDash calendar authoritative. */
+/** How far ahead `proximas` looks: longer than any cached copy of the answer, short enough not to announce campaigns early. */
+const RELEVO_SEGUNDOS = 3600;
+
+/**
+ * Preserves /api/v1/promo while making the EmDash calendar authoritative. `promos` is only what is live now (the
+ * site and the Alicia bot read it); `proximas` lets a page switch campaigns on the dot, even from a cached answer.
+ */
 export const onRequestGet: PagesFunction<{DB: D1Database}> = async ({env}) => {
-  try { return Response.json({promos:await readActivePromos(env.DB),managed:true}); }
+  try {
+    const now = Math.floor(Date.now()/1000), abiertas = await readUpcomingPromos(env.DB,now);
+    const empezo = (p: Promocion) => p.desde == null || p.desde <= now*1000;
+    return Response.json({promos:abiertas.filter(empezo),managed:true,
+      proximas:abiertas.filter(p => !empezo(p) && p.desde! <= (now+RELEVO_SEGUNDOS)*1000)});
+  }
   catch { return Response.json({promos:[],managed:true,error:'Promociones temporalmente no disponibles.'},{status:503}); }
 };
 

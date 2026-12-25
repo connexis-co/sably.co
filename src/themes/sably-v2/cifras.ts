@@ -28,6 +28,8 @@ export async function cifrasPortada(scope: object) {
   return {
     cursos: cursos.filter(comprable).length,
     paises: paises.length,
+    /** Monedas en las que se enseñan precios: la cifra del modo global, que no presume de «8 países». */
+    monedas: new Set(paises.map(p => p.currency)).size,
     calificaciones,
     media,
     mediaTexto: media === null ? null : new Intl.NumberFormat('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(media),

@@ -1,3 +1,5 @@
+import { HOST_SITIO, MODO_GLOBAL } from './modo-sitio';
+
 export interface LegacyRedirectRule {
   pattern: RegExp;
   parameters: string[];
@@ -97,6 +99,7 @@ export function crawlerArtifactRedirect(request: Request): Response | null {
 
 /** `/` → `/co/`, the same hop as astro.config `redirects`, without booting EmDash. */
 export function rootCountryRedirect(request: Request): Response | null {
+  if (MODO_GLOBAL) return null; // la portada es `/`
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   const url = new URL(request.url);
   if (url.pathname !== '/') return null;
@@ -107,9 +110,9 @@ export function rootCountryRedirect(request: Request): Response | null {
 export function productionOriginRedirect(request:Request,environment?:string,rules:readonly LegacyRedirectRule[]=[]):Response|null {
  if(environment!=='production'||!['GET','HEAD'].includes(request.method))return null;
  const url=new URL(request.url);
- if(!['sably.co','www.sably.co'].includes(url.hostname)||(url.protocol==='https:'&&url.hostname==='sably.co'))return null;
- url.protocol='https:';url.hostname='sably.co';url.port='';
+ if(![HOST_SITIO,`www.${HOST_SITIO}`].includes(url.hostname)||(url.protocol==='https:'&&url.hostname===HOST_SITIO))return null;
+ url.protocol='https:';url.hostname=HOST_SITIO;url.port='';
  const normalized=new Request(url,{method:request.method});
  const legacy=resolveLegacyRedirect(normalized,rules),slash=legacy?null:publicCanonicalRedirect(normalized);
- return Response.redirect(legacy?.headers.get('location')??slash?.headers.get('location')??(url.pathname==='/'?new URL(`/co/${url.search}`,url).href:url.href),301);
+ return Response.redirect(legacy?.headers.get('location')??slash?.headers.get('location')??(url.pathname==='/'&&!MODO_GLOBAL?new URL(`/co/${url.search}`,url).href:url.href),301);
 }

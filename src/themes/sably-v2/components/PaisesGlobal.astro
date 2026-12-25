@@ -1,0 +1,19 @@
+---
+/** «Desde qué país estudias» (modo global): monedas y medios por país, en texto. Aquí no hay páginas por país que enlazar. */
+import { LUGAR_GLOBAL } from '@/lib/modo-sitio';
+import { textosGlobales } from '@/lib/textos-globales';
+interface Props { class?: string }
+const { class: clase } = Astro.props;
+const { titulo = 'Estudia en español desde tu país', texto = `Los cursos son los mismos para ${LUGAR_GLOBAL}. Cambian la moneda y los medios de pago.`, lista = [] } = textosGlobales?.paises ?? {};
+/** «Colombia: pesos colombianos…» → el nombre en negrita y el resto. */
+const partes = lista.map(l => { const i = l.indexOf(':'); return i < 0 ? { nombre: l, resto: '' } : { nombre: l.slice(0, i), resto: l.slice(i + 1).trim() }; });
+---
+<section class:list={['v2-contenedor', clase]} aria-labelledby="paises-titulo" data-paises-global>
+  <h2 id="paises-titulo" class="max-w-[760px] font-display text-d28 lg:text-d40">{titulo}</h2>
+  <p class="mt-4 max-w-[760px] text-t17 text-navy-700">{texto}</p>
+  {partes.length > 0 && (
+    <ul class="mt-6 grid gap-x-10 border-t border-navy-100 sm:grid-cols-2 lg:grid-cols-3" role="list">
+      {partes.map(p => <li class="border-b border-navy-100 py-4 text-t15 text-navy-700"><strong class="block text-t17 font-semibold text-navy-950">{p.nombre}</strong>{p.resto && p.resto.charAt(0).toUpperCase() + p.resto.slice(1)}</li>)}
+    </ul>
+  )}
+</section>

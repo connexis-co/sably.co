@@ -1,6 +1,6 @@
 import { definePlugin, PluginRouteError, type RouteContext } from 'emdash';
 import { auditEntries, readAuditEntries } from './model';
-import { articleMetadata } from './metadata';
+import { articleMetadata, websiteMetadata } from './metadata';
 
 export async function audit(ctx: RouteContext) {
   if (!ctx.user || ctx.user.role < 40) throw PluginRouteError.forbidden('La auditoría SEO requiere una sesión de editor o administrador.');
@@ -15,6 +15,6 @@ export function createPlugin() {
     routes: { audit: { methods: ['GET'], permission: 'content:read', public: false, request: { body: 'none' }, handler: audit } },
     // Typed page:metadata needs no additional capability in EmDash 1.1.
     // Its primary graph replaces the core graph by ID, preserving one article.
-    hooks: { 'page:metadata': ({ page }) => articleMetadata(page) },
+    hooks: { 'page:metadata': ({ page }) => articleMetadata(page) ?? websiteMetadata(page) },
   });
 }

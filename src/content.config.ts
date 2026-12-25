@@ -21,7 +21,8 @@ const courses = defineCollection({
     level: z.enum(['Principiante', 'Intermedio', 'Avanzado', 'Todos los niveles']),
     /** Sin uso en pantalla: la duración visible es la de vídeo medida (src/lib/duracion.ts). */
     durationHours: z.number().positive().optional(),
-    lessonsCount: z.number().int().positive(),
+    /** Sin valor cuando el creador no publica módulos ni número de lecciones (src/lib/emdash-content.ts). */
+    lessonsCount: z.number().int().positive().optional(),
     modules: z
       .array(
         z.object({

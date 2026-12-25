@@ -1,3 +1,5 @@
+import { HOST_SITIO } from './modo-sitio';
+
 /** Pequeñas reglas de presentación del tema V2, compartidas por la ficha y la caja. */
 
 /**
@@ -9,7 +11,7 @@
 export function fotoPropia(url: string | null | undefined): url is string {
   if (!url) return false;
   if (url.startsWith('/') && !url.startsWith('//')) return true;
-  try { return new URL(url).hostname === 'sably.co'; } catch { return false; }
+  try { return new URL(url).hostname === HOST_SITIO; } catch { return false; }
 }
 
 /** «MasterClasses.La®» → «MC»; «Mauricio Duque Zuluaga» → «MD». */
@@ -94,4 +96,9 @@ export function resumenTarjeta(descripcion: string | null | undefined, max = 56)
   if (punto > max / 2) return palabras.join(' ').slice(0, punto + 1);
   while (palabras.length > 1 && SUELTAS.has(palabras.at(-1)!.toLowerCase().replace(/[^\p{L}]/gu, ''))) palabras.pop();
   return `${palabras.join(' ').replace(/[\s,;:.·—–-]+$/u, '')}…`;
+}
+
+/** «Con tarjeta se paga en 9 cuotas mensuales de unos $ 134.468 COP»: Hotmart redondea cada cuota por su cuenta. */
+export function fraseCuotas(cuotas: number, total: number, moneda: string, locale: string): string {
+  return `Con tarjeta se paga en ${cuotas} cuotas mensuales de unos ${importe(total / cuotas, moneda, locale).texto}`;
 }

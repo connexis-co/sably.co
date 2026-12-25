@@ -1,8 +1,11 @@
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
+import { sinEnlacesAGuiasPendientes } from '@/lib/guias-pendientes';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { getContentRepository } from '@/lib/emdash-content';
 import { richText, prepareRichContent } from '@/lib/rich-content';
 import { renderMarkdown } from '@/lib/markdown';
-import { DEFAULT_COUNTRY } from '@/lib/countries';
+import { paisDeLaPagina } from '@/lib/pais-visita';
+import { mercadoDeGuia } from '@/lib/related-guides';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo';
 import { blogCover, readingTime } from '@/lib/blog';
 import { SITE } from '@/lib/site';
@@ -13,13 +16,19 @@ export async function load(Astro:PublicPageContext) {
 
 const cms = await getContentRepository();
 
-const [post,country] = await Promise.all([cms.getBlogPost(Astro.params.slug ?? ''),cms.getCountry(DEFAULT_COUNTRY)]);
-
-if (!post || !country) return new Response('Not found',{status:404});
+const [post, countries] = await Promise.all([cms.getBlogPost(Astro.params.slug ?? ''), cms.getCountries()]);
+if (!post) return new Response('Not found',{status:404});
+const market = mercadoDeGuia(post, SITE.url, countries, paisDeLaPagina(Astro.locals));
+const country = countries.find(c => c.code === market);
+if (!country) return new Response('Not found',{status:404});
 
 Astro.locals.sablyContent = post.contentRef;
 
 Astro.locals.sablySeo = post.seo;
+
+const guias = await cms.getBlogPosts();
+// Las guías salen una por día: hasta que se publica la de destino, su enlace se queda en texto.
+if (MODO_GLOBAL && post.richBody) post.richBody = sinEnlacesAGuiasPendientes(post.richBody, new Set(guias.map((g) => g.id)));
 
 const headings = post.richBody ? prepareRichContent(post.richBody).headings : [];
 
@@ -29,7 +38,7 @@ const bodyText = post.richBody ? richText(post.richBody) : post.body ?? '';
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 
-const related = (await cms.getBlogPosts())
+const related = guias
   .filter((p) => p.id !== post.id)
   .sort((a, b) => Number(b.data.category === post.data.category) - Number(a.data.category === post.data.category))
   .slice(0, 3);
@@ -47,7 +56,7 @@ const pageUrl = `${SITE.url}/blog/${post.id}/`;
 
 const schemas = [
   breadcrumbSchema([
-    { name: 'Inicio', url: `${SITE.url}/co/` },
+    { name: 'Inicio', url: `${SITE.url}${basePais(country.code)}/` },
     { name: 'Blog', url: `${SITE.url}/blog/` },
     { name: post.data.title, url: pageUrl },
   ]),

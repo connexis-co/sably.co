@@ -1,3 +1,6 @@
+import { MODO_GLOBAL, ORIGEN_SITIO } from './modo-sitio';
+import { COOKIE_PAIS, detectarVisita } from './pais-visita';
+
 /**
  * HTML fresh for up to a day at the edge, then served stale for a week while one
  * request refreshes it in the background. Editorial writes purge the native
@@ -84,6 +87,8 @@ export function isCrawlFile(request: Request, response: Response, environment?: 
 export function nodeEdgePolicy(request: Request, response: Response, environment: string | undefined,
   options: { anonymousPage: boolean; redirect: boolean }, now = Date.now()): string {
   if (options.anonymousPage) {
+    // Modo global: la misma URL cambia de precio y moneda según el país. Nunca se comparte en el borde.
+    if (MODO_GLOBAL) return 'no-store';
     const until = Number(response.headers.get(FRESH_UNTIL_HEADER));
     const remaining = Math.floor(until - now / 1000);
     if (!Number.isFinite(until) || until <= 0 || remaining < 1) return 'no-store';
@@ -98,8 +103,22 @@ export function nodeEdgePolicy(request: Request, response: Response, environment
   // MP3 de narraciones (plugin sably-narracion): el nombre lleva la huella del contenido, nunca cambia.
   if (NARRACION_FILE.test(new URL(request.url).pathname) && [200, 206, 304].includes(response.status)
     && /^audio\/mpeg/i.test(response.headers.get('content-type') ?? '')) return `public, max-age=${NARRACION_EDGE_TTL}, immutable`;
+  if (isImage(response) && isCacheableMedia(request, response, environment)) {
+    return `public, max-age=${ORIGIN_IMAGE_FRESH}, stale-while-revalidate=${ORIGIN_IMAGE_REVALIDATE}`;
+  }
   return 'no-store';
 }
+
+/**
+ * CMS images behind the Node origin. EmDash's «Replace» overwrites the file
+ * under the same URL and this origin cannot purge Cloudflare, so the copy is
+ * fresh for one hour (the least Cloudflare Images accepts for its variants).
+ * After that the next visitor still gets the copy at once while Cloudflare
+ * fetches the current file: nobody waits, and a replaced image fixes itself.
+ */
+export const ORIGIN_IMAGE_FRESH = 3_600;
+export const ORIGIN_IMAGE_REVALIDATE = 604_800;
+const isImage = (response: Response): boolean => /^image\//i.test(response.headers.get('content-type') ?? '');
 
 const NARRACION_FILE = /^\/narraciones\/[a-z0-9][a-z0-9-]{0,160}\.mp3$/;
 export const NARRACION_EDGE_TTL = 31_536_000;
@@ -109,7 +128,7 @@ export const MEDIA_TAG = 'sably:media';
 export const MEDIA_EDGE_TTL = 2_592_000;
 export const REDIRECT_EDGE_TTL = 86_400;
 
-const CANONICAL_ORIGIN = 'https://sably.co';
+const CANONICAL_ORIGIN = ORIGEN_SITIO;
 const MEDIA_FILE = /^\/_emdash\/api\/media\/file\/[^?#]+$/;
 const MEDIA_TYPE = /^(?:image|video|audio)\//i;
 /** Ad and analytics parameters; the server never reads them (the browser still does). */
@@ -145,7 +164,9 @@ const ANALYTICS_COOKIE = /^(?:_ga|_ga_[a-z0-9]+|_gid|_gat(?:_[a-z0-9_]+)?|_gcl_[
 
 function onlyAnalyticsCookies(cookie: string): boolean {
   return cookie.split(';').map(part => part.trim()).filter(Boolean)
-    .every(part => ANALYTICS_COOKIE.test(part.slice(0, part.indexOf('=') === -1 ? part.length : part.indexOf('='))));
+    .every(part => { const nombre = part.slice(0, part.indexOf('=') === -1 ? part.length : part.indexOf('='));
+      // La moneda elegida (modo global) ya separa la copia por país: `claveDeCopia`.
+      return ANALYTICS_COOKIE.test(nombre) || (MODO_GLOBAL && nombre === COOKIE_PAIS); });
 }
 
 /**
@@ -172,6 +193,17 @@ export function trackingFreeRequest(request: Request, environment: string | unde
 /** La petición con la que el origen decide caché y cabeceras: la limpia si la hay, si no la original. */
 export function originCacheRequest(request: Request, environment: string | undefined): Request {
   return canCachePublicPage(request, environment) ? request : trackingFreeRequest(request, environment) ?? request;
+}
+
+/**
+ * Con qué URL se guarda la copia en memoria. En el modo global la misma dirección tiene un precio por país, así que
+ * cada país lleva su copia (el del comprador: su código también va en el enlace de pago): el código va en el nombre de host, que ninguna petición real puede traer.
+ */
+export function claveDeCopia(compartida: Request, original: Request): Request {
+  if (!MODO_GLOBAL) return compartida;
+  const url = new URL(compartida.url);
+  url.hostname = `${detectarVisita(original).comprador.toLowerCase()}.copia.${url.hostname}`;
+  return new Request(url, { method: compartida.method, headers: compartida.headers });
 }
 
 export interface DeliveryPolicy {
@@ -276,6 +308,9 @@ export function protectDeliveryResponse(request: Request, response: Response, en
     // overwrite them; the edge keeps them until a media write purges the tag.
     headers.set('Cloudflare-CDN-Cache-Control', `public, max-age=${MEDIA_EDGE_TTL}`);
     headers.set('Cache-Tag', MEDIA_TAG);
+    // Cloudflare Images judges the original by Cache-Control: max-age=0 with must-revalidate and no
+    // ETag is «too restrictive» (less compression). s-maxage speaks to it; the browser keeps revalidating.
+    if (isImage(response)) headers.set('Cache-Control', `public, max-age=0, s-maxage=${ORIGIN_IMAGE_FRESH}`);
   } else if (isSharedPublicData(request, response, environment)) {
     headers.set('Cache-Tag', PUBLIC_PAGE_TAG);
   } else if (policy.redirect && isSharedRedirect(request, response, environment)) {

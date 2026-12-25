@@ -1,3 +1,5 @@
+import { DEFAULT_COUNTRY } from './countries';
+import { MODO_GLOBAL } from './modo-sitio';
 import { cmsImageUrl } from './cms-media';
 import { normalizePagePath } from './page-path';
 import { asignarCursos } from './creadores';
@@ -154,7 +156,8 @@ function courseData(value: unknown, context: string): { data: Course['data']; so
   for (const field of ['priceUSD', 'originalPriceUSD']) positive(data[field], context, field);
   // Sin uso en pantalla (src/lib/duracion.ts): opcional, y si viene, positivo.
   if (data.durationHours != null) positive(data.durationHours, context, 'durationHours');
-  positive(data.lessonsCount, context, 'lessonsCount', true);
+  // Modo global: un curso cuyo temario no tiene respaldo del creador llega sin módulos ni número de lecciones.
+  if (!MODO_GLOBAL || data.lessonsCount != null) positive(data.lessonsCount, context, 'lessonsCount', true);
   if (typeof data.featured !== 'boolean') invalid(context, 'featured');
   for (const [field, editor] of [['learnings', 'learning_items'], ['audience', 'audience_items'], ['keywords', 'keyword_items']]) data[field!] = items(entry[editor!], data[field!], context, field!);
   data.faqs = faqs(entry.faq_items ?? data.faqs, context);
@@ -170,6 +173,7 @@ function courseData(value: unknown, context: string): { data: Course['data']; so
   data.creatorManaged = 'creator_record' in entry;
   data.coverImage = entry.cover_image;
   data.video = entry.video;
+  if (MODO_GLOBAL) data.modules ??= [];
   if (!Array.isArray(data.modules)) invalid(context, 'modules');
   data.modules = data.modules.map((item) => {
     const module = record(item, context, 'modules');
@@ -178,6 +182,13 @@ function courseData(value: unknown, context: string): { data: Course['data']; so
       lessons: strings(module.lessons, context, 'modules.lessons'),
     };
   });
+  // Temario en un solo grupo: el creador no publica módulos ni número de lecciones. La ficha enseña los puntos en una
+  // lista y ninguna cifra. En el CMS `lessons_count` es obligatorio, así que lo que traiga aquí no se usa.
+  const grupos = data.modules as { lessons: string[] }[];
+  if (grupos.length === 1) data.lessonsCount = undefined;
+  // Declara más lecciones de las que lista: cifra sin respaldo. La ficha cuenta los temas que sí se ven.
+  // (Menos sí es posible: una lección en vídeo puede cubrir varios temas, como en extensiones de cabello.)
+  else if ((data.lessonsCount as number) > grupos.reduce((n, g) => n + g.lessons.length, 0)) data.lessonsCount = undefined;
   if (data.instructor !== undefined) {
     const instructor = record(data.instructor, context, 'instructor');
     for (const field of ['name', 'title', 'bio']) text(instructor[field], context, `instructor.${field}`, field !== 'name');
@@ -285,7 +296,10 @@ export function createContentRepository(reader:ContentReader=liveReader,options:
     async resolveCourseContent(slug:string,countryCode:string):Promise<ResolvedCourseContent|null>{
       const [course,variants]=await Promise.all([api.getCourse(slug),api.getCourseLocales(slug)]);
       if(!course) return null;
-      const variant=variants.find(variant=>variant.data.country===countryCode)??null;
+      /* Modo global: un solo texto por curso para todos los países, el de la única variante publicada. Si hubiera
+         varias, siempre la misma: el texto no puede cambiar con el país de la visita. */
+      const pais=MODO_GLOBAL?DEFAULT_COUNTRY:countryCode;
+      const variant=variants.find(variant=>variant.data.country===pais)??(MODO_GLOBAL?variants[0]:null)??null;
       return {course,locale:variant,sourceBody:course.body??'',richBody:variant?.richBody??course.richBody,source:course.isPreview?'emdash-preview':'emdash',localeSource:variant?(variant.isPreview?'emdash-preview':'emdash'):'emdash-generic'};
     },
     async getBlogPosts(){return (await all('blog')).map(blog);},

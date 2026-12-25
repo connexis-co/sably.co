@@ -13,6 +13,7 @@
  *   Solo opacity y scale. Las del resto de puntos van diferidas (`loading="lazy"`).
  * - Debajo, solo datos reales del catálogo y de Hotmart (los mismos de `cifrasPortada`, con su fecha).
  */
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import Ico from '../Ico.astro';
 import Foto from '../Foto.astro';
 import type { NombreFoto } from '../../fotos';
@@ -56,7 +57,7 @@ const formato = (n: number) => n.toLocaleString('es-CO');
       {cifras && cifras.cursos > 0 && (
         <p class="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-navy-100 pt-5 text-t15 text-navy-700">
           <span><strong class="v2-num inline-block font-semibold text-navy-950" data-cuenta={cifras.cursos}>{formato(cifras.cursos)}</strong> cursos con inscripción abierta</span>
-          <span><strong class="v2-num font-semibold text-navy-950">{cifras.paises}</strong> países con su precio</span>
+          {!MODO_GLOBAL && <span><strong class="v2-num font-semibold text-navy-950">{cifras.paises}</strong> países con su precio</span>}
           {cifras.calificaciones > 0 && <span><strong class="v2-num inline-block font-semibold text-navy-950" data-cuenta={cifras.calificaciones}>{formato(cifras.calificaciones)}</strong> valoraciones en Hotmart{cifras.mediaTexto && <> ({cifras.mediaTexto} de media)</>}</span>}
           <span class="w-full text-t13 text-navy-500">Cursos contados el {cifras.hoy}{cifras.leidas && <>; valoraciones leídas en Hotmart el {cifras.leidas}</>}.</span>
         </p>

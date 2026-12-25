@@ -1,9 +1,11 @@
 import { cmsImageUrl } from '@/lib/cms-media';
 import { getContentRepository } from '@/lib/emdash-content';
-import { DEFAULT_COUNTRY } from '@/lib/countries';
+import { paisDeLaPagina } from '@/lib/pais-visita';
 import { blogCover, readingTime, blogFacets } from '@/lib/blog';
 import { breadcrumbSchema } from '@/lib/seo';
 import { SITE } from '@/lib/site';
+import { basePais } from '@/lib/modo-sitio';
+import { textosGlobales } from '@/lib/textos-globales';
 import type { PublicPageContext } from './types';
 
 export async function load(Astro:PublicPageContext) {
@@ -11,7 +13,7 @@ export async function load(Astro:PublicPageContext) {
 
 const cms = await getContentRepository();
 
-const country = await cms.getCountry(DEFAULT_COUNTRY);
+const country = await cms.getCountry(paisDeLaPagina(Astro.locals));
 
 if (!country) return new Response('Not found',{status:404});
 
@@ -24,15 +26,15 @@ const facets = blogFacets(posts);
 const [featured, ...rest] = posts;
 
 
-const title = 'Blog de Sably | Guías para aprender oficios y emprender';
+const title = textosGlobales?.blog?.title ?? 'Blog de Sably | Guías para aprender oficios y emprender';
 
-const description =
+const description = textosGlobales?.blog?.description ??
   'Guías prácticas, tendencias y consejos para aprender un oficio rentable y emprender en Latinoamérica.';
 
 
 const schemas = [
   breadcrumbSchema([
-    { name: 'Inicio', url: `${SITE.url}/co/` },
+    { name: 'Inicio', url: `${SITE.url}${basePais('co')}/` },
     { name: 'Blog', url: `${SITE.url}/blog/` },
   ]),
   {

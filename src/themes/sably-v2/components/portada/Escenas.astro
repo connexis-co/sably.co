@@ -9,6 +9,7 @@
  * Textos: sección del CMS `sably-home-escenas` (antetítulo `eyebrow`, título `title`, entradilla `description` y un
  * H3 + párrafo por capítulo). Si no existe, los de fábrica de este archivo. Fotos y enlaces van por capítulo.
  */
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import Ico from '../Ico.astro';
 import Foto from '../Foto.astro';
 import type { NombreFoto } from '../../fotos';
@@ -24,17 +25,17 @@ const FABRICA: TextosEscenas = {
   title: 'De la primera clase a tu primer encargo',
   description: 'Así se ve aprender un oficio en línea, desde que eliges el curso hasta que lo ofreces a otros.',
   capitulos: [
-    { titulo: 'Eliges un oficio que puedas practicar', texto: 'Cada curso dice qué materiales necesitas y cuánto dura. Empieza por lo que ya te llama: la cocina, el cabello, la electricidad de tu casa.' },
+    { titulo: 'Eliges un oficio que puedas practicar', texto: (MODO_GLOBAL ? 'Cada curso dice qué materiales necesitas. ' : 'Cada curso dice qué materiales necesitas y cuánto dura. ') + 'Empieza por lo que ya te llama: la cocina, el cabello, la electricidad de tu casa.' },
     { titulo: 'Aprendes en vídeo, a tu ritmo', texto: 'Las lecciones se ven en el celular o en el computador, las veces que quieras. Pausas, repites y sigues cuando puedas.' },
     { titulo: 'Practicas con tus manos', texto: 'Repites cada técnica en casa o en el taller, con la clase abierta al lado.' },
-    { titulo: 'Ofreces tu trabajo', texto: 'Con la técnica dominada, la ofreces a vecinos, familia o clientes. El temario de cada curso dice si enseña a poner precio a tu trabajo.' },
+    { titulo: 'Ofreces tu trabajo', texto: MODO_GLOBAL ? 'Con la técnica dominada, la ofreces a vecinos, familia o clientes. La página de cada curso dice si enseña a poner precio a tu trabajo.' : 'Con la técnica dominada, la ofreces a vecinos, familia o clientes. El temario de cada curso dice si enseña a poner precio a tu trabajo.' },
   ],
 };
 const t = textos && textos.capitulos.length >= 2 ? { ...FABRICA, ...Object.fromEntries(Object.entries(textos).filter(([, v]) => v && (!Array.isArray(v) || v.length))) } as TextosEscenas : FABRICA;
 const emprender = areas.find(a => a.slug === 'emprendimiento');
 const EXTRA: { foto: NombreFoto; enlace?: { href: string; texto: string } }[] = [
   { foto: 'foto-portada-elige-1', enlace: { href: `${base}/cursos/`, texto: 'Ver las áreas' } },
-  { foto: 'foto-portada-aprende-1', enlace: { href: '/videos/', texto: 'Mira las presentaciones en vídeo' } },
+  { foto: 'foto-portada-aprende-1', enlace: MODO_GLOBAL ? undefined : { href: '/videos/', texto: 'Mira las presentaciones en vídeo' } },
   { foto: 'foto-portada-practica-1' },
   { foto: 'foto-portada-ofrece-1', enlace: emprender ? { href: `${base}/cursos/${emprender.slug}/`, texto: `Cursos de ${emprender.nombre.toLowerCase()}` } : { href: `${base}/cursos/`, texto: 'Ver los cursos' } },
 ];

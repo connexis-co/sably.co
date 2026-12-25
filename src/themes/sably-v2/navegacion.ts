@@ -5,6 +5,8 @@
  * de tema: las 12 áreas, sus subcategorías, los 8 países, los menús del pie,
  * el ecosistema y las redes.
  */
+import { textosGlobales } from '@/lib/textos-globales';
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
 import { getMenu } from 'emdash';
 import { env } from 'virtual:sably-runtime';
 import { getContentRepository } from '@/lib/emdash-content';
@@ -54,7 +56,7 @@ export async function datosNavegacion(country: Country, scope: object) {
     getMenu('primary', { locale: 'es' }), getMenu('footer', { locale: 'es' }), getMenu('social', { locale: 'es' }), getMenu('ecosystem', { locale: 'es' }),
     readOperationalRatings(db, scope).catch(() => ({} as Awaited<ReturnType<typeof readOperationalRatings>>)),
   ]);
-  const base = `/${country.code}`;
+  const base = basePais(country.code);
   const nota = (slug: string) => notaHotmart(valoraciones[slug] ?? null);
   const total = (slug: string) => valoraciones[slug]?.total ?? 0;
   /* Orden honesto y explicable: primero los que el equipo marcó como destacados,
@@ -75,7 +77,7 @@ export async function datosNavegacion(country: Country, scope: object) {
     if (clasico && !top.includes(clasico)) top.splice(3, 1, clasico);
     return {
       slug: cat.slug,
-      nombre: nombreArea(cat.name),
+      nombre: textosGlobales?.menu?.[cat.slug] ?? nombreArea(cat.name),
       descripcion: cat.description,
       subcategorias: cat.subcategories.map(s => ({ slug: s.slug, nombre: s.name })),
       total: delArea.length,
@@ -84,12 +86,14 @@ export async function datosNavegacion(country: Country, scope: object) {
       fotoCms: cmsImageUrl(cat.cardImage) ?? cmsImageUrl(cat.coverImage) ?? null,
     };
   });
-  const externas = categorias.filter(c => c.externalUrl).map(c => ({ nombre: c.name, href: c.externalUrl! }));
+  /* sably.academy no enlaza a otras webs del mismo dueño: ni el área externa ni el ecosistema. */
+  const externas = categorias.filter(c => c.externalUrl && !MODO_GLOBAL).map(c => ({ nombre: c.name, href: c.externalUrl! }));
   const nombreDeArea = new Map(areas.map(a => [a.slug, a.nombre]));
   const destacados = cursos.filter(comprable).sort(orden).slice(0, 4).map(aCurso);
   const enlaces = (menu: Awaited<ReturnType<typeof getMenu>>, mercado: boolean) => (menu?.items ?? []).flatMap(item => {
     const href = mercado ? marketMenuUrl(item.url, country.code) : safeEditorialUrl(item.url);
-    return href ? [{ etiqueta: item.label, href, target: item.target || undefined }] : [];
+    const rotulo = textosGlobales?.menu?.[href?.replaceAll('/', '') ?? ''];
+    return href ? [{ etiqueta: rotulo ?? item.label, href, target: item.target || undefined }] : [];
   });
   const principal = enlaces(primario, true);
   return {
@@ -106,7 +110,7 @@ export async function datosNavegacion(country: Country, scope: object) {
     principal,
     enlaceCursos: principal.find(e => /\/cursos\/?$/.test(e.href)) ?? { etiqueta: 'Cursos', href: `${base}/cursos/` },
     pie: enlaces(pie, true),
-    ecosistema: enlaces(ecosistema, false),
+    ecosistema: MODO_GLOBAL ? [] : enlaces(ecosistema, true),
     redes: (social?.items ?? []).flatMap(item => {
       const url = safeEditorialUrl(item.url);
       return url ? [{ red: red(url), url, etiqueta: item.label }] : [];

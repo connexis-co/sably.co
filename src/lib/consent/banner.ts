@@ -13,6 +13,7 @@
  *   Sube con `translate` (no mueve el diseño) sobre la barra de compra cuando está a la vista, y se esconde mientras
  *   se ve el letrero o la prueba social, que usan esa misma esquina.
  */
+import { MODO_GLOBAL } from '../modo-sitio';
 import { CONSENT_COOKIE, type ConsentNoticeMode } from './format';
 
 export const POLICY_URL = '/legal/privacidad/#cookies';
@@ -32,9 +33,9 @@ const TEXT = {
   necessary: 'Necesarias',
   necessaryDesc: 'Hacen funcionar el sitio y recuerdan esta elección. Siempre activas.',
   analytics: 'Medición',
-  analyticsDesc: 'Qué páginas y cursos se visitan y de dónde llegas, sin identificarte por tu nombre (Google Analytics y Microsoft Clarity).',
+  analyticsDesc: `Qué páginas y cursos se visitan y de dónde llegas, sin identificarte por tu nombre (${MODO_GLOBAL ? 'Google Analytics' : 'Google Analytics y Microsoft Clarity'}).`,
   ads: 'Publicidad',
-  adsDesc: 'Medir si nuestros anuncios en Google y Meta terminan en una inscripción y mostrarte anuncios relacionados.',
+  adsDesc: MODO_GLOBAL ? 'Medir si un anuncio de Google termina en una inscripción. Hoy este sitio no usa cookies de publicidad.' : 'Medir si nuestros anuncios en Google y Meta terminan en una inscripción y mostrarte anuncios relacionados.',
   hotmart: 'El pago y el acceso al curso son de Hotmart, que usa sus propias cookies.',
   save: 'Guardar selección',
   all: 'Aceptar todas',

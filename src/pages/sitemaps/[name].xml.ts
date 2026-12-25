@@ -1,5 +1,7 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
+import { DEFAULT_COUNTRY } from '@/lib/countries';
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import {
   sitemapNames,
   SITEMAPS_TEMPORALES,
@@ -27,7 +29,7 @@ export const GET: APIRoute = async ({ params }) => {
   else if (name === 'blog') urls = await blogUrls();
   else if (name === 'videos') urls = await videosUrls();
   else if (name === 'temporal-ciudades-noindex') urls = await ciudadesNoindexUrls();
-  else urls = await cursosUrls(name.replace('cursos-', ''));
+  else urls = await cursosUrls(MODO_GLOBAL ? DEFAULT_COUNTRY : name.replace('cursos-', ''));
 
   return new Response(renderUrlset(urls), {
     headers: { 'Content-Type': 'application/xml' },

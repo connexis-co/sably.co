@@ -44,3 +44,13 @@ export function fechaDia(ms: number): string {
   const valor = (tipo: string) => partes.find(p => p.type === tipo)?.value ?? '';
   return `${valor('day')} ${valor('month').replace(/\.$/, '')}.`;
 }
+
+/**
+ * «Hasta el 31 de enero»: lo que se lee en lugar del contador cuando la campaña lleva «Mostrar reloj» apagado.
+ * Nombra el último día con descuento (un fin a las 00:00 es el día anterior) y da la hora solo si acaba a mitad del día.
+ */
+export function textoHasta(ms: number): string {
+  const dia = new Intl.DateTimeFormat('es-CO', { timeZone: ZONA, day: 'numeric', month: 'long' }).format(new Date(ms - 1));
+  const hora = (t: number) => new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit' }).format(new Date(t));
+  return `Hasta el ${dia}${hora(ms - 1) === '23:59' ? '' : `, ${fechaCorta(ms).split(', ')[1]}`}`;
+}

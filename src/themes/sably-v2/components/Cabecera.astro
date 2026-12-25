@@ -9,6 +9,8 @@
  * sus subcategorías, el área externa y los cursos destacados. El JavaScript
  * solo cambia qué área se ve y cierra con Esc (~0,6 KB).
  */
+import { MODO_GLOBAL, basePais, rutaVisible } from '@/lib/modo-sitio';
+import { paisDelComprador } from '@/lib/pais-visita';
 import Logo from '@/components/Logo.astro';
 import { relDe } from '@/lib/enlaces-propios';
 import Bandera from '@/components/v2/Bandera.astro';
@@ -25,12 +27,15 @@ import CuentaHoja from '@/components/cuenta/CuentaHoja.astro';
 import { estadoCuenta } from '@/lib/cuenta/ajustes';
 import { temaDeLaPeticion } from '@/lib/ajustes-tema';
 import SelectorCiudad from './SelectorCiudad.astro';
+import SelectorMoneda from './SelectorMoneda.astro';
 import '../estilos.css';
 interface Props { country: Country; pathAfterCountry: string; nav: DatosNavegacion; promo: PromoV2 | null }
 const { country, pathAfterCountry, nav, promo } = Astro.props;
 const { ajustes } = await temaDeLaPeticion(Astro);
 const { base, areas, externas, destacados } = nav;
-const ruta = Astro.url.pathname;
+/** Modo global: la visita viene de fuera de los ocho países; ve dólares, sin bandera ajena. */
+const fueraDeLista = paisDelComprador(Astro.locals, country.code) !== country.code;
+const ruta = rutaVisible(Astro.url.pathname);
 const actual = (href: string) => href !== '/' && (ruta === href || (href.length > 4 && ruta.startsWith(href)));
 const otros = nav.principal.filter(e => e !== nav.enlaceCursos);
 const enCursos = ruta.startsWith(`${base}/cursos/`);
@@ -60,7 +65,8 @@ const cuenta = await estadoCuenta(Astro.locals);
                   <div data-promo-v2="tarjeta" data-promo-ssr={promo.ssr} class="mt-5 rounded-c-lg bg-coral-50 p-4">
                     <p class="flex items-center gap-2 text-t13 font-semibold text-coral-700"><span class="size-1.5 rounded-full bg-coral-500" aria-hidden="true"></span><span data-promo-gorro>{promo.etiqueta}</span></p>
                     <p class="mt-1 font-display text-t20 font-semibold text-navy-950"><span data-promo-pct-v2>{promo.pct} %</span> en cursos seleccionados</p>
-                    {(promo.muestra.megamenu === 'contador' || promo.muestra.megamenu === 'ambos') && promo.finMs && <div class="mt-3"><p class="text-t13 text-navy-500">Termina en</p><ContadorCampana finMs={promo.finMs} fin={promo.fin} tono="claro" class="mt-1.5" /></div>}
+                    {(promo.muestra.megamenu === 'contador' || promo.muestra.megamenu === 'ambos') && promo.finMs && <div data-promo-con-reloj class="mt-3"><p class="text-t13 text-navy-500">Termina en</p><ContadorCampana finMs={promo.finMs} fin={promo.fin} tono="claro" class="mt-1.5" /></div>}
+                    {(promo.muestra.megamenu === 'contador' || promo.muestra.megamenu === 'ambos') && promo.hasta && <p data-promo-hasta hidden={!!promo.finMs} class="mt-2 text-t15 font-semibold text-navy-700">{promo.hasta}</p>}
                     {(promo.muestra.megamenu === 'cupon' || promo.muestra.megamenu === 'ambos') && (
                       <button type="button" data-promo-cupon class="v2-tique-mini mt-3 bg-white" aria-label={`Copiar el cupón ${promo.cupon}`}>
                         <span class="v2-num font-semibold tracking-wide" data-promo-codigo>{promo.cupon}</span>
@@ -97,10 +103,10 @@ const cuenta = await estadoCuenta(Astro.locals);
             </div>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 bg-navy-50 px-6 py-3">
               <a href="/blog/" class="v2-enlace min-h-11"><Ico nombre="book-open" tamano={18} />Guías gratuitas <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>
-              <a href="/homologaciones/" class="v2-enlace min-h-11"><Ico nombre="badge-check" tamano={18} />Homologaciones <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>
+              {!MODO_GLOBAL && <a href="/homologaciones/" class="v2-enlace min-h-11"><Ico nombre="badge-check" tamano={18} />Homologaciones <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>}
               <a href={`${base}/cursos/`} class="v2-enlace min-h-11"><Ico nombre="layout-grid" tamano={18} />Ver los {nav.totalCursos} cursos <Ico nombre="arrow-right" tamano={16} class="v2-flecha" /></a>
               {externas.map(e => <a href={e.href} target="_blank" rel={relDe(e.href, '_blank')} class="v2-enlace min-h-11">{e.nombre}: academia <Ico nombre="external-link" tamano={16} /></a>)}
-              <p class="ml-auto flex items-center gap-2 text-t15 text-navy-500">¿No sabes cuál elegir? <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" class="v2-enlace min-h-11"><img src="/v2/logos/whatsapp.svg" alt="" width="18" height="18" />Escríbenos</a></p>
+              <p class="ml-auto flex items-center gap-2 text-t15 text-navy-500">¿No sabes cuál elegir? <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="menu_cursos" class="v2-enlace min-h-11"><img src="/v2/logos/whatsapp.svg" alt="" width="18" height="18" />Escríbenos</a></p>
             </div>
           </div></div>
         </div>
@@ -111,10 +117,10 @@ const cuenta = await estadoCuenta(Astro.locals);
     <div class="ml-auto flex items-center gap-2">
       <a href={buscar} class="v2-campo-falso max-xl:hidden" data-buscar-abrir aria-label="Buscar un curso (tecla /)"><Ico nombre="search" tamano={18} class="text-navy-700" />Busca un curso<kbd aria-hidden="true">/</kbd></a>
       <a href={buscar} class="v2-icono-boton v2-sin-borde xl:hidden" data-buscar-abrir aria-label="Buscar un curso"><Ico nombre="search" /></a>
-      <button type="button" popovertarget="v2-pais" class="v2-icono-boton inline-flex items-center gap-2 px-3 [anchor-name:--v2-pais]" aria-label={`País: ${country.name}. Precios en ${country.currency}. Cambiar país`}>
-        <Bandera codigo={country.code} /><span class="text-t15 font-semibold max-lg:hidden">{country.currency}</span><Ico nombre="chevron-down" tamano={16} class="max-lg:hidden" />
+      <button type="button" popovertarget="v2-pais" class="v2-icono-boton inline-flex items-center gap-2 px-3 [anchor-name:--v2-pais]" aria-label={MODO_GLOBAL ? `Precios en ${country.currency}. Cambiar moneda` : `País: ${country.name}. Precios en ${country.currency}. Cambiar país`}>
+        {fueraDeLista ? <Ico nombre="globe" tamano={18} /> : <Bandera codigo={country.code} />}<span class="text-t15 font-semibold max-lg:hidden">{country.currency}</span><Ico nombre="chevron-down" tamano={16} class="max-lg:hidden" />
       </button>
-      <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" class="v2-icono-boton max-lg:hidden" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="20" height="20" /></a>
+      <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="cabecera" class="v2-icono-boton max-lg:hidden" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="20" height="20" /></a>
       {cuenta.disponible && <CuentaCabecera ruta={ruta} ventana={cuenta.acceso === 'ventana'} />}
       <button type="button" popovertarget="v2-menu-movil" class="v2-icono-boton v2-sin-borde lg:hidden" aria-label="Abrir el menú"><Ico nombre="menu" /></button>
     </div>
@@ -129,17 +135,17 @@ const cuenta = await estadoCuenta(Astro.locals);
   <div class="flex items-start justify-between gap-4 px-3 pt-3 pb-2">
     <div>
       <p class="font-display text-t20 font-semibold">País y moneda</p>
-      <p class="text-t13 text-navy-500">Cada país tiene sus propias fichas y precios.</p>
+      <p class="text-t13 text-navy-500">{MODO_GLOBAL ? 'El curso es el mismo; cambian la moneda y los medios de pago.' : 'Cada país tiene sus propias fichas y precios.'}</p>
     </div>
     <button type="button" popovertarget="v2-pais" popovertargetaction="hide" class="v2-icono-boton v2-sin-borde -mr-1" aria-label="Cerrar"><Ico nombre="x" /></button>
   </div>
-  <ul role="list">
+  {MODO_GLOBAL ? <SelectorMoneda paises={nav.paises} actual={fueraDeLista ? '' : country.code} {ruta} class="v2-pais-fila w-full cursor-pointer text-left" /> : <ul role="list">
     {nav.paises.map(p => (
-      <li><a href={`/${p.code}${pathAfterCountry}`} class="v2-pais-fila" data-geo-country={p.code} aria-current={p.code === country.code ? 'true' : undefined} hreflang={undefined}>
+      <li><a href={`${basePais(p.code)}${pathAfterCountry}`} class="v2-pais-fila" data-geo-country={p.code} aria-current={p.code === country.code ? 'true' : undefined} hreflang={undefined}>
         <Bandera codigo={p.code} />{p.nombre}<span class="ml-auto text-t13 font-medium text-navy-500">{p.moneda}</span>{p.code === country.code && <Ico nombre="check" tamano={18} class="text-coral-600" />}
       </a>{p.code === country.code && ajustes.selectorCiudad && <SelectorCiudad {country} />}</li>
     ))}
-  </ul>
+  </ul>}
 </div>
 
 <div id="v2-menu-movil" popover class="v2-hoja" aria-label="Menú">
@@ -168,8 +174,8 @@ const cuenta = await estadoCuenta(Astro.locals);
     </nav>
   </div>
   <div class="flex flex-none items-center gap-3 bg-navy-50 px-5 py-4">
-    <button type="button" popovertarget="v2-pais" class="flex min-h-12 flex-1 items-center gap-3 rounded-c-md bg-white px-4 text-t15 font-medium ring-1 ring-navy-100"><Bandera codigo={country.code} /><span data-pais-texto>{country.name}</span> · {country.currency}<Ico nombre="chevron-down" tamano={18} class="ml-auto" /></button>
-    <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" class="v2-icono-boton size-12" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="22" height="22" /></a>
+    <button type="button" popovertarget="v2-pais" class="flex min-h-12 flex-1 items-center gap-3 rounded-c-md bg-white px-4 text-t15 font-medium ring-1 ring-navy-100">{fueraDeLista ? <Ico nombre="globe" tamano={18} /> : <Bandera codigo={country.code} />}<span data-pais-texto>{fueraDeLista ? 'Otros países' : country.name}</span> · {country.currency}<Ico nombre="chevron-down" tamano={18} class="ml-auto" /></button>
+    <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="menu_movil" class="v2-icono-boton size-12" aria-label="Escríbenos por WhatsApp"><img src="/v2/logos/whatsapp.svg" alt="" width="22" height="22" /></a>
   </div>
 </div>
 

@@ -20,9 +20,9 @@ export function formatMonto(monto: number, moneda: string): string {
 
 /**
  * «COP», «USD» o «COP y USD»: las monedas que de verdad muestran las tarjetas
- * de un catálogo, la local primero. Hotmart no cobra en todas las monedas
- * locales (en Argentina cobra en dólares) ni todos los cursos tienen precio
- * local, así que «Precios en ARS» no se puede dar por hecho.
+ * de un catálogo, la local primero. Manda la cotización de cada curso (tabla
+ * hotmart_cotizacion): en Argentina los 112 cotizan en ARS (24-dic-2026) y en
+ * Ecuador en dólares, y un curso puede no tener precio local.
  */
 export function listaMonedas(monedas: Iterable<string>, local: string): string {
   const unicas = [...new Set(monedas)].filter(Boolean)

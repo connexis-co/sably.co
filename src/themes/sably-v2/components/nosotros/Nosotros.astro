@@ -21,6 +21,7 @@
  * escalonados, `data-cuenta` que cuenta una vez, `.v2-paralaje`); lo que ya se ve al cargar no se mueve. Con
  * «reducir movimiento» o sin JavaScript, todo quieto y visible.
  */
+import { basePais } from '@/lib/modo-sitio';
 import type { CmsPage, CmsCountry } from '@/lib/emdash-content';
 import { getContentRepository } from '@/lib/emdash-content';
 import type { BlockValue } from 'emdash/ui';
@@ -62,7 +63,7 @@ if (conCifras) {
   const abiertos = cursos.filter(comprable);
   const areas = categorias.filter(cat => abiertos.some(cu => cu.data.category === cat.slug)).length;
   hoy = c.hoy;
-  const base = `/${country.code}`;
+  const base = basePais(country.code);
   cifras = [
     { valor: c.cursos, texto: 'cursos con inscripción abierta', href: `${base}/cursos/` },
     { valor: areas, texto: 'áreas de oficios', href: `${base}/cursos/` },

@@ -71,6 +71,20 @@ test('editorial fields and rich body override archived copies without executing 
  assert.ok(result?.richBody);assert.ok(renderMarkdown(result!.sourceBody).includes('&lt;script&gt;'));
 });
 
+test('a single curriculum group means no published module or lesson count',async()=>{
+ const {content,cms}=fixture();const entry=content.courses!.find(e=>e.id==='curso-de-barberia')!;const d=entry.data as Record<string,unknown>;
+ const antes=await cms.resolveCourseContent(entry.id,'co');assert.equal(antes?.course.data.lessonsCount,d.lessons_count);
+ d.curriculum=[{title:'Lo que vas a ver',lessons_text:'Uno\nDos\nTres'}];
+ const result=await cms.resolveCourseContent(entry.id,'co');
+ assert.equal(result?.course.data.lessonsCount,undefined);assert.deepEqual(result?.course.data.modules[0]?.lessons,['Uno','Dos','Tres']);
+});
+
+test('a lesson count above the listed topics is dropped; below or equal is kept',async()=>{
+ const {content,cms}=fixture();const entry=content.courses!.find(e=>e.id==='curso-de-barberia')!;const d=entry.data as Record<string,unknown>;
+ d.curriculum=[{title:'A',lessons_text:'Uno\nDos'},{title:'B',lessons_text:'Tres\nCuatro'}];
+ for(const [n,esperado] of [[5,undefined],[4,4],[2,2]] as const){d.lessons_count=n;assert.equal((await cms.resolveCourseContent(entry.id,'co'))?.course.data.lessonsCount,esperado);}
+});
+
 test('missing/unpublished courses return null and missing variants use generic CMS content',async()=>{
  const {content,cms}=fixture();content.courses=content.courses!.filter(e=>e.id!=='curso-de-barberia');assert.equal(await cms.resolveCourseContent('curso-de-barberia','co'),null);
  const another=fixture();another.content.course_locales=another.content.course_locales!.filter(e=>e.id!=='curso-de-barberia--co');

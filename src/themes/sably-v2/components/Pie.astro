@@ -8,6 +8,8 @@
  * (áreas, países, menú del pie, ecosistema y redes). En móvil las columnas
  * pasan a acordeones nativos y el contenido sigue en el HTML.
  */
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
+import { textosGlobales } from '@/lib/textos-globales';
 import Logo from '@/components/Logo.astro';
 import { relDe } from '@/lib/enlaces-propios';
 import Bandera from '@/components/v2/Bandera.astro';
@@ -25,6 +27,9 @@ const { country, nav, variante = 'completo', pathAfterCountry } = Astro.props;
 const settings = await getLiveSiteSettings();
 const { base, areas, externas } = nav;
 const year = new Date().getFullYear();
+/** Países hispanohablantes a los que se dirige sably.academy, por orden alfabético. Son texto, no enlaces: hay una sola URL. */
+const PAISES_PIE = [['ar', 'Argentina'], ['bo', 'Bolivia'], ['cl', 'Chile'], ['co', 'Colombia'], ['cr', 'Costa Rica'], ['ec', 'Ecuador'], ['sv', 'El Salvador'], ['es', 'España'], ['us', 'Estados Unidos'], ['gt', 'Guatemala'],
+  ['hn', 'Honduras'], ['mx', 'México'], ['ni', 'Nicaragua'], ['pa', 'Panamá'], ['py', 'Paraguay'], ['pe', 'Perú'], ['pr', 'Puerto Rico'], ['do', 'República Dominicana'], ['uy', 'Uruguay'], ['ve', 'Venezuela']] as const;
 const PAGOS: Record<string, { src: string; alt: string }[]> = {
   todos: [{ src: '/v2/logos/visa.svg', alt: 'Visa' }, { src: '/v2/logos/mastercard.svg', alt: 'Mastercard' }, { src: '/v2/logos/paypal.svg', alt: 'PayPal' }],
   co: [{ src: '/v2/logos/pse.jpg', alt: 'PSE' }, { src: '/v2/logos/nequi.svg', alt: 'Nequi' }],
@@ -35,7 +40,7 @@ const pagos = [...PAGOS.todos!, ...(PAGOS[country.code] ?? [])];
 /* «Legal y ayuda» reúne los enlaces legales del menú del pie; el resto va en «Sably». */
 const esLegal = (href: string) => /^\/(legal|sitemap)\//.test(href);
 const sably = [...nav.pie.filter(e => !esLegal(e.href)), { etiqueta: 'Guías gratuitas', href: '/blog/', target: undefined }]
-  .filter((e, i, todos) => todos.findIndex(x => x.href === e.href && x.etiqueta === e.etiqueta) === i);
+  .filter((e, i, todos) => todos.findIndex(x => x.href === e.href && (MODO_GLOBAL || x.etiqueta === e.etiqueta)) === i);
 const legal = nav.pie.filter(e => esLegal(e.href));
 const RED_ICONO: Record<string, string> = { instagram: 'instagram', tiktok: 'tiktok', facebook: 'facebook', youtube: 'youtube', x: 'x' };
 const compacto = variante === 'compacto';
@@ -46,8 +51,8 @@ const { ajustes } = await temaDeLaPeticion(Astro);
     <div class="v2-pie-rejilla">
       <div class="flex flex-col items-start gap-5">
         <span class="[&_svg]:h-9"><Logo href={`${base}/`} inverted /></span>
-        <p class="max-w-xs text-t17 text-white/80">{settings.tagline ?? SITE.tagline}</p>
-        <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" class="v2-btn v2-btn-whatsapp" data-alto="48"><img src="/v2/logos/whatsapp.svg" alt="" width="20" height="20" />Escríbenos por WhatsApp</a>
+        <p class="max-w-xs text-t17 text-white/80">{textosGlobales?.pie?.texto ?? settings.tagline ?? SITE.tagline}</p>
+        <a href={nav.whatsapp} target="_blank" rel="noopener nofollow" data-whatsapp-origen="pie" class="v2-btn v2-btn-whatsapp" data-alto="48"><img src="/v2/logos/whatsapp.svg" alt="" width="20" height="20" />Escríbenos por WhatsApp</a>
       </div>
 
       {/* Áreas: dos columnas en escritorio, acordeón en móvil. */}
@@ -92,14 +97,19 @@ const { ajustes } = await temaDeLaPeticion(Astro);
     </div>
 
     <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
-      <details class="relative" data-pie-pais>
+      {MODO_GLOBAL ? <div class="max-w-[760px]">
+        <p class="text-t15 text-white/80" id="pie-paises">Estudia en español desde cualquiera de estos países</p>
+        <ul class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2" role="list" aria-labelledby="pie-paises">
+          {PAISES_PIE.map(([codigo, nombre]) => <li class="inline-flex items-center gap-2 text-t13 text-white/80"><Bandera codigo={codigo} class="ring-white/20" />{nombre}</li>)}
+        </ul>
+      </div> : <details class="relative" data-pie-pais>
         <summary class="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-full px-4 text-t15 font-medium text-white ring-1 ring-white/30 [&::-webkit-details-marker]:hidden"><Bandera codigo={country.code} class="ring-white/20" />{country.name} · {country.currency}<Ico nombre="chevron-down" tamano={16} /></summary>
         <nav aria-label="Países" class="absolute bottom-full left-0 z-10 mb-2 w-64 rounded-c-lg bg-white p-2 text-navy-950 shadow-s3">
           <ul role="list">
-            {nav.paises.map(p => <li><a href={`/${p.code}/`} class="v2-pais-fila min-h-11 text-t15" data-geo-country={p.code} aria-current={p.code === country.code ? 'true' : undefined}><Bandera codigo={p.code} />{p.nombre}<span class="ml-auto text-t13 text-navy-500">{p.moneda}</span></a></li>)}
+            {nav.paises.map(p => <li><a href={`${basePais(p.code)}/`} class="v2-pais-fila min-h-11 text-t15" data-geo-country={p.code} aria-current={p.code === country.code ? 'true' : undefined}><Bandera codigo={p.code} />{p.nombre}<span class="ml-auto text-t13 text-navy-500">{p.moneda}</span></a></li>)}
           </ul>
         </nav>
-      </details>
+      </details>}
       <ul class="flex items-center gap-1" role="list">
         {nav.redes.map(r => (
           <li><a href={r.url} target="_blank" rel="noopener" class="v2-pie-red" aria-label={`Sably en ${r.etiqueta}`}>

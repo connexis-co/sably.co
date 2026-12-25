@@ -16,6 +16,7 @@ import { localPrice, type Country } from '@/lib/countries';
 import { aceptaCupon, proveedorDe } from '@/lib/proveedores';
 import { mejorPromocion } from '@/lib/promo';
 import { readActivePromosForRequest, readOperationalPrice } from '@/plugins/sably-operations/public';
+import { temaDeLaPeticion } from '@/lib/ajustes-tema';
 import type { Course } from '@/lib/emdash-content';
 import { precioDeTarjeta, type PrecioTarjeta } from '@/lib/precio-tarjeta';
 
@@ -39,17 +40,21 @@ export async function cotizarCurso(course: CursoConPrecio, country: Country, ctx
   const db = baseDeDatos();
   /* Sin producto en Hotmart (`PENDIENTE`) no hay checkout: ni cotización ni cifra. */
   const sinProducto = /PENDIENTE/i.test(course.data.hotmartUrl);
+  /* Venta en pausa (panel → Caja de compra): el curso existe y su ficha sigue indexable, pero su enlace de pago
+     no funciona. Sin importe en ningún sitio: ni ficha, ni tarjetas, ni `offers` en el JSON-LD. */
+  const ventaPausada = !sinProducto && (await temaDeLaPeticion({ url: ctx.url, locals: ctx.locals as App.Locals })).ajustes.ventaPausada.includes(course.id);
+  const sinVenta = sinProducto || ventaPausada;
   /* Hay creadores que no aceptan el cupón del sitio (src/lib/proveedores.ts). */
   const conCupon = aceptaCupon(course.data.proveedor);
   const proveedor = proveedorDe(course.data.proveedor);
-  const cotizable = quotable(course.id, course.data.hotmartUrl, country.code);
-  const captura = await readOperationalPrice(db, course.id, country, ctx.locals).catch(() => null);
+  const cotizable = !ventaPausada && quotable(course.id, course.data.hotmartUrl, country.code);
+  const captura = ventaPausada ? null : await readOperationalPrice(db, course.id, country, ctx.locals).catch(() => null);
   const activePromos = await readActivePromosForRequest(db, ctx.locals).catch(() => []);
   const promoCtx = { countryCode: country.code, proveedor, courseSlug: course.id, urlKey: ctx.url.searchParams.get('promo') };
-  const promoRow = mejorPromocion(activePromos, promoCtx);
+  const promoRow = ventaPausada ? null : mejorPromocion(activePromos, promoCtx);
   const coupon = conCupon && promoRow ? promoRow.cupon : null;
   /* En vivo o, si Hotmart falla o tarda, la última buena guardada con su fecha (`quote.fuente`). */
-  const quote = sinProducto ? null : await (modo === 'tarjeta' ? cardQuote : checkoutPrice)(course.id, course.data.hotmartUrl, country.code, coupon);
+  const quote = sinVenta ? null : await (modo === 'tarjeta' ? cardQuote : checkoutPrice)(course.id, course.data.hotmartUrl, country.code, coupon);
   /* Un curso que se cotiza no cae a la captura de octubre (USD en casi todos los países): sin
      cotización viva ni guardada no hay importe. La captura solo vale para los que no se cotizan. */
   const real = cotizable && !quote ? null : captura;
@@ -58,7 +63,7 @@ export async function cotizarCurso(course: CursoConPrecio, country: Country, ctx
   /* La página no puede vivir en caché más que la cotización que pinta: Hotmart
      cambia la tasa de cambio sin aviso (24-nov: 93.067 en la ficha, 95.506 en el pago). */
   /* Tarjeta sin cotización todavía (pedida en segundo plano): la página vuelve pronto con ella. */
-  const freshUntil = sinProducto ? null : modo === 'tarjeta' && !quote && cotizable ? Date.now() + CARD_QUOTE_RETRY_MS : quoteFreshUntil(quote, cotizable);
+  const freshUntil = sinVenta ? null : modo === 'tarjeta' && !quote && cotizable ? Date.now() + CARD_QUOTE_RETRY_MS : quoteFreshUntil(quote, cotizable);
   const currency = quote?.currency ?? monedaBase;
   const baseAmount = quote?.base ?? montoBase;
   const saving = quote?.reduced ? Math.round(100 * (1 - quote.reduced / quote.base)) : 0;
@@ -71,7 +76,7 @@ export async function cotizarCurso(course: CursoConPrecio, country: Country, ctx
      Hotmart respondió que no lo aplica. Sin confirmar, no se anuncia importe rebajado. */
   const cuponEnEnlace = cuponDelEnlace(coupon, conOferta, quote);
   return {
-    sinProducto, conCupon, proveedor, real, montoBase, monedaBase, activePromos, promoCtx, promoRow, coupon, quote,
+    sinProducto, ventaPausada, conCupon, proveedor, real, montoBase, monedaBase, activePromos, promoCtx, promoRow, coupon, quote,
     freshUntil, currency, baseAmount, saving, conOferta, conPrecio, cuponEnEnlace,
   };
 }

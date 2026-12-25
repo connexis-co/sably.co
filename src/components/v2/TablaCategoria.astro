@@ -1,0 +1,41 @@
+---
+/**
+ * Tabla «curso, nivel y precio de hoy» de una categoría (src/lib/respuesta-categoria.ts).
+ * Todo en el HTML del servidor; el precio es el de la ficha y el del JSON-LD de la página.
+ */
+import { importe } from '@/lib/presentacion-v2';
+import type { RespuestaCategoria } from '@/lib/respuesta-categoria';
+interface Props { datos: RespuestaCategoria; locale: string }
+const { datos, locale } = Astro.props;
+/* Un solo texto por importe («$ 90.839 COP»), sin la versión hablada de Precio.astro: aquí se repetiría en cada fila. */
+const dinero = (valor: number, moneda: string) => importe(valor, moneda, locale).texto;
+---
+<table class="w-full border-collapse text-left text-t15 text-navy-700" data-tabla-categoria>
+  <thead>
+    <tr class="border-b border-navy-950/20 text-t13 text-navy-500">
+      <th scope="col" class="py-3 pr-4 font-semibold">Curso</th>
+      <th scope="col" class="hidden py-3 pr-4 font-semibold sm:table-cell">Nivel</th>
+      <th scope="col" class="py-3 text-right font-semibold">Precio hoy</th>
+    </tr>
+  </thead>
+  <tbody>
+    {datos.filas.map((f) => (
+      <tr class="border-b border-navy-100 align-top" data-curso={f.id}>
+        <th scope="row" class="py-4 pr-4 font-normal">
+          <a href={f.href} class="font-semibold text-navy-950 underline-offset-4 hover:underline">{f.titulo}</a>
+          <span class="mt-1 block max-w-[620px] text-t13 text-navy-500 sm:text-t15">{f.descripcion}</span>
+        </th>
+        <td class="hidden py-4 pr-4 sm:table-cell sm:min-w-32">{f.detalle}</td>
+        <td class="py-4 text-right">
+          {f.precio ? (
+            <>
+              <strong class="whitespace-nowrap font-semibold text-navy-950">{dinero(f.precio.hoy, f.precio.moneda)}</strong>
+              {f.precio.normal !== null && <span class="mt-1 block text-t13 text-navy-500">Sin cupón: <span class="whitespace-nowrap">{dinero(f.precio.normal, f.precio.moneda)}</span></span>}
+            </>
+          ) : 'Se ve en Hotmart'}
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+{datos.cupones.length > 0 && <p class="mt-4 text-t13 text-navy-500">Donde ves dos precios, el de hoy ya incluye el cupón {datos.cupones.join(' o ')}, que se aplica al inscribirte desde Sably.</p>}

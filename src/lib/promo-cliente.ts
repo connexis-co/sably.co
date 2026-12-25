@@ -6,8 +6,12 @@
  *
  * El servidor ya pintó la promoción vigente. Esto la vuelve a pedir porque el
  * HTML puede venir de la caché del borde: la confirma, la cambia o la retira,
- * pone el cupón en los enlaces de pago y, en el clásico, arranca la cuenta atrás.
+ * pone el cupón en los enlaces de pago y arranca la cuenta atrás si la campaña la enseña.
+ *
+ * Al vencer la campaña con la página abierta hace el relevo: pinta la que sigue (en `proximas` de la respuesta, o
+ * preguntando otra vez) y solo retira los avisos si no sigue ninguna. Así no hay un rato sin aviso entre dos campañas.
  */
+import { rutaPais } from './modo-sitio';
 import {
   campaignDePromocion,
   cargarPromos,
@@ -15,9 +19,11 @@ import {
   mejorPromocion,
   msRestantes,
   type PromoCampaign,
+  type Promocion,
   type PromoTheme,
 } from '@/lib/promo';
-import { fechaCorta } from '@/lib/cuenta-atras';
+import { fechaCorta, textoHasta } from '@/lib/cuenta-atras';
+import { alVencer } from '@/lib/cupon-enlace';
 import { cerrarBarraSuave } from './barra-cierre';
 
 type Pintable = Omit<PromoCampaign, 'endsAt'> & { endsAt: string | null };
@@ -119,22 +125,54 @@ export function iniciarPromos(): void {
   });
 
   // EmDash es la fuente del calendario. Sin promoción vigente no se anuncia descuento.
-  cargarPromos().then((promos) => {
-    if (promos === null) {
-      // Sin respuesta no se sabe si cambió: se queda lo del servidor, con reloj.
-      nodos.forEach((el) => {
-        const previa = pintada(el);
-        if (previa) pintar(el, previa);
-      });
+  const ctx = { countryCode: pais, proveedor, courseSlug, urlKey };
+  const retirar = () => nodos.forEach((el) => { pararReloj(el); el.hidden = true; });
+  /** Pinta la que toca ahora y deja programado su relevo. `false` si no hay ninguna. */
+  const aplicar = (promos: Promocion[]): boolean => {
+    const p = mejorPromocion(promos, ctx);
+    if (!p) return false;
+    const campana = campaignDePromocion(p);
+    nodos.forEach((el) => pintar(el, campana));
+    if (p.hasta != null) alVencer(p.hasta, () => void relevar(promos));
+    return true;
+  };
+  const relevar = async (conocidas: Promocion[]) => {
+    if (aplicar(conocidas)) return;
+    // La página lleva abierta más que el aviso previo de la API: se pregunta antes de retirar nada.
+    if (!aplicar((await cargarPromos(true)) ?? [])) retirar();
+  };
+
+  void cargarPromos().then((promos) => {
+    if (promos) {
+      if (!aplicar(promos)) retirar();
       return;
     }
-    const p = mejorPromocion(promos, { countryCode: pais, proveedor, courseSlug, urlKey });
-    const manual = p && campaignDePromocion(p);
+    // Sin respuesta no se sabe si cambió: se queda lo del servidor, con reloj si lo lleva, hasta su fecha de fin.
+    let fin = 0;
     nodos.forEach((el) => {
-      if (manual) pintar(el, manual);
-      else el.hidden = true;
+      const previa = pintada(el);
+      if (!previa) return;
+      pintar(el, previa);
+      if (previa.endsAt) fin = Date.parse(previa.endsAt);
     });
+    alVencer(fin, () => void relevar([]));
   });
+}
+
+function pararReloj(el: HTMLElement): void {
+  if (el.dataset.tick) clearInterval(Number(el.dataset.tick));
+  delete el.dataset.tick;
+}
+
+/**
+ * Relevo en la ficha abierta: la línea del resumen de compra nombra la campaña y su fecha (las pintó el servidor).
+ * Solo si la nueva lleva el mismo cupón que aplica la caja; el precio y el enlace los gobierna la caja.
+ */
+function relevarResumen(promo: Pintable): void {
+  const linea = document.querySelector<HTMLElement>('[data-resumen-compra] > p[data-cierre-promo]');
+  if (!linea || document.querySelector<HTMLElement>('#compra')?.dataset.codigo !== promo.couponCode) return;
+  const hasta = promo.endsAt ? ` · ${textoHasta(Date.parse(promo.endsAt)).replace(/^H/, 'h')}.` : '';
+  linea.textContent = `${promo.label} · cupón ${promo.couponCode} aplicado${hasta}`;
 }
 
 function pintar(el: HTMLElement, promo: Pintable): void {
@@ -145,6 +183,7 @@ function pintar(el: HTMLElement, promo: Pintable): void {
   // La caché del borde puede traer otra campaña pintada: primero se retira su tema.
   const previa = pintada(el);
   if (previa?.theme && previa.id !== promo.id) aplicarTema(el, previa.theme, 'remove');
+  if (previa && previa.id !== promo.id) relevarResumen(promo);
   if (tema) aplicarTema(el, tema, 'add');
   el.dataset.promoSsr = JSON.stringify(promo);
 
@@ -179,48 +218,37 @@ function pintar(el: HTMLElement, promo: Pintable): void {
   });
 
   const cta = el.querySelector<HTMLAnchorElement>('[data-promo-cta]');
-  if (cta) cta.href = `/${document.body.dataset.country ?? document.documentElement.lang?.split('-')[1]?.toLowerCase() ?? 'co'}/cursos/`;
+  if (cta) cta.href = rutaPais(document.body.dataset.country ?? document.documentElement.lang?.split('-')[1]?.toLowerCase() ?? 'co', '/cursos/');
 
-  const vence = msRestantes(promo, new Date());
+  const fin = promo.endsAt ? Date.parse(promo.endsAt) : null;
   const v2 = el.dataset.promoV2 !== undefined;
-  if (vence <= 0) { el.hidden = true; return; }
+  pararReloj(el);
+  if (msRestantes(promo, new Date()) <= 0) { el.hidden = true; return; }
   // La barra V2 que se cerró en esta sesión no vuelve a salir en cada página.
   el.hidden = v2 && el.dataset.promoV2 === 'barra' && el.dataset.alCerrar !== 'vista' && cerradaEnSesion(promo.id);
-  if (v2) {
-    // Al llegar la fecha de fin, se retira sola. Si el aviso lleva contador (panel → Campañas y cupones), corre
-    // con el mismo reloj del clásico; si no, la fecha va en texto y aquí termina.
-    if (promo.endsAt && Number.isFinite(vence) && vence < 2 ** 31) setTimeout(() => { el.hidden = true; }, vence);
-    if (!el.querySelector('[data-u]')) return;
-  }
 
-  const reloj = el.querySelector<HTMLElement>('[data-promo-reloj]');
-  // Promoción sin fecha de fin: se enseña la oferta, no un contador inventado.
-  if (!promo.endsAt) {
-    if (reloj) reloj.hidden = true;
-    return;
-  }
-  if (reloj) reloj.hidden = false;
+  /* Contador o fecha en texto («Mostrar reloj» de la campaña). La página puede traer del servidor un contador que la
+     campaña de ahora no enseña, o al revés: sin contador en el HTML queda la fecha. Sin fecha de fin, ninguno. */
+  const relojes = el.querySelectorAll<HTMLElement>('[data-promo-con-reloj],[data-promo-reloj]');
+  const corre = fin !== null && promo.mostrarReloj !== false && relojes.length > 0;
+  relojes.forEach((n) => { n.hidden = !corre; });
+  el.querySelectorAll<HTMLElement>('[data-promo-hasta]').forEach((n) => {
+    n.hidden = corre || fin === null;
+    if (fin !== null) n.textContent = textoHasta(fin);
+  });
+  if (!corre) return;
+  el.querySelectorAll('[data-promo-reloj][aria-label]').forEach((n) => n.setAttribute('aria-label', `Termina el ${fechaCorta(fin)}, hora de Colombia`));
 
   const unidades = el.querySelectorAll<HTMLElement>('[data-u]');
-  const previo = Number(el.dataset.tick);
-  if (previo) clearInterval(previo);
-
-  let id: number | undefined;
   const tick = (): void => {
+    // Al llegar a cero se queda en 00:00:00 el instante que tarda el relevo (iniciarPromos), que cambia o retira el aviso.
     const ms = msRestantes(promo, new Date());
-    if (ms <= 0) {
-      // La campaña venció con la pestaña abierta: la barra se retira sola.
-      el.hidden = true;
-      if (id !== undefined) clearInterval(id);
-      return;
-    }
     const t = formatCountdown(ms);
     unidades.forEach((n) => {
-      const u = n.dataset.u as 'd' | 'h' | 'm' | 's';
-      n.textContent = t[u];
+      n.textContent = t[n.dataset.u as 'd' | 'h' | 'm' | 's'];
     });
+    if (ms <= 0) pararReloj(el);
   };
+  el.dataset.tick = String(setInterval(tick, 1000));
   tick();
-  id = setInterval(tick, 1000) as unknown as number;
-  el.dataset.tick = String(id);
 }

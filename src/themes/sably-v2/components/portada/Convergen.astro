@@ -6,6 +6,7 @@
  * rotate, scale y opacity. Sin soporte de animaciones ligadas al scroll o con «reducir movimiento»: la rejilla final
  * quieta y la cifra visible (el mismo HTML). Cada celda es un enlace a su curso.
  */
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import Foto from '../Foto.astro';
 import Ico from '../Ico.astro';
 import NotaFuente from '@/components/v2/NotaFuente.astro';
@@ -29,7 +30,7 @@ const desde = (i: number) => {
     <div class="v2-converge-fases">
       <p class="v2-converge-fase font-display" data-fase="1" aria-hidden="true">Empieza por <b>un oficio.</b></p>
       <p class="v2-converge-fase font-display" data-fase="2" aria-hidden="true"><b>Doce oficios,</b> una sola plataforma.</p>
-      <h2 id="converge-titulo" class="v2-converge-cifra font-display"><b>{cursos} cursos</b> de {areas} áreas, con el precio de {paises} países.</h2>
+      <h2 id="converge-titulo" class="v2-converge-cifra font-display"><b>{cursos} cursos</b> de {areas} áreas, {MODO_GLOBAL ? 'con el precio en tu moneda o en dólares' : `con el precio de ${paises} países`}.</h2>
     </div>
     <ul class="v2-converge-rejilla" role="list" aria-label="Algunos oficios de Sably">
       {oficios.slice(0, 12).map((o, i) => (
@@ -40,7 +41,7 @@ const desde = (i: number) => {
     </ul>
     <div class="v2-converge-final">
       <a href={`${base}/cursos/`} class="v2-btn v2-btn-principal v2-converge-cta" data-alto="52">Ver los {cursos} cursos <Ico nombre="arrow-right" tamano={18} class="v2-flecha" /></a>
-      <NotaFuente class="v2-converge-fuente">Cursos, áreas y países contados el {hoy}.</NotaFuente>
+      <NotaFuente class="v2-converge-fuente">{MODO_GLOBAL ? 'Cursos y áreas' : 'Cursos, áreas y países'} contados el {hoy}.</NotaFuente>
     </div>
   </div>
 </section>

@@ -6,19 +6,26 @@
  * del área, ruta «Por dónde empezar» (por nivel, sin inventar nada), una
  * sección por subcategoría con su ancla (#subcategoria, a la que apuntan el
  * megamenú y el pie), franja de promoción, preguntas en una columna y las
- * demás áreas.
+ * demás áreas. Tras la cabecera va la respuesta directa del área y, antes de las
+ * preguntas, la tabla de precios (src/lib/respuesta-categoria.ts).
  */
+import { MODO_GLOBAL } from '@/lib/modo-sitio';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { duracionCurso } from '@/lib/duracion';
 import Migas from '@/components/v2/Migas.astro';
 import Ico from '../components/Ico.astro';
 import Foto from '../components/Foto.astro';
 import RejillaCursos from '../components/RejillaCursos.astro';
+import ProsaGlobal from '../components/ProsaGlobal.astro';
 import Preguntas from '../components/Preguntas.astro';
+import TablaCategoria from '@/components/v2/TablaCategoria.astro';
+import { plazoMasCorto } from '@/lib/precio-hoy';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { categoryCover } from '@/lib/categories';
 import { countryAlternates } from '@/lib/seo';
 import { notaHotmart } from '@/lib/opiniones';
+import { getBlogPosts } from '@/lib/emdash-content';
+import { guiasDePortada, cursosEnlazados } from '@/lib/related-guides';
 import { SITE } from '@/lib/site';
 import { datosNavegacion, comprable } from '../navegacion';
 import { promoDeLaPagina } from '../promo-v2';
@@ -29,12 +36,16 @@ import { readOperationalRatings } from '@/plugins/sably-operations/public';
 import type { load } from '@/lib/page-loaders/country-category';
 import '../estilos.css';
 type Props = Exclude<Awaited<ReturnType<typeof load>>, Response>;
-const { country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas } = Astro.props;
-const [nav, promo, valoraciones] = await Promise.all([
+const { country, category, base, catName, courses, bySubcategory, uncategorized, faqs, title, description, schemas, respuesta, freshUntil, propio } = Astro.props;
+const [nav, promo, valoraciones, posts] = await Promise.all([
   datosNavegacion(country, Astro.locals),
   promoDeLaPagina(Astro, { pais: country.code }),
   readOperationalRatings((env as unknown as { SABLY_DB: D1Database }).SABLY_DB, Astro.locals).catch(() => ({} as Awaited<ReturnType<typeof readOperationalRatings>>)),
+  getBlogPosts().catch(() => []),
 ]);
+const delArea = new Set(courses.map(c => c.id));
+const guiasArea = guiasDePortada(posts, SITE.url).filter(p =>
+  cursosEnlazados(p, SITE.url).some(slug => delArea.has(slug))).slice(0, 6);
 const ordenes = await ordenesDeCursos(courses, country, slug => nav.nombreDeArea.get(slug) ?? slug, { url: Astro.url, locals: Astro.locals });
 const foto = FOTO_DE_AREA[category.slug] ?? null;
 const fotoCms = cmsImageUrl(category.coverImage) ?? categoryCover(category.slug);
@@ -52,14 +63,14 @@ const migas = [
 const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name, cursos: g.courses })), ...(uncategorized.length ? [{ id: 'mas-cursos', titulo: `Más cursos de ${category.name}`, cursos: uncategorized }] : [])];
 ---
 
-<BaseLayout {title} {description} {country} pathAfterCountry={`/cursos/${category.slug}/`} alternates={await countryAlternates(`/cursos/${category.slug}/`)} {schemas} pageType="category" whatsappContext={`Cursos de ${category.name}`} freshUntil={ordenes.freshUntil} temaV2>
+<BaseLayout {title} {description} {country} pathAfterCountry={`/cursos/${category.slug}/`} alternates={await countryAlternates(`/cursos/${category.slug}/`)} {schemas} pageType="category" whatsappContext={`Cursos de ${category.name}`} freshUntil={plazoMasCorto(ordenes.freshUntil, freshUntil)} temaV2>
   <!-- Cabecera de oficio: banda azul noche con la foto a caballo del borde -->
   <section class="relative bg-navy-950 text-white">
     <div class="v2-contenedor grid items-end gap-8 pt-6 pb-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-14 lg:pt-8 lg:pb-0">
       <div class="lg:pb-16">
         <Migas items={migas} />
-        <h1 class="mt-6 font-display text-[34px]/[40px] tracking-[-0.01em] !text-white lg:text-d56">Cursos de {catName} online en {country.name}</h1>
-        <p class="mt-4 max-w-[600px] text-t17 text-white/80 lg:text-t20">{category.description}</p>
+        <h1 class="mt-6 font-display text-[34px]/[40px] tracking-[-0.01em] !text-white lg:text-d56">{MODO_GLOBAL ? propio?.h1 ?? `Cursos de ${catName} online en español` : `Cursos de ${catName} online en ${country.name}`}</h1>
+        <p class="mt-4 max-w-[600px] text-t17 text-white/80 lg:text-t20">{propio?.intro ?? category.description}</p>
         <p class="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-t15 font-medium">{courses.length} {courses.length === 1 ? 'curso disponible' : 'cursos disponibles'} · Certificado de finalización</p>
       </div>
       <div class="overflow-hidden rounded-c-xl lg:translate-y-12 lg:shadow-s3">
@@ -74,8 +85,16 @@ const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name,
     <section class="v2-contenedor py-16"><p class="text-t17 text-navy-700">Estamos preparando los cursos de esta categoría. Mientras tanto, mira las demás áreas.</p></section>
   )}
 
+  {respuesta && (
+    <section class="v2-contenedor pt-10 lg:pt-24" aria-labelledby="respuesta-area" data-respuesta-categoria>
+      <h2 id="respuesta-area" class="font-display text-d28">{respuesta.pregunta}</h2>
+      <p class="mt-3 max-w-[760px] text-t17 text-navy-700">{respuesta.respuesta}</p>
+      <p class="mt-3 text-t15"><a href="#precios-area" class="font-semibold text-navy-950 underline underline-offset-4">Ver la tabla de precios</a></p>
+    </section>
+  )}
+
   {grupos.length > 1 && (
-    <nav aria-label={`Temas de ${catName}`} class="v2-contenedor pt-10 lg:pt-20">
+    <nav aria-label={`Temas de ${catName}`} class:list={['v2-contenedor', respuesta ? 'pt-8' : 'pt-10 lg:pt-20']}>
       <ul class="flex flex-wrap gap-2" role="list">
         {grupos.map(g => <li><a href={`#${g.id}`} class="v2-chip">{g.titulo} <span class="ml-1.5 text-t13 text-navy-500">{g.cursos.length}</span></a></li>)}
       </ul>
@@ -110,6 +129,23 @@ const grupos = [...bySubcategory.map(g => ({ id: g.sub.slug, titulo: g.sub.name,
     </section>
   ))}
 
+  {respuesta && (
+    <section id="precios-area" class="v2-contenedor scroll-mt-28 pt-16 lg:pt-20" aria-labelledby="precios-titulo">
+      <h2 id="precios-titulo" class="font-display text-d28">{respuesta.tituloTabla}</h2>
+      <div class="mt-5"><TablaCategoria datos={respuesta} locale={country.hreflang} /></div>
+    </section>
+  )}
+
+  {propio?.cuerpo_md && <ProsaGlobal texto={propio.cuerpo_md} class="pt-16 lg:pt-20" />}
+
+  {guiasArea.length > 0 && (
+    <section class="v2-contenedor pt-14" aria-labelledby="guias-area">
+      <h2 id="guias-area" class="font-display text-d28">Guías para empezar en {catName.toLowerCase()}</h2>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+        {guiasArea.map(p => <li><a class="block rounded-c-md bg-navy-50 p-4 font-semibold text-navy-950 hover:underline" href={`/blog/${p.id}/`}>{p.data.title}</a></li>)}
+      </ul>
+    </section>
+  )}
   <Preguntas titulo={`Preguntas frecuentes sobre ${catName.toLowerCase()}`} {faqs} whatsapp={nav.whatsapp} id="preguntas-area" class="pt-24 lg:pt-32" />
 
   <section class="v2-contenedor pt-20 lg:pt-28" aria-labelledby="otras-titulo">

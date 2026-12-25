@@ -32,6 +32,9 @@ const ANTES = {
     pieBorde: ['select', ['escalonado', 'inverso', 'anchas', 'finas', 'tenue', 'ninguno'], 'escalonado'],
     // Clave nueva (26-nov, ciudad en «País y moneda»): se añade, no sustituye a ninguna.
     selectorCiudad: ['boolean', null, true],
+    // Clave nueva (9-dic, diseño solo de la ficha de curso): se añade, no sustituye a ninguna.
+    // Valor nuevo (9-dic, V2 mejorada): `v2b` se añade al final; los tres anteriores no cambian.
+    fichaTema: ['select', ['sitio', 'clasico', 'v2', 'v2b'], 'sitio'],
     // Claves nuevas (cuenta, 25-nov): se añaden, no sustituyen a ninguna.
     cuentaActiva: ['boolean', null, true],
     cuentaGoogle: ['boolean', null, true],
@@ -49,6 +52,8 @@ const ANTES = {
     cajaPrecioNormal: ['select', ['tachado', 'sin-tachar'], 'tachado'],
     cajaPais: ['boolean', null, false],
     cajaMovimiento: ['boolean', null, true],
+    // Clave nueva (22-dic, cursos con la venta en pausa): se añade, no sustituye a ninguna.
+    ventaPausada: ['string', null, 'curso-de-soldadura'],
     // Claves nuevas (26-nov, movimiento de la ficha y del certificado, C6).
     fichaMovimiento: ['select', ['sobrio', 'minimo', 'ninguno'], 'sobrio'],
     certificadoAnimacion: ['select', ['arma', 'lateral', 'revela', 'destello', 'entrada', 'ninguna'], 'arma'],
@@ -135,7 +140,9 @@ test('los ajustes guardados en la copia de producción se leen igual', async () 
   const { filas } = JSON.parse(readFileSync(new URL('./fixtures/opciones-produccion-2026-11-25.json', import.meta.url), 'utf8')) as { filas: { name: string; value: string }[] };
   assert.deepEqual(leerAjustesV2(filas, 'clasico'), {
     temaPorDefecto: 'v2',
+    fichaTema: 'sitio',
     caja: { variante: 'cuenta-clara', contador: 'barra', titulo: 'Empieza {curso}', subtitulo: 'Lecciones en vídeo, a tu ritmo.', resaltada: true, tituloCentrado: true, precioNormal: 'tachado', pais: false, movimiento: true },
+    ventaPausada: ['curso-de-soldadura'],
     mostrarCreador: true,
     mostrarDocente: true,
     mostrarCiudades: true,

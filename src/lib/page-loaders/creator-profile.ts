@@ -1,3 +1,4 @@
+import { MODO_GLOBAL, basePais } from '@/lib/modo-sitio';
 import { getContentRepository } from '@/lib/emdash-content';
 import { readOperationalRatings } from '@/plugins/sably-operations/public';
 import { env } from 'virtual:sably-runtime';
@@ -23,7 +24,7 @@ Astro.locals.sablyContent = autor.contentRef;
 
 Astro.locals.sablySeo = autor.seo;
 
-const base = `/${country.code}`;
+const base = basePais(country.code);
 
 
 /* Media real de las valoraciones de SUS cursos, no una cifra de catálogo. */
@@ -38,9 +39,9 @@ const media = valoraciones.length
 const totalValoraciones = valoraciones.reduce((s, v) => s + v.total, 0);
 
 
-const title = `Cursos de ${autor.nombre} | Sably ${country.name}`;
+const title = `Cursos de ${autor.nombre} | Sably${MODO_GLOBAL ? '' : ` ${country.name}`}`;
 
-const description = `${autor.nombre}: ${cursos.length} ${cursos.length === 1 ? 'curso online' : 'cursos online'} en ${country.name}. ${autor.bio}`.slice(0, 158);
+const description = `${autor.nombre}: ${cursos.length} ${cursos.length === 1 ? 'curso online' : 'cursos online'} en ${MODO_GLOBAL ? 'español' : country.name}. ${autor.bio}`.slice(0, 158);
 
 const url = urlCreador(SITE.url, country.code, autor.slug);
 
@@ -48,7 +49,8 @@ const url = urlCreador(SITE.url, country.code, autor.slug);
 const schemas = [
   breadcrumbSchema([
     { name: 'Inicio', url: `${SITE.url}${base}/` },
-    { name: 'Creadores', url: `${SITE.url}${base}/` },
+    // No hay página «Creadores»: en el modo global la miga no se declara (en sably.co sigue como estaba).
+    ...(MODO_GLOBAL ? [] : [{ name: 'Creadores', url: `${SITE.url}${base}/` }]),
     { name: autor.nombre, url },
   ]),
   // ProfilePage: datos REALES capturados de Hotmart (nombre, bio, foto). Da

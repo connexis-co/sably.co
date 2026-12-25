@@ -1,5 +1,6 @@
 ---
 /** Página no encontrada en V2: mismo título, descripción y noindex que la clásica, con buscador y áreas para seguir. */
+import { basePais } from '@/lib/modo-sitio';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Ico from '../components/Ico.astro';
 import BuscarFrase from '../components/BuscarFrase.astro';
@@ -16,8 +17,8 @@ const nav = await datosNavegacion(country, Astro.locals);
     <h1 class="mt-4 max-w-[760px] font-display text-[34px]/[40px] lg:text-d56">Ups, esta página no existe</h1>
     <p class="mt-4 max-w-[600px] text-t17 text-navy-700 lg:text-t20">Puede que el enlace haya cambiado. Lo importante: tus ganas de aprender siguen intactas.</p>
     <BuscarFrase base={nav.base} id="buscar-404" claro class="mt-8 max-w-[600px]" />
-    <a href={`/${country.code}/cursos/`} class="v2-btn v2-btn-principal mt-6" data-alto="52">Explorar todos los cursos <Ico nombre="arrow-right" tamano={18} class="v2-flecha" /></a>
-    {conPais && <p class="mt-4"><a href={`/${country.code}/`} class="v2-enlace">Ir a la portada de {country.name}</a></p>}
+    <a href={`${basePais(country.code)}/cursos/`} class="v2-btn v2-btn-principal mt-6" data-alto="52">Explorar todos los cursos <Ico nombre="arrow-right" tamano={18} class="v2-flecha" /></a>
+    {conPais && <p class="mt-4"><a href={`${basePais(country.code)}/`} class="v2-enlace">Ir a la portada de {country.name}</a></p>}
     <ul class="mt-10 flex flex-wrap gap-2" role="list" aria-label="Áreas">
       {nav.areas.map(a => <li><a href={`${nav.base}/cursos/${a.slug}/`} class="v2-chip">{a.nombre}</a></li>)}
     </ul>

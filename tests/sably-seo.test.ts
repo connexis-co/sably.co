@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { audit, createPlugin } from '../src/plugins/sably-seo/index';
 import { COLLECTIONS, analyzeEntry, auditEntries, portableTextSummary, readAuditEntries, type Entry } from '../src/plugins/sably-seo/model';
 import type { RouteContext } from 'emdash';
-import { articleMetadata, type SablyArticlePage } from '../src/plugins/sably-seo/metadata';
+import { articleMetadata, websiteMetadata, type SablyArticlePage, type SablyHomePage } from '../src/plugins/sably-seo/metadata';
 import { generateBaseSeoContributions, resolvePageMetadata } from 'emdash/page';
 
 const body = [{ _type: 'block', children: [{ _type: 'span', text: 'Este curso tiene contenido editorial útil.' }] }];
@@ -97,4 +97,18 @@ test('native metadata composition emits one article and preserves CMS fields and
   assert.deepEqual(schema.author, page.sablyArticle!.author);
   assert.doesNotMatch(resolved.jsonld[0]!.json, /<\/script>/);
   assert.equal(articleMetadata({ ...page, pageType: 'course', content: { collection: 'courses', id: 'a', slug: 'a' } }), null);
+});
+
+test('country homes emit one complete WebSite node instead of the minimal core one', () => {
+  const page: SablyHomePage = {
+    url: 'https://sably.co/mx/', path: '/mx/', locale: 'es', kind: 'content', pageType: 'home', title: 'Sably', pageTitle: 'Sably', description: 'Cursos',
+    canonical: 'https://sably.co/mx/', image: null, siteName: 'Sably', siteUrl: 'https://sably.co', content: { collection: 'countries', id: 'mx', slug: 'mx' },
+    sablyWebsite: { '@context': 'https://schema.org', '@type': 'WebSite', '@id': 'https://sably.co/#website', name: 'Sably', alternateName: ['Sably Academy'], url: 'https://sably.co/', publisher: { '@id': 'https://sably.co/#organization' } },
+  };
+  const resolved = resolvePageMetadata([...(websiteMetadata(page) ?? []), ...generateBaseSeoContributions(page)]);
+  assert.equal(resolved.jsonld.length, 1);
+  assert.deepEqual(JSON.parse(resolved.jsonld[0]!.json), page.sablyWebsite);
+  // Other pages keep the core node.
+  assert.equal(websiteMetadata({ ...page, pageType: 'category' }), null);
+  assert.equal(websiteMetadata({ ...page, sablyWebsite: undefined }), null);
 });

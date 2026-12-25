@@ -1,3 +1,4 @@
+import { MODO_GLOBAL } from '../../lib/modo-sitio';
 import { definePlugin, PluginRouteError } from 'emdash';
 import { env } from 'virtual:sably-runtime';
 import type { OperationalBindings } from '../../lib/operational-environment';
@@ -19,6 +20,8 @@ export function createPlugin(){
     },
     hooks:{'page:fragments':async({page},ctx)=>{
       if(new URL(page.url).pathname.startsWith('/_emdash'))return null;
+      // sably.academy: con la medición apagada en el panel no sale nada, ni el aviso de cookies.
+      if(MODO_GLOBAL&&(await readPublic(ctx.settings)).browserMode==='off')return null;
       // El consentimiento sale siempre (también en staging, para poder revisarlo); las etiquetas, solo en producción.
       const production=(env as OperationalBindings).SABLY_ENVIRONMENT==='production'&&operationalEnvironmentEnabled(env,page.url);
       const config=production?await readPublic(ctx.settings):null;

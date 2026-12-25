@@ -1,3 +1,4 @@
+import * as modoSitio from '../src/lib/modo-sitio';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -37,8 +38,8 @@ function loadModule(path:string,dependencies:Record<string,unknown>) {
 }
 const cms=createContentRepository(reader);
 const content={getContentRepository:async()=>cms};
-const cityRedirect=loadModule('../src/lib/page-loaders/city-redirect.ts',{'@/lib/emdash-content':content});
-const marketItem=loadModule('../src/lib/page-loaders/market-item.ts',{'../cms-indexability':indexability,'@/lib/emdash-content':content,'./city-redirect':cityRedirect});
+const cityRedirect=loadModule('../src/lib/page-loaders/city-redirect.ts',{'@/lib/modo-sitio':modoSitio,'@/lib/emdash-content':content});
+const marketItem=loadModule('../src/lib/page-loaders/market-item.ts',{'@/lib/modo-sitio':modoSitio,'../cms-indexability':indexability,'@/lib/emdash-content':content,'./city-redirect':cityRedirect});
 const context=(path:string,params:Record<string,string>)=>({params,url:new URL(`https://sably.co${path}`),locals:{} as App.Locals,response:{headers:new Headers()}});
 const category=(entries.categories??[]).find(c=>!(c.data as Record<string,unknown>).external_url)!.id;
 const query='?utm_source=chatgpt.com&utm_medium=referral';
@@ -75,4 +76,14 @@ test('unknown cities, courses or categories stay 404 instead of redirecting to a
     const response:Response=await cityRedirect.load(context('/',params),route);
     assert.equal(response.status,404,JSON.stringify(params));
   }
+});
+
+test('/{país}/{categoría}/ (enlace corto del blog hasta el 5-dic) responde un 301 a /{país}/cursos/{categoría}/ con la query', async()=>{
+  const corto=await marketItem.load(context(`/co/${category}/${query}`,{country:'co',item:category}));
+  assert.ok(corto instanceof Response);
+  assert.equal(corto.status,301);
+  assert.equal(corto.headers.get('location'),`/co/cursos/${category}/${query}`);
+  const inexistente=await marketItem.load(context('/co/categoria-inexistente/',{country:'co',item:'categoria-inexistente'}));
+  assert.ok(inexistente instanceof Response);
+  assert.equal(inexistente.status,404);
 });

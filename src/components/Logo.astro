@@ -5,6 +5,7 @@
  * coral de marca. Las letras usan currentColor para soportar `inverted`.
  * Fuente de los paths: brand/sably-logo.svg (generado desde el .ttf).
  */
+import { basePais } from '@/lib/modo-sitio';
 import { getLiveSiteSettings } from '@/lib/live-site-settings';
 const {logo,title:siteTitle}=await getLiveSiteSettings();
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   inverted?: boolean;
   class?: string;
 }
-const { href = '/co/', inverted = false, class: className = '' } = Astro.props;
+const { href = `${basePais('co')}/`, inverted = false, class: className = '' } = Astro.props;
 ---
 
 <a

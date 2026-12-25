@@ -4,10 +4,14 @@
  * caché, así que es una consulta por render, no por visita), y guardarlos
  * invalida las páginas (ver `invalidatedTags` en public-delivery.ts).
  */
-import { resolverTema, temaPorDefecto, type Tema, type TemaResuelto } from './tema';
+import { MODO_GLOBAL } from './modo-sitio';
+import { DISENOS_FICHA, resolverTema, temaPorDefecto, type DisenoFicha, type Tema, type TemaResuelto } from './tema';
 import { SUBTITULO_SABLY, TITULO_SABLY } from './caja/sably';
 import { bloquesVisibles, listaDeTexto, type BloquePortada } from './portada-bloques';
 import { leerAjustesBlog, type AjustesBlog } from './blog-ajustes';
+
+/** Igual que el valor de fábrica del panel (sably-operations/ajustes.ts). */
+export const VENTA_PAUSADA_DE_FABRICA = 'curso-de-soldadura';
 
 export type VarianteCaja = 'cuenta-clara' | 'cabecera-oscura';
 export type EstiloContador = 'barra' | 'casillas' | 'linea' | 'tique';
@@ -23,6 +27,8 @@ import { VARIANTES_HEROE, leerPruebaHeroe, type PruebaHeroe, type VarianteHeroe 
 
 export interface AjustesV2 {
   temaPorDefecto: Tema;
+  /** Diseño de la ficha de curso: el del sitio o uno fijo, para comparar la clásica, la V2 y la V2 mejorada (`temaDeLaFicha`). */
+  fichaTema: 'sitio' | DisenoFicha;
   caja: {
     variante: VarianteCaja;
     contador: EstiloContador;
@@ -40,6 +46,8 @@ export interface AjustesV2 {
     /** C11: el reloj late, el segundero corre y la barra brilla (de fábrica; nunca con menos movimiento). */
     movimiento: boolean;
   };
+  /** Slugs de los cursos con la venta en pausa: ficha viva e indexable, sin precio ni botón de pago (venta-pausada.ts). */
+  ventaPausada: string[];
   /** Marca del creador: línea junto al pago y tarjeta en «Creador y opiniones» (el docente va en la cabeza y la caja). */
   mostrarCreador: boolean;
   /** Bloque del docente real (C5): solo en cursos con docente con fuente. */
@@ -169,6 +177,7 @@ export function leerAjustesV2(filas: { name: string; value: string }[], entornoT
   const texto = (clave: string, defecto: string) => (typeof v[clave] === 'string' ? (v[clave] as string).trim() : defecto);
   return {
     temaPorDefecto: temaPorDefecto(v.temaPorDefecto, entornoTema),
+    fichaTema: uno(v.fichaTema, ['sitio', ...DISENOS_FICHA] as const, 'sitio'),
     caja: {
       variante: uno(v.cajaVariante, ['cuenta-clara', 'cabecera-oscura'] as const, 'cuenta-clara'),
       contador: uno(v.cajaContador, ['barra', 'casillas', 'linea', 'tique'] as const, 'barra'),
@@ -180,6 +189,7 @@ export function leerAjustesV2(filas: { name: string; value: string }[], entornoT
       pais: v.cajaPais === true,
       movimiento: v.cajaMovimiento !== false,
     },
+    ventaPausada: listaDeTexto(typeof v.ventaPausada === 'string' ? v.ventaPausada : VENTA_PAUSADA_DE_FABRICA),
     mostrarCreador: v.mostrarCreador !== false,
     mostrarDocente: v.mostrarDocente !== false,
     mostrarCiudades: v.mostrarCiudades !== false,
@@ -286,13 +296,28 @@ async function leerFilas(): Promise<{ name: string; value: string }[]> {
   }
 }
 
+/**
+ * Diseño con el que se pinta la ficha de curso. Una vista de revisión (`?tema=`) manda siempre; si no, el ajuste
+ * «Diseño de la ficha de curso» y, con «Igual que el sitio», el tema del sitio. La URL no cambia, así que la
+ * ficha conserva su copia en caché, su canónica y su indexación con cualquiera de los diseños. `v2b` es la V2
+ * mejorada: la misma ficha V2 con otra cabeza y otra barra en el celular.
+ */
+export function temaDeLaFicha(peticion: Pick<TemaDeLaPeticion, 'tema' | 'forzado' | 'ficha' | 'ajustes'>): DisenoFicha {
+  if (peticion.forzado) return peticion.ficha ?? peticion.tema;
+  return peticion.ajustes.fichaTema === 'sitio' ? peticion.tema : peticion.ajustes.fichaTema;
+}
+
 /** Tema y ajustes de esta petición, resueltos una vez y guardados en `locals`. */
 export async function temaDeLaPeticion(astro: { url: URL; locals: App.Locals }): Promise<TemaDeLaPeticion> {
   if (astro.locals.sablyTema) return astro.locals.sablyTema;
   const { env } = await import('virtual:sably-runtime');
   const entorno = (env as unknown as { SABLY_TEMA_POR_DEFECTO?: string }).SABLY_TEMA_POR_DEFECTO;
   const ajustes = leerAjustesV2(await leerFilas(), entorno);
-  const resuelto = { ...resolverTema(astro.url, ajustes.temaPorDefecto), ajustes };
+  /* sably.academy solo existe en V2: el clásico enlaza por país y no se compila para él. */
+  const resuelto = MODO_GLOBAL
+    ? { tema: 'v2' as const, forzado: false, ajustes: { ...ajustes, temaPorDefecto: 'v2' as const, mostrarCiudades: false, selectorCiudad: false,
+      fichaTema: ajustes.fichaTema === 'v2' ? 'v2' as const : 'v2b' as const } }
+    : { ...resolverTema(astro.url, ajustes.temaPorDefecto), ajustes };
   astro.locals.sablyTema = resuelto;
   return resuelto;
 }

@@ -5,6 +5,7 @@
  * del texto: los anuncios del texto (PublicidadEnTexto) nunca se acercan a menos de dos párrafos de él.
  * Sin precio de Hotmart no se enseña cifra (nunca una de relleno).
  */
+import { basePais } from '@/lib/modo-sitio';
 import { Image as OptimizedImage } from 'astro:assets';
 import { cmsImageUrl } from '@/lib/cms-media';
 import { courseCover } from '@/lib/categories';
@@ -15,7 +16,7 @@ import Precio from '@/components/v2/Precio.astro';
 import Ico from '../Ico.astro';
 interface Props { course: Course; country: Country; precio: PrecioTarjeta | null; categoriaSlug: string; class?: string }
 const { course, country, precio, categoriaSlug, class: clase } = Astro.props;
-const url = `/${country.code}/${course.id}/`;
+const url = `${basePais(country.code)}/${course.id}/`;
 ---
 <aside class:list={['v2-curso-mitad', clase]} aria-labelledby={`curso-mitad-${course.id}`} data-curso-mitad>
   <div class="v2-cm-foto"><OptimizedImage src={cmsImageUrl(course.cardImage) ?? cmsImageUrl(course.coverImage) ?? courseCover(course.id, categoriaSlug, 'card')} alt="" width={440} height={440} loading="lazy" sizes="(min-width: 640px) 220px, 100vw" /></div>

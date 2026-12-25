@@ -1,3 +1,4 @@
+import { rutaVisible } from '@/lib/modo-sitio';
 import { definePlugin, PluginRouteError } from 'emdash';
 import { escapeHtmlAttr } from 'emdash/page';
 import { courseSlugFromPage, resolveWhatsApp, validateSettings, withDefaults, type WhatsAppSettings } from './model';
@@ -5,7 +6,7 @@ import { courseSlugFromPage, resolveWhatsApp, validateSettings, withDefaults, ty
 /**
  * Burbuja flotante: círculo con dos ondas que se expanden y se apagan (3 ciclos al aparecer; quietas al pasar el
  * ratón o con `prefers-reduced-motion`). Aparece al bajar `revealAfter` px y se esconde mientras el pie está a la
- * vista (no tapa sus enlaces). `#sably-whatsapp` es el contenedor fijo de 52/56/58 px: lo miden el botón de subir,
+ * vista (no tapa sus enlaces) y mientras un botón de pago pasa por debajo de ella. `#sably-whatsapp` es el contenedor fijo de 52/56/58 px: lo miden el botón de subir,
  * el aviso de cookies y el blog, y sube con `translate` sobre lo fijo abajo (`--fijo-inferior`, sin CLS).
  * El aviso «¿Dudas? Escríbenos» cuelga al lado (absoluto: no cambia la caja que miden los demás).
  */
@@ -55,8 +56,13 @@ const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><pa
  */
 export const SCRIPT = `(()=>{const w=document.getElementById('sably-whatsapp');if(!w)return;const a=w.querySelector('a'),u=+w.dataset.umbral||0,e=(+w.dataset.espera||0)*1e3,baja=w.hasAttribute('data-al-bajar');let listo=!e,pie=!1,visto=!1,raf=0;`
   + `const corta=()=>document.documentElement.scrollHeight-innerHeight<u+120;`
-  + `const ver=()=>{raf=0;const s=listo&&!pie&&(!baja||scrollY>=u||corta());if(s!==w.hasAttribute('data-oculta'))return;w.toggleAttribute('data-oculta',!s);if(s&&!visto){visto=!0;primera()}};`
+  // Nunca encima de un botón de pago: se aparta mientras uno pasa por su sitio (8 px de aire) y vuelve después.
+  + `const pagos=[...document.querySelectorAll('a[data-cta-hotmart]')],tapa=()=>{if(!pagos.length)return!1;const b=w.getBoundingClientRect();return pagos.some(p=>{const r=p.getBoundingClientRect();return r.width>0&&r.left<b.right+8&&r.right>b.left-8&&r.top<b.bottom+8&&r.bottom>b.top-8})};`
+  + `const ver=()=>{raf=0;const s=listo&&!pie&&(!baja||scrollY>=u||corta())&&!tapa();if(s!==w.hasAttribute('data-oculta'))return;w.toggleAttribute('data-oculta',!s);if(s&&!visto){visto=!0;primera()}};`
   + `const pedir=()=>{if(!raf)raf=requestAnimationFrame(ver)};addEventListener('scroll',pedir,{passive:!0});addEventListener('resize',pedir,{passive:!0});if(e)setTimeout(()=>{listo=!0;pedir()},e);`
+  // La burbuja también se mueve sin desplazamiento: la barra de compra del celular entra y sale (240 ms) y el aviso de
+  // cookies la sube con `--sbc-wa` en <html>. Se mide al empezar y al acabar.
+  + `if(pagos.length&&'MutationObserver'in window){const m=new MutationObserver(()=>{pedir();setTimeout(pedir,320)});m.observe(document.body,{attributes:!0,attributeFilter:['data-con-barra']});m.observe(document.documentElement,{attributes:!0,attributeFilter:['style']})}`
   + `const p=document.querySelector('footer.v2-pie')||document.querySelector('footer');if(p&&'IntersectionObserver'in window)new IntersectionObserver(x=>{pie=x[0].isIntersecting;pedir()},{rootMargin:'0px 0px -64px 0px'}).observe(p);`
   + `function primera(){setTimeout(()=>w.removeAttribute('data-ondas'),7e3);const t=w.querySelector('.sw-aviso'),k='sably:wa-aviso';if(!t||!matchMedia('(min-width:1024px) and (hover:hover)').matches)return;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(_){}`
   + `const q=setTimeout(()=>{w.setAttribute('data-aviso','');setTimeout(()=>w.removeAttribute('data-aviso'),8e3)},1500);t.querySelector('button').addEventListener('click',()=>{clearTimeout(q);w.removeAttribute('data-aviso');a.focus()})}`
@@ -112,7 +118,7 @@ export function createPlugin() {
         const [requestedCountry, course]=await Promise.all([getCountry(segments[0] ?? ''), courseSlug ? getCourse(courseSlug) : Promise.resolve(null)]);
         const country=requestedCountry ?? await getCountry('co');
         if (!country) return null;
-        const resolved=resolveWhatsApp(config, {path:url.pathname,course:courseSlug,title:course?.data.title ?? page.pageTitle ?? page.title ?? 'los cursos de Sably',category:course?.data.category ?? '',country:country.code,countryName:country.name,countryNumber:country.whatsapp,url:url.origin+url.pathname});
+        const resolved=resolveWhatsApp(config, {path:rutaVisible(url.pathname),course:courseSlug,title:course?.data.title ?? page.pageTitle ?? page.title ?? 'los cursos de Sably',category:course?.data.category ?? '',country:country.code,countryName:country.name,countryNumber:country.whatsapp,url:url.origin+rutaVisible(url.pathname)});
         if(!resolved)return null;
         return [{kind:'html',placement:'body:end',key:'sably-whatsapp',html:renderButton(config,resolved)},{kind:'inline-script',placement:'body:end',key:'sably-whatsapp-events',code:SCRIPT}];
       },

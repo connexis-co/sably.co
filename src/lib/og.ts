@@ -12,6 +12,7 @@
  * imagen destacada de la ficha o el artículo > imagen de la página principal >
  * imagen global del panel (Ajustes → SEO) > la genérica de Sably.
  */
+import { MODO_GLOBAL } from './modo-sitio';
 import catalogo from './og-imagenes.json';
 import { cmsImageUrl } from './cms-media';
 
@@ -44,9 +45,9 @@ export const ogCategoria = (slug: string): OgImagen => ogEstatica(`categoria-${s
  */
 export function ogPorPagina(pageType: string, countryCode: string, pathname: string): OgImagen | undefined {
   switch (pageType) {
-    case 'home': return ogEstatica(`portada-${countryCode}`);
+    case 'home': return MODO_GLOBAL ? ogGenerica() : ogEstatica(`portada-${countryCode}`);
     case 'catalog': return ogEstatica('cursos');
-    case 'category': return ogEstatica(`categoria-${pathname.match(/^\/[a-z]{2}\/cursos\/([^/]+)\/?$/)?.[1] ?? ''}`);
+    case 'category': return ogEstatica(`categoria-${pathname.match(/^(?:\/[a-z]{2})?\/cursos\/([^/]+)\/?$/)?.[1] ?? ''}`);
     case 'blog': return ogEstatica('blog');
     case 'homologaciones': case 'homologacion_programa': return ogEstatica('homologaciones');
     case 'video_library': return ogEstatica('videos');

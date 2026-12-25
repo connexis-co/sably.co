@@ -3,6 +3,8 @@
 ALTER TABLE promocion ADD COLUMN url_key TEXT NOT NULL DEFAULT '';
 ALTER TABLE promocion ADD COLUMN tema TEXT NOT NULL DEFAULT 'medio';
 ALTER TABLE promocion ADD COLUMN etiqueta TEXT NOT NULL DEFAULT 'Oferta';
+-- 22-dic-2026. Contador visible (1, como siempre) o solo la fecha de fin en texto (0). El código anterior ignora la columna.
+ALTER TABLE promocion ADD COLUMN mostrar_reloj INTEGER NOT NULL DEFAULT 1;
 
 -- Public Hotmart reviews already present in the site's checked-in snapshot.
 -- Separate from course_review: imported public evidence is not a local purchase.
