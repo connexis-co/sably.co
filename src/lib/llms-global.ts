@@ -1,7 +1,7 @@
 import destacados from '@/data/academy/cursos-destacados.json';
 import type { BlogPost, Course } from './emdash-content';
 import { docenteReal, verboImparte } from './docente';
-import { LUGAR_GLOBAL } from './modo-sitio';
+import { LUGAR_GLOBAL, NOMBRE_SITIO } from './modo-sitio';
 import { conConstancia } from './vocabulario';
 
 /** llms.txt y llms-full.txt de sably.academy. Solo datos que están en las fichas: lo que falta no se nombra. */
@@ -28,7 +28,7 @@ export function lineaDeCurso(c: Course, sitio: string): string {
 }
 const lineaDeGuia = (g: BlogPost, sitio: string) => `- [${g.data.title}](${sitio}/blog/${g.id}/): ${conPunto(frase(g.data.description))}`;
 
-const cabecera = (d: DatosLlms) => `# Sably
+const cabecera = (d: DatosLlms) => `# ${NOMBRE_SITIO}
 
 > Plataforma de educación online en español para aprender oficios y habilidades prácticas. Reúne ${d.cursos.length} cursos
 > con inscripción abierta, de creadores independientes, para ${LUGAR_GLOBAL}.

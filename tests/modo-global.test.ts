@@ -140,3 +140,12 @@ test('con el proveedor real de caché, un país nunca recibe la página de otro'
     if (previo === undefined) delete process.env.SABLY_ENVIRONMENT; else process.env.SABLY_ENVIRONMENT = previo;
   }
 });
+
+test('el nombre del sitio y la firma del título son «Sably Academy» solo en el modo global', async () => {
+  const { NOMBRE_SITIO, tituloFirmado } = await import('../src/lib/modo-sitio');
+  assert.equal(NOMBRE_SITIO, 'Sably Academy');
+  assert.equal(tituloFirmado('Contacto | Sably'), 'Contacto | Sably Academy');
+  assert.equal(tituloFirmado('Guías | Blog de Sably'), 'Guías | Blog de Sably Academy');
+  assert.equal(tituloFirmado('Guía | Sably Academy'), 'Guía | Sably Academy');
+  assert.equal(tituloFirmado('Curso de uñas online'), 'Curso de uñas online');
+});

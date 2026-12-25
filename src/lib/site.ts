@@ -1,7 +1,7 @@
-import { MODO_GLOBAL, ORIGEN_SITIO } from './modo-sitio';
+import { MODO_GLOBAL, NOMBRE_SITIO, ORIGEN_SITIO } from './modo-sitio';
 
 export const SITE = {
-  name: 'Sably',
+  name: NOMBRE_SITIO,
   url: import.meta.env.PUBLIC_SITE_URL || 'https://dev.sably.co',
   tagline: 'Aprende un oficio real. Emprende tu futuro.',
   description: MODO_GLOBAL

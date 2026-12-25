@@ -92,7 +92,7 @@ export async function organizationSchema() {
     '@type': ['Organization', 'EducationalOrganization'],
     '@id': `${SITE.url}/#organization`,
     name: settings.title || SITE.name,
-    alternateName: 'Sably Cursos Online',
+    alternateName: MODO_GLOBAL ? 'Sably' : 'Sably Cursos Online',
     // La raíz del dominio, no /co/: Google solo admite nombres de sitio a nivel de
     // dominio y la URL debe ser la misma en todas las homes. Que la raíz redirija a
     // /co/ está previsto en su guía: el nombre de sitio sigue al destino.
@@ -425,7 +425,7 @@ export function websiteSchema() {
     '@type': 'WebSite',
     '@id': `${SITE.url}/#website`,
     name: SITE.name,
-    alternateName: ['Sably Cursos Online', 'Sably Academy', HOST_SITIO],
+    alternateName: MODO_GLOBAL ? ['Sably', HOST_SITIO] : ['Sably Cursos Online', 'Sably Academy', HOST_SITIO],
     url: `${SITE.url}/`,
     description: SITE.description,
     inLanguage: 'es',

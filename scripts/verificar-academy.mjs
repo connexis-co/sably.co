@@ -160,6 +160,7 @@ async function principal() {
     if (f.canonica !== url) falla('canonica', `${ruta} → ${f.canonica || 'sin canónica'}`);
     if (/noindex/.test(`${f.robots} ${cabeceras.get('x-robots-tag') ?? ''}`)) falla('noindex', ruta);
     if (/\shreflang="/.test(html)) falla('hreflang', ruta);
+    if (/\| (?:Blog de )?Sably$/.test(f.titulo) || !html.includes('og:site_name" content="Sably Academy"')) falla('nombre', `${ruta} ${f.titulo}`);
     if (!f.titulo || !f.descripcion) falla('meta', `${ruta} sin título o descripción`);
     if (!/no-store/.test(cabeceras.get('cloudflare-cdn-cache-control') ?? 'no-store')) falla('borde', `${ruta}: ${cabeceras.get('cloudflare-cdn-cache-control')}`);
     for (const m of enlacesMalos(html)) falla('enlaces', `${ruta} ${m}`);

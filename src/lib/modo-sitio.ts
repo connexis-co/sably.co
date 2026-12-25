@@ -20,6 +20,11 @@ export const MODO_GLOBAL: boolean = typeof __SABLY_GLOBAL__ !== 'undefined' && _
 export const HOST_SITIO = MODO_GLOBAL ? 'sably.academy' : 'sably.co';
 export const ORIGEN_SITIO = `https://${HOST_SITIO}`;
 
+/** Nombre del sitio en Google. El de sably.academy es propio (JP, 24-dic-2026): Google no suele dar el mismo a dos webs. */
+export const NOMBRE_SITIO = MODO_GLOBAL ? 'Sably Academy' : 'Sably';
+/** Firma del <title>: los títulos se guardan con « | Sably» en el CMS y en el código; aquí sale el nombre completo. */
+export const tituloFirmado = (titulo: string): string => (MODO_GLOBAL ? titulo.replace(/\| (Blog de )?Sably$/, `| $1${NOMBRE_SITIO}`) : titulo);
+
 /** Etiqueta de origen de los enlaces de Hotmart: dice qué sitio vendió. Es lo ÚNICO que cambia en ellos. */
 export const ORIGEN_VENTA = MODO_GLOBAL
   ? { src: 'sablyacademy', utmSource: 'sably.academy' }

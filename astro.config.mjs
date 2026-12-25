@@ -29,7 +29,7 @@ function archivosDelSitioGlobal() {
       'astro:build:done': async ({ dir }) => {
         const ruta = new URL('site.webmanifest', dir);
         const manifiesto = JSON.parse(await readFile(ruta, 'utf8'));
-        await writeFile(ruta, JSON.stringify({ ...manifiesto, start_url: '/', description: 'Cursos online de oficios prácticos en español. Certificado incluido.' }));
+        await writeFile(ruta, JSON.stringify({ ...manifiesto, name: 'Sably Academy — Cursos online de oficios', short_name: 'Sably Academy', start_url: '/', description: 'Cursos online de oficios prácticos en español. Certificado incluido.' }));
       },
     },
   };

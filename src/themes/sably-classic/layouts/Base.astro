@@ -1,5 +1,5 @@
 ---
-import { MODO_GLOBAL, ORIGEN_SITIO, basePais, enlaceDelSitio, rutaVisible } from '@/lib/modo-sitio';
+import { MODO_GLOBAL, ORIGEN_SITIO, basePais, enlaceDelSitio, rutaVisible, tituloFirmado } from '@/lib/modo-sitio';
 import '@/styles/global.css';
 import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import outfitFont from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
@@ -147,11 +147,12 @@ const ogElegida: OgImagen = ogImagen
   ?? ogPorPagina(pageType, country.code, ruta)
   ?? (ajusteGlobal?.url ? { url: ajusteGlobal.url, ancho: ajusteGlobal.width, alto: ajusteGlobal.height, tipo: ajusteGlobal.contentType, alt: ajusteGlobal.alt || title } : undefined)
   ?? ogGenerica();
-const seo = getSeoMeta({ data: { seo: Astro.locals.sablySeo } }, {
+const seoLeido = getSeoMeta({ data: { seo: Astro.locals.sablySeo } }, {
   siteUrl: SITE.url, defaultTitle: title, defaultDescription: description,
   defaultOgImage: new URL(ogElegida.url, SITE.url).href,
   path: ruta,
 });
+const seo = { ...seoLeido, title: tituloFirmado(seoLeido.title) };
 /* Si el editor fijó otra imagen en el SEO de la entrada, no se le atribuyen medidas ni alt que no son suyos. */
 const ogUrl = seo.ogImage ? new URL(seo.ogImage, SITE.url).href : undefined;
 const ogFinal: OgImagen | undefined = ogUrl
